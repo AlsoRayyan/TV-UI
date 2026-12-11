@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
     private String notifBlocked = "";
     private String homeNote = "";
     private String mediaResult = "";
-    private String sourceNote = "";
+    static String sourceResult = "";
     private static String lastHomeOpen = "";
 
     @Override
@@ -209,7 +209,9 @@ public class MainActivity extends Activity {
         int color;
         if (isDefault) {
             color = GREEN;
-            sb.append("\nTV Check is now the home screen: the TV lets you change it. Press \"Stop offering\" to go back.");
+            sb.append("\nTV Check is set as the home screen, but Whale keeps the remote's Home button. "
+                    + "Restart test: turn the TV fully off at the wall for 10 seconds and back on. Does it start on TV Check or Whale? "
+                    + "Then press \"Stop offering\".");
         } else if (offering) {
             color = AMBER;
             sb.append("\nNow press Home on the remote. If the TV asks which home screen to use, choose TV Check and \"Just once\". "
@@ -267,47 +269,52 @@ public class MainActivity extends Activity {
         }
         if (inputs.isEmpty()) sb.append("No inputs found.");
         String body = "Inputs this TV reports:\n" + sb
-                + "\nPress a \"Switch\" button. If the TV changes to that input, the launcher can switch inputs. Press Home to come back.";
-        if (!sourceNote.isEmpty()) body += "\n" + sourceNote;
-        LinearLayout r = row(passthrough > 0 ? GREEN : AMBER, "6. Switch inputs (HDMI, AV, Live TV)", body);
+                + "\nAsking the TV to switch didn't work (no app accepts it). New try: \"Show\" opens the input inside TV Check, "
+                + "the way the launcher would show your set-top box. Press Back to close it.";
+        if (!sourceResult.isEmpty()) body += "\nLast result: " + sourceResult;
+        LinearLayout r = row(sourceResult.contains("It works") ? GREEN : AMBER, "6. Show inputs (HDMI, AV)", body);
         LinearLayout buttons = buttonRow(r);
-        int shown = 0;
         for (TvInputInfo in : inputs) {
-            if (shown >= 5) break;
+            if (!in.isPassthroughInput()) continue;
             final TvInputInfo target = in;
-            buttons.addView(button("Switch: " + inputLabel(in), "src-" + in.getId(), v -> switchTo(target)));
-            shown++;
+            buttons.addView(button("Show " + inputLabel(in), "src-" + in.getId(), v -> showInside(target)));
         }
     }
 
     private void addButtonCheck() {
-        String flat = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        boolean on = flat != null && flat.contains(new ComponentName(this, HomeCatcher.class).flattenToString());
-        boolean catching = HomeCatcher.catching(this);
+        String body = "Whale hides helper apps in Accessibility, so this checks what reaches TV Check while it's open. "
+                + "Press remote buttons now: Home, Input/Source, Menu, the coloured or app buttons. Each one is listed here, newest first."
+                + "\n" + (KEYS.isEmpty() ? "   nothing yet" : keyLog());
+        LinearLayout r = row(KEYS.isEmpty() ? AMBER : GREEN, "7. Remote buttons", body);
+        keyLogView = (TextView) r.getChildAt(1);
+        buttonRow(r).addView(button("Clear", "keys-clear", v -> { KEYS.clear(); render(); }));
+    }
+
+    private static final java.util.ArrayDeque<String> KEYS = new java.util.ArrayDeque<>();
+    private TextView keyLogView;
+
+    private static String keyLog() {
         StringBuilder sb = new StringBuilder();
-        int color;
-        if (!on) {
-            color = AMBER;
-            sb.append("Helper is off. Press \"Open setting\", choose \"TV Check Home button\" and turn it on, then press Back.");
-        } else {
-            color = GREEN;
-            sb.append("Helper is on. Press a few remote buttons, including Home, then come back and press \"Refresh\".");
-            sb.append("\nCatch the Home button: ").append(catching ? "ON (Home should open TV Check)" : "off");
+        for (String k : KEYS) {
+            if (sb.length() > 0) sb.append("\n");
+            sb.append("   ").append(k);
         }
-        String log = HomeCatcher.recent();
-        sb.append("\nRecent buttons and screens (newest first):").append(log.isEmpty() ? "\n   nothing yet" : "\n" + log);
-        LinearLayout r = row(color, "7. Remote buttons and the Home button", sb.toString());
-        LinearLayout buttons = buttonRow(r);
-        buttons.addView(button("Open setting", "a11y-open", v -> {
-            if (!tryStart(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) { homeNote = "No accessibility settings screen on this TV."; render(); }
-        }));
-        if (on) {
-            buttons.addView(button(catching ? "Stop catching Home" : "Catch the Home button", "a11y-catch", v -> {
-                getSharedPreferences(HomeCatcher.PREFS, MODE_PRIVATE).edit().putBoolean(HomeCatcher.KEY_CATCH, !HomeCatcher.catching(this)).apply();
-                render();
-            }));
+        return sb.toString();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (e.getAction() == android.view.KeyEvent.ACTION_UP) {
+            String t = new java.text.SimpleDateFormat("HH:mm:ss", Locale.US).format(new java.util.Date());
+            KEYS.addFirst(t + "  " + android.view.KeyEvent.keyCodeToString(e.getKeyCode()) + " (" + e.getKeyCode() + ", scan " + e.getScanCode() + ")");
+            while (KEYS.size() > 8) KEYS.removeLast();
+            if (keyLogView != null) {
+                String cur = keyLogView.getText().toString();
+                int cut = cur.indexOf("newest first.");
+                if (cut >= 0) keyLogView.setText(cur.substring(0, cut + 13) + "\n" + keyLog());
+            }
         }
-        buttons.addView(button("Refresh", "a11y-refresh", v -> render()));
+        return super.dispatchKeyEvent(e);
     }
 
     private String inputLabel(TvInputInfo in) {
@@ -328,16 +335,11 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void switchTo(TvInputInfo in) {
-        Uri uri = in.isPassthroughInput()
-                ? TvContract.buildChannelUriForPassthroughInput(in.getId())
-                : TvContract.buildChannelsUriForInput(in.getId());
-        Intent i = new Intent(Intent.ACTION_VIEW, uri);
-        ResolveInfo who = getPackageManager().resolveActivity(i, 0);
-        String handler = who != null && who.activityInfo != null ? who.activityInfo.packageName : "nobody";
-        boolean ok = tryStart(i);
-        sourceNote = "Last try: " + inputLabel(in) + (ok ? " \u2192 sent to " + handler + "." : " \u2192 no app on this TV accepts the request.");
-        if (!ok) render();
+    private void showInside(TvInputInfo in) {
+        Intent i = new Intent(this, InputViewActivity.class);
+        i.putExtra(InputViewActivity.EXTRA_INPUT, in.getId());
+        i.putExtra(InputViewActivity.EXTRA_LABEL, inputLabel(in));
+        startActivity(i);
     }
 
     // ---------------------------------------------------------------- actions
