@@ -155,6 +155,12 @@ a{color:#141418}a:hover{color:#3a3a42}
 .lkhome:focus .lkbar,.lkhome:hover .lkbar{animation:lkup 1.2s ease-in-out infinite}
 @keyframes lkup{0%,100%{transform:none}50%{transform:translateY(-8px)}}
 .lk-dim .lkb:focus,.lk-dim .lkvol:focus{box-shadow:none}
+.asb{transition:transform .3s cubic-bezier(.2,.9,.25,1.2),box-shadow .2s ease,background .2s ease}
+.asb:focus,.asb:hover{box-shadow:0 0 0 3px #F2F2F5}
+.asi:focus,.asi:hover{transform:scale(1.02);background:#202026 !important}
+.asc{color:rgba(242,242,245,0.7);transition:background .25s ease,color .25s ease}
+.asc.on{background:#F2F2F5;color:#111114}
+.asc:focus,.asc:hover{box-shadow:0 0 0 3px #F2F2F5}
 .calm *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 @media (prefers-reduced-motion: reduce){.mv,.bar,.dock,.slider,.res,.bgfade{transition:none}.eq span,.pop,.toast,.drift{animation:none}}
 </style>
@@ -451,8 +457,12 @@ a{color:#141418}a:hover{color:#3a3a42}
   </sc-if>
 
   <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" onClick="{{ closeSettings }}" style="position: absolute; inset: 0; z-index: 11"></div>
     <section class="glass pop" role="dialog" aria-label="Settings" style="position: absolute; right: 150px; top: 150px; width: 440px; border-radius: 28px; padding: 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; z-index: 12">
-      <span style="font-size: 26px; font-weight: 800">Settings</span>
+      <span style="display: flex; align-items: center; justify-content: space-between">
+        <span style="font-size: 26px; font-weight: 800">Quick settings</span>
+        <button type="button" class="pn" data-pnav="1" data-id="set-close" aria-label="Close settings" onClick="{{ closeSettings }}" onPointerEnter="{{ menuEnter }}" style="width: 44px; height: 44px; border-radius: 50%; background: var(--chip); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </span>
       <sc-for list="{{ setGroups }}" as="g" hint-placeholder-count="2">
         <div style="display: flex; flex-direction: column; gap: 10px">
           <span style="font-size: 16px; font-weight: 700">{{ g.title }}</span>
@@ -464,8 +474,63 @@ a{color:#141418}a:hover{color:#3a3a42}
           <span style="font-size: 14px; color: var(--sub)">{{ g.note }}</span>
         </div>
       </sc-for>
-      <span style="font-size: 14px; color: var(--sub)">Esc or Back closes</span>
+      <button type="button" class="pn" data-pnav="1" data-id="set-all" onClick="{{ openAllSet }}" onPointerEnter="{{ menuEnter }}" style="height: 56px; border-radius: 20px; background: #141418; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 17px; font-weight: 700">All TV settings<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      <span style="font-size: 14px; color: var(--sub)">Click outside, the close button, Esc or Back closes</span>
     </section>
+  </sc-if>
+
+  <sc-if value="{{ isAllSet }}" hint-placeholder-val="{{ false }}">
+    <div class="{{ allSetCls }}" role="dialog" aria-modal="true" aria-label="All TV settings" style="transform-origin: 1700px 300px; position: absolute; inset: 0; z-index: 22; background: #0E0E11; color: #F2F2F5; overflow: hidden">
+      <div class="rise d1" style="position: absolute; left: 110px; right: 110px; top: 60px; height: 64px; display: flex; align-items: center; justify-content: space-between">
+        <span style="display: flex; align-items: center; gap: 20px">
+          <button type="button" class="asb" data-snav="1" data-id="as-back" aria-label="Back to Home" onClick="{{ closeAllSet }}" onPointerEnter="{{ menuEnter }}" style="height: 56px; padding: 0 24px 0 18px; border-radius: 28px; background: rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Home</button>
+          <span style="font-size: 36px; font-weight: 800">TV settings</span>
+        </span>
+        <span style="display: flex; align-items: center; gap: 22px; font-size: 16px; color: rgba(242,242,245,0.6)">
+          <span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #2BD98A"></span>Works in the launcher</span>
+          <span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #6EA8FF"></span>Opens the TV's own setting</span>
+        </span>
+      </div>
+      <nav class="rise d2" aria-label="Setting groups" style="position: absolute; left: 110px; top: 170px; width: 380px; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ asCats }}" as="c" hint-placeholder-count="8">
+          <button type="button" class="{{ c.cls }}" data-snav="1" data-id="{{ c.id }}" aria-pressed="{{ c.sel }}" onClick="{{ c.onClick }}" onFocus="{{ c.onFocus }}" onPointerEnter="{{ menuEnter }}" style="height: 76px; border-radius: 22px; padding: 0 20px; display: flex; align-items: center; gap: 16px; text-align: left">
+            <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.icon }}"></path></svg></span>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 20px; font-weight: 600">{{ c.name }}</span>
+              <span style="font-size: 14px; color: rgba(242,242,245,0.55)">{{ c.count }}</span>
+            </span>
+          </button>
+        </sc-for>
+      </nav>
+      <sc-if value="{{ asA }}" hint-placeholder-val="{{ true }}">
+        <section aria-label="{{ asCatName }}" style="position: absolute; left: 560px; right: 110px; top: 170px; bottom: 60px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 104px; gap: 14px; align-content: start">
+          <sc-for list="{{ asItems }}" as="it" hint-placeholder-count="8">
+            <button type="button" class="asb asi slidein" data-snav="1" data-id="{{ it.id }}" aria-label="{{ it.aria }}" onClick="{{ it.onClick }}" onPointerEnter="{{ menuEnter }}" style="animation-delay: {{ it.delay }}ms; border-radius: 24px; background: #17171B; padding: 0 24px; display: flex; align-items: center; gap: 18px; text-align: left">
+              <span aria-hidden="true" style="flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: {{ it.dot }}"></span>
+              <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                <span style="font-size: 20px; font-weight: 600">{{ it.name }}</span>
+                <span style="font-size: 15px; color: rgba(242,242,245,0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.desc }}</span>
+              </span>
+              <span style="flex: 0 0 auto; font-size: 16px; font-weight: 600; color: {{ it.valColor }}">{{ it.value }}</span>
+            </button>
+          </sc-for>
+        </section>
+      </sc-if>
+      <sc-if value="{{ asB }}" hint-placeholder-val="{{ false }}">
+        <section aria-label="{{ asCatName }}" style="position: absolute; left: 560px; right: 110px; top: 170px; bottom: 60px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 104px; gap: 14px; align-content: start">
+          <sc-for list="{{ asItems }}" as="it" hint-placeholder-count="8">
+            <button type="button" class="asb asi slidein" data-snav="1" data-id="{{ it.id }}" aria-label="{{ it.aria }}" onClick="{{ it.onClick }}" onPointerEnter="{{ menuEnter }}" style="animation-delay: {{ it.delay }}ms; border-radius: 24px; background: #17171B; padding: 0 24px; display: flex; align-items: center; gap: 18px; text-align: left">
+              <span aria-hidden="true" style="flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: {{ it.dot }}"></span>
+              <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                <span style="font-size: 20px; font-weight: 600">{{ it.name }}</span>
+                <span style="font-size: 15px; color: rgba(242,242,245,0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.desc }}</span>
+              </span>
+              <span style="flex: 0 0 auto; font-size: 16px; font-weight: 600; color: {{ it.valColor }}">{{ it.value }}</span>
+            </button>
+          </sc-for>
+        </section>
+      </sc-if>
+    </div>
   </sc-if>
 
   <sc-if value="{{ isFull }}" hint-placeholder-val="{{ false }}">
@@ -734,7 +799,7 @@ class Component extends DCLogic {
     this.state = {
       focus: 'stage', hero: 'hdmi1', section: 'apps', barOpen: false, grab: null,
       q: '', scope: 'all', full: null, settings: false, theme: null, blur: null,
-      vol: 35, muted: false, quick: { input: 0, sound: 0, picture: 0, sleep: 0, wifi: 0 }, wifiAsk: null, wifiPw: '', lkDim: true,
+      vol: 35, muted: false, quick: { input: 0, sound: 0, picture: 0, sleep: 0, wifi: 0 }, wifiAsk: null, wifiPw: '', lkDim: true, allset: false, asCat: 0, powerOn: 'last',
       mode: null, forceNight: false, toast: '',
       np: { title: 'Hypnotized', artist: 'Fleetwood Mac', src: 'spotify' }, playing: true,
       page: 0, menu: null, music: false, idle: false, closing: null, ti: 2, shuffle: false, repeat: false, idleAfter: null,
@@ -1118,6 +1183,62 @@ class Component extends DCLogic {
   openMenu(key) { this.pending = 'opt-' + key + '-' + this.state.quick[key]; this.setState({ menu: key, barOpen: false, grab: null, wifiAsk: null, wifiPw: '' }); }
   closeMenu() { const key = this.state.menu; if (!key) return; this.pending = 'q-' + key; this.setState({ menu: null }); }
   lkVolSet(e) { const r = e.currentTarget.getBoundingClientRect(); const f = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)); const v = Math.round(f * 100); if (v !== this.state.vol || this.state.muted) this.setState({ vol: v, muted: false }); }
+  closeSettings() { this.pending = 'b-settings'; this.setState({ settings: false, focus: 'b-settings' }); }
+  openAllSet() { this.pending = 'as-cat-' + (this.state.asCat || 0); this.setState({ settings: false, allset: true, barOpen: false }); }
+  tvSetting(name) { this.say(name + ': opens the TV’s own setting screen'); }
+  setCats() {
+    const s = this.state, Q = this.quickDefs();
+    const cyc = (key) => () => { const q = Object.assign({}, this.state.quick); const d = Q.find((x) => x.key === key); q[key] = (q[key] + 1) % d.values.length; if (key === 'sound' && q[key] === 3) q[key] = 0; this.setState({ quick: q }); };
+    const L = (name, desc, value, fn) => ({ name: name, desc: desc, value: value, here: true, fn: fn });
+    const T = (name, desc) => ({ name: name, desc: desc, value: '', here: false });
+    return [
+      { name: 'Picture', icon: 'M3 5h18v12H3zM8 21h8M12 17v4', items: [
+        L('Picture mode', 'Standard, Cinema, Vivid, Game', Q[2].values[s.quick.picture], cyc('picture')),
+        T('Backlight', 'How bright the screen glows'), T('Brightness, contrast, colour', 'Fine picture adjustments'),
+        T('Colour temperature', 'Cool, standard, warm'), T('Motion smoothing', 'MEMC / film judder'),
+        T('Aspect ratio', '16:9, 4:3, zoom, auto'), T('HDR', 'HDR10 / HLG / Dolby Vision if supported'),
+        T('Game mode (low latency)', 'ALLM for consoles') ] },
+      { name: 'Sound', icon: 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6', items: [
+        L('Sound output', 'TV speakers, headphones, Bluetooth', Q[1].values[s.quick.sound], cyc('sound')),
+        L('Volume', 'Also in the side bar', s.muted ? 'Mute' : String(s.vol), () => this.setState({ muted: !this.state.muted })),
+        T('Sound mode', 'Standard, movie, music, speech'), T('Equaliser', 'Bass and treble'),
+        T('Dolby Audio', 'Surround processing'), T('Digital audio out / ARC', 'For a soundbar'),
+        T('Lip sync', 'Audio delay'), T('Auto volume', 'Evens out loud adverts') ] },
+      { name: 'Inputs & devices', icon: 'M4 7h16v10H4zM8 17v3M16 17v3', items: [
+        L('Inputs', 'HDMI 1, 2, 3, AV, Live TV', this.item(Q[0].heroes[s.quick.input]).name, () => { this.setState({ allset: false }); this.openMenu('input'); }),
+        L('Marshall speaker', 'Bluetooth speaker', s.quick.sound === 2 ? 'Connected' : 'Paired', () => this.toggleSpeaker()),
+        L('Keyboard and mouse', 'USB or Bluetooth', 'Supported', () => this.say('Plug in or pair any keyboard or mouse: they work everywhere')),
+        T('HDMI-CEC control', 'Control the set-top box with this remote'), T('Auto switch input', 'Switch when a device turns on'),
+        T('HDMI mode', 'HDMI 2.0 or 1.4 per port'), T('Bluetooth devices', 'Pair a new device'),
+        T('Remote control', 'Pair or update the remote') ] },
+      { name: 'Live TV', icon: 'M4 8h16v11H4zM8 3l4 5 4-5', items: [
+        T('Channel scan', 'Find antenna or cable channels'), T('Channel list', 'Sort, hide, favourites'),
+        T('TV guide', 'Programme listings (EPG)'), T('Antenna or cable', 'Signal source'),
+        T('Subtitles and audio language', 'For broadcasts'), T('Teletext', 'If your broadcaster sends it'),
+        T('Record to USB', 'Recording and pause live TV, if supported'), T('Parental lock', 'PIN for channels and ratings') ] },
+      { name: 'Network', icon: 'M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01', items: [
+        L('Wi-Fi', 'Choose a network', this.wifiList()[s.quick.wifi].name, () => { this.setState({ allset: false }); this.openMenu('wifi'); }),
+        T('Ethernet', 'Wired connection'), T('Screen mirroring / cast', 'Show your phone on the TV'),
+        T('Network details', 'IP address, MAC, speed test') ] },
+      { name: 'Apps', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', items: [
+        L('Your apps', 'Order and favourites', '8 apps', () => this.say('Hold OK on an app on Home to move it')),
+        L('Home screen app', 'Which launcher Home opens', 'This launcher', () => this.say('Set from the TV settings once, when you install it')),
+        T('Whale app store', 'Install new apps'), T('Manage apps', 'Storage, clear cache, uninstall'),
+        T('App permissions', 'What each app may use') ] },
+      { name: 'System', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z', items: [
+        L('Sleep timer', 'Turn off after a while', Q[3].values[s.quick.sleep], cyc('sleep')),
+        L('Locked screen after', 'The dashboard when idle', s.idleAfter || this.props.idleAfter || '1 min', () => { const o = ['30 s', '1 min', '5 min', 'Never']; const c = o.indexOf(this.state.idleAfter || this.props.idleAfter || '1 min'); this.lastAct = Date.now(); this.setState({ idleAfter: o[(c + 1) % 4] }); }),
+        L('When the TV turns on', 'Start on Home or the last input', s.powerOn === 'last' ? 'Last input' : 'Home', () => this.setState({ powerOn: this.state.powerOn === 'last' ? 'home' : 'last' })),
+        L('Look', 'Time of day, day or night', { auto: 'Time of day', day: 'Day', night: 'Night' }[this.themeSetting()], () => { const o = ['auto', 'day', 'night']; this.setState({ theme: o[(o.indexOf(this.themeSetting()) + 1) % 3], forceNight: false }); }),
+        T('Auto power off', 'When there is no signal'), T('Energy saving', 'Lower power use'),
+        T('Language and keyboard', 'Menus and on-screen keyboard'), T('Date and time', 'Time zone, 24-hour clock'),
+        T('Accessibility', 'Captions, text size, screen reader'), T('Software update', 'Whale OS updates'),
+        T('Factory reset', 'Erase everything'), T('About this TV', 'Model, version, storage') ] },
+      { name: 'Privacy', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', items: [
+        T('Ads and recommendations', 'Whale adverts and viewing data'), T('Voice assistant', 'Microphone on the remote'),
+        T('Location', 'Region and services'), T('Usage and diagnostics', 'What is sent to Whale') ] }
+    ];
+  }
   connectSpeaker() {
     if (this.state.btBusy) return;
     this.setState({ btBusy: true });
@@ -1200,7 +1321,7 @@ class Component extends DCLogic {
     if (id === 'go') { const r = this.results(); if (r[0]) r[0].run(); return; }
     if (id.indexOf('m-') === 0) { this.runMode(id); return; }
     if (id === 'usb') { this.openFull('usb'); return; }
-    if (id === 'b-settings') { this.pending = 'set-theme-' + this.themeSetting(); this.setState({ settings: true }); return; }
+    if (id === 'b-settings') { if (this.state.settings) { this.closeSettings(); return; } this.pending = 'set-theme-' + this.themeSetting(); this.setState({ settings: true }); return; }
     if (id === 'peek') { this.nextPage(); return; }
     if (id.indexOf('b-') === 0) { const sec = id.slice(2); this.setState({ section: sec === 'home' ? 'apps' : sec, page: 0, hero: sec === 'home' ? 'hdmi1' : this.sectionItems(sec, 0)[0] }); this.say(sec === 'home' ? 'Home' : 'Showing ' + sec); return; }
     if (id === 'w-vol' || id === 'w-music') { this.setState({ grab: s.grab === id ? null : id }); return; }
@@ -1338,6 +1459,16 @@ class Component extends DCLogic {
         if (n) n.focus({ preventScroll: true });
         else if (k === 'ArrowUp') this.closeMenu();
         return;
+      }
+      return;
+    }
+    if (s.allset && !s.menu) {
+      if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); this.closeOverlay('allset'); return; }
+      if (dirs[k]) {
+        e.preventDefault();
+        if (!tgt || !tgt.getAttribute || tgt.getAttribute('data-snav') !== '1') { this.focusEl('as-cat-' + s.asCat); return; }
+        const n = this.nearest(dirs[k], '[data-snav="1"]', tgt);
+        if (n) n.focus({ preventScroll: true });
       }
       return;
     }
@@ -1541,6 +1672,11 @@ class Component extends DCLogic {
       onKey: (e) => this.handleKey(e),
       onAct: (e) => this.onAct(e),
       onWheel: (e) => this.onWheel(e),
+      closeSettings: () => this.closeSettings(), openAllSet: () => this.openAllSet(),
+      isAllSet: s.allset, allSetCls: 'sheet' + (s.closing === 'allset' ? ' out' : ''), closeAllSet: () => this.closeOverlay('allset'),
+      asCats: this.setCats().map((c, i) => ({ id: 'as-cat-' + i, name: c.name, icon: c.icon, count: c.items.filter((x) => x.here).length + ' in launcher · ' + c.items.filter((x) => !x.here).length + ' in TV settings', sel: i === s.asCat ? 'true' : 'false', cls: 'asb asc' + (i === s.asCat ? ' on' : ''), onClick: () => this.setState({ asCat: i }), onFocus: () => { if (this.state.asCat !== i) this.setState({ asCat: i }); } })),
+      asCatName: this.setCats()[s.asCat].name, asA: s.asCat % 2 === 0, asB: s.asCat % 2 === 1,
+      asItems: this.setCats()[s.asCat].items.map((it, i) => ({ id: 'as-it-' + i, name: it.name, desc: it.desc, value: it.here ? it.value : 'Open', valColor: it.here ? '#F2F2F5' : '#6EA8FF', dot: it.here ? '#2BD98A' : '#6EA8FF', delay: i * 35, aria: it.name + (it.here ? ', ' + it.value : ', opens the TV setting'), onClick: it.here ? it.fn : () => this.tvSetting(it.name) })),
       lockCls: 'shift' + (s.lkDim ? ' lk-dim' : ''),
       lkEnter: (e) => { if (e && e.pointerType === 'mouse') e.currentTarget.focus({ preventScroll: true }); },
       lkHint: s.lkDim ? 'Press any button to wake · Back or Home to open' : 'Back or Home opens the home screen',
