@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     private String homeNote = "";
     private String mediaResult = "";
     private String sourceNote = "";
+    private static String lastHomeOpen = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -74,6 +75,21 @@ public class MainActivity extends Activity {
         list.setPadding(dp(56), dp(32), dp(56), dp(40));
         scroll.addView(list, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scroll);
+        noteHome(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        noteHome(intent);
+    }
+
+    /** Remembers when the TV's own Home handling opened TV Check. */
+    private void noteHome(Intent i) {
+        if (i == null) return;
+        String t = new java.text.SimpleDateFormat("HH:mm:ss", Locale.US).format(new java.util.Date());
+        if (i.getBooleanExtra("from_catcher", false)) lastHomeOpen = t + " (by the Home-button helper)";
+        else if (i.hasCategory(Intent.CATEGORY_HOME)) lastHomeOpen = t + " (by the TV's Home button)";
     }
 
     @Override
@@ -108,6 +124,7 @@ public class MainActivity extends Activity {
         addHomeCheck();
         addInputCheck();
         addSourceCheck();
+        addButtonCheck();
 
         Button first = null;
         if (focusTag != null) {
@@ -201,6 +218,7 @@ public class MainActivity extends Activity {
             color = AMBER;
             sb.append("\nPress \"Offer as home screen\" to see whether the TV lets you pick a different one.");
         }
+        sb.append("\nLast opened by Home: ").append(lastHomeOpen.isEmpty() ? "never (since TV Check started)" : lastHomeOpen);
         if (!homeNote.isEmpty()) sb.append("\n").append(homeNote);
         LinearLayout r = row(color, "4. Replace the home screen", sb.toString());
         LinearLayout buttons = buttonRow(r);
@@ -260,6 +278,36 @@ public class MainActivity extends Activity {
             buttons.addView(button("Switch: " + inputLabel(in), "src-" + in.getId(), v -> switchTo(target)));
             shown++;
         }
+    }
+
+    private void addButtonCheck() {
+        String flat = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        boolean on = flat != null && flat.contains(new ComponentName(this, HomeCatcher.class).flattenToString());
+        boolean catching = HomeCatcher.catching(this);
+        StringBuilder sb = new StringBuilder();
+        int color;
+        if (!on) {
+            color = AMBER;
+            sb.append("Helper is off. Press \"Open setting\", choose \"TV Check Home button\" and turn it on, then press Back.");
+        } else {
+            color = GREEN;
+            sb.append("Helper is on. Press a few remote buttons, including Home, then come back and press \"Refresh\".");
+            sb.append("\nCatch the Home button: ").append(catching ? "ON (Home should open TV Check)" : "off");
+        }
+        String log = HomeCatcher.recent();
+        sb.append("\nRecent buttons and screens (newest first):").append(log.isEmpty() ? "\n   nothing yet" : "\n" + log);
+        LinearLayout r = row(color, "7. Remote buttons and the Home button", sb.toString());
+        LinearLayout buttons = buttonRow(r);
+        buttons.addView(button("Open setting", "a11y-open", v -> {
+            if (!tryStart(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) { homeNote = "No accessibility settings screen on this TV."; render(); }
+        }));
+        if (on) {
+            buttons.addView(button(catching ? "Stop catching Home" : "Catch the Home button", "a11y-catch", v -> {
+                getSharedPreferences(HomeCatcher.PREFS, MODE_PRIVATE).edit().putBoolean(HomeCatcher.KEY_CATCH, !HomeCatcher.catching(this)).apply();
+                render();
+            }));
+        }
+        buttons.addView(button("Refresh", "a11y-refresh", v -> render()));
     }
 
     private String inputLabel(TvInputInfo in) {

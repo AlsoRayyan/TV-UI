@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catcher_description">TV Check test helper. Records which remote buttons you press and which app is on screen, and can make the Home button open TV Check. Switch it off again after testing.</string>
+</resources>
