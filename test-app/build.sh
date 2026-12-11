@@ -18,7 +18,8 @@ python3 make_icons.py
 
 javac -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -classpath "$JAR:$BT/core-lambda-stubs.jar" \
   -d build/obj $(find src build/gen -name '*.java')
-"$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex $(find build/obj -name '*.class')
+(cd build/obj && jar cf ../classes.jar .)
+"$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex build/classes.jar
 (cd build/dex && zip -qj ../unsigned.apk classes.dex)
 
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk

@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private LinearLayout list;
     private View pill;
+    private long pillEnd;
     private String overlayNote = "";
     private String overlayBlocked = "";
     private String notifBlocked = "";
@@ -131,8 +132,8 @@ public class MainActivity extends Activity {
         int color;
         if (ok) {
             color = GREEN;
-            body = "Allowed. Press \"Show test pill\", then press Home on the remote. "
-                    + "If the black pill stays at the top over other apps for 20 seconds, the now-playing pill will work.";
+            body = "Allowed. Press \"Show test pill\", then press Home and play something in Spotify. "
+                    + "For 3 minutes the pill shows what is playing, live, over other apps.";
         } else if (!overlayBlocked.isEmpty()) {
             color = RED;
             body = overlayBlocked;
@@ -335,12 +336,62 @@ public class MainActivity extends Activity {
             lp.y = dp(18);
             wm.addView(t, lp);
             pill = t;
-            overlayNote = "Test pill is showing. Press Home now and look at the top of the screen.";
-            handler.postDelayed(() -> { removePill(); overlayNote = "Test pill finished."; if (hasWindowFocus()) render(); }, 20000);
+            overlayNote = "Test pill is showing for 3 minutes. Press Home, start Spotify, and watch the pill.";
+            pillEnd = android.os.SystemClock.elapsedRealtime() + 180000;
+            handler.post(() -> tickPill());
         } catch (RuntimeException e) {
             overlayNote = "The TV refused to show the pill (" + e.getClass().getSimpleName() + ").";
         }
         render();
+    }
+
+    /** Refreshes the test pill every second until it times out. */
+    private void tickPill() {
+        if (pill == null) return;
+        if (android.os.SystemClock.elapsedRealtime() >= pillEnd) {
+            removePill(); overlayNote = "Test pill finished."; if (hasWindowFocus()) render(); return;
+        }
+        ((TextView) pill).setText(liveLine());
+        handler.postDelayed(() -> tickPill(), 1000);
+    }
+
+    /** One line for the test pill: what is playing right now, read live from Android's media sessions. */
+    private String liveLine() {
+        if (!listenerEnabled()) return "\u25CF  TV Check pill  \u00B7  turn on notification access (check 3) to see what's playing";
+        try {
+            MediaSessionManager msm = (MediaSessionManager) getSystemService(Context.MEDIA_SESSION_SERVICE);
+            List<MediaController> sessions = msm.getActiveSessions(new ComponentName(this, MediaListener.class));
+            MediaController pick = null;
+            for (MediaController c : sessions) {
+                PlaybackState ps = c.getPlaybackState();
+                if (ps != null && ps.getState() == PlaybackState.STATE_PLAYING) { pick = c; break; }
+                if (pick == null) pick = c;
+            }
+            if (pick == null) return "\u25CF  TV Check pill  \u00B7  nothing is playing";
+            StringBuilder sb = new StringBuilder("\u266A  ").append(appName(pick.getPackageName()));
+            MediaMetadata md = pick.getMetadata();
+            if (md != null) {
+                String t = md.getString(MediaMetadata.METADATA_KEY_TITLE);
+                String a = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
+                if (t != null) sb.append("  \u00B7  ").append(t);
+                if (a != null) sb.append(" \u2014 ").append(a);
+            }
+            PlaybackState ps = pick.getPlaybackState();
+            if (ps != null) {
+                long pos = ps.getPosition();
+                if (ps.getState() == PlaybackState.STATE_PLAYING && ps.getLastPositionUpdateTime() > 0) {
+                    pos += (long) ((android.os.SystemClock.elapsedRealtime() - ps.getLastPositionUpdateTime()) * ps.getPlaybackSpeed());
+                }
+                if (pos >= 0) {
+                    long sec = pos / 1000;
+                    sb.append("  \u00B7  ").append(String.format(Locale.US, "%02d:%02d", sec / 60, sec % 60));
+                }
+                sb.append(ps.getState() == PlaybackState.STATE_PLAYING ? "  \u00B7  playing" : "  \u00B7  paused");
+            }
+            return sb.toString();
+        } catch (SecurityException e) {
+            return "\u25CF  TV Check pill  \u00B7  the TV refused to share what's playing";
+        }
     }
 
     private void removePill() {
