@@ -20,6 +20,9 @@ import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
+import android.media.tv.TvContract;
+import android.media.tv.TvInputInfo;
+import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -58,6 +61,7 @@ public class MainActivity extends Activity {
     private String notifBlocked = "";
     private String homeNote = "";
     private String mediaResult = "";
+    private String sourceNote = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -103,6 +107,7 @@ public class MainActivity extends Activity {
         addMediaCheck();
         addHomeCheck();
         addInputCheck();
+        addSourceCheck();
 
         Button first = null;
         if (focusTag != null) {
@@ -222,6 +227,69 @@ public class MainActivity extends Activity {
                 + "\nPlug a USB keyboard or mouse in (or pair one over Bluetooth) and press \"Refresh\".";
         LinearLayout r = row(keyboards + mice > 0 ? GREEN : AMBER, "5. Keyboard and mouse", body);
         buttonRow(r).addView(button("Refresh", "input-refresh", v -> render()));
+    }
+
+    private void addSourceCheck() {
+        TvInputManager tim = (TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
+        if (tim == null) {
+            row(RED, "6. Switch inputs (HDMI, AV, Live TV)", "Blocked: this TV doesn't share its inputs with other apps.");
+            return;
+        }
+        List<TvInputInfo> inputs = tim.getTvInputList();
+        StringBuilder sb = new StringBuilder();
+        int passthrough = 0;
+        for (TvInputInfo in : inputs) {
+            if (sb.length() > 0) sb.append("\n");
+            sb.append("\u2022 ").append(inputLabel(in)).append("  \u00B7  ").append(typeName(in.getType()));
+            int st = tim.getInputState(in.getId());
+            if (in.isPassthroughInput()) {
+                passthrough++;
+                sb.append(st == TvInputManager.INPUT_STATE_DISCONNECTED ? "  \u00B7  nothing plugged in" : "  \u00B7  connected");
+            }
+        }
+        if (inputs.isEmpty()) sb.append("No inputs found.");
+        String body = "Inputs this TV reports:\n" + sb
+                + "\nPress a \"Switch\" button. If the TV changes to that input, the launcher can switch inputs. Press Home to come back.";
+        if (!sourceNote.isEmpty()) body += "\n" + sourceNote;
+        LinearLayout r = row(passthrough > 0 ? GREEN : AMBER, "6. Switch inputs (HDMI, AV, Live TV)", body);
+        LinearLayout buttons = buttonRow(r);
+        int shown = 0;
+        for (TvInputInfo in : inputs) {
+            if (shown >= 5) break;
+            final TvInputInfo target = in;
+            buttons.addView(button("Switch: " + inputLabel(in), "src-" + in.getId(), v -> switchTo(target)));
+            shown++;
+        }
+    }
+
+    private String inputLabel(TvInputInfo in) {
+        CharSequence l = in.loadLabel(this);
+        return l == null ? in.getId() : l.toString();
+    }
+
+    private String typeName(int t) {
+        switch (t) {
+            case TvInputInfo.TYPE_HDMI: return "HDMI";
+            case TvInputInfo.TYPE_COMPOSITE: return "AV";
+            case TvInputInfo.TYPE_TUNER: return "TV tuner";
+            case TvInputInfo.TYPE_COMPONENT: return "Component";
+            case TvInputInfo.TYPE_VGA: return "VGA";
+            case TvInputInfo.TYPE_SVIDEO: return "S-Video";
+            case TvInputInfo.TYPE_DISPLAY_PORT: return "DisplayPort";
+            default: return "other";
+        }
+    }
+
+    private void switchTo(TvInputInfo in) {
+        Uri uri = in.isPassthroughInput()
+                ? TvContract.buildChannelUriForPassthroughInput(in.getId())
+                : TvContract.buildChannelsUriForInput(in.getId());
+        Intent i = new Intent(Intent.ACTION_VIEW, uri);
+        ResolveInfo who = getPackageManager().resolveActivity(i, 0);
+        String handler = who != null && who.activityInfo != null ? who.activityInfo.packageName : "nobody";
+        boolean ok = tryStart(i);
+        sourceNote = "Last try: " + inputLabel(in) + (ok ? " \u2192 sent to " + handler + "." : " \u2192 no app on this TV accepts the request.");
+        if (!ok) render();
     }
 
     // ---------------------------------------------------------------- actions
