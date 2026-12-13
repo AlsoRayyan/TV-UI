@@ -193,17 +193,23 @@ public class Host {
         net.execute(() -> {
             boolean opened = false;
             String dev = Spotify.pickDevice(act);
-            if (dev == null) { opened = wakeSpotify(); dev = waitForDevice(); }
-            if (dev == null) { answer(id, 404, "{\"error\":\"no device\"}"); if (opened) comeBack(); return; }
+            if (dev == null) {
+                opened = wakeSpotify();
+                dev = waitForDevice();
+                // Come back as soon as Spotify is ready: Android only lets an app
+                // return to the front by itself for a few seconds after leaving it.
+                if (opened) comeBack();
+            }
+            if (dev == null) { answer(id, 404, "{\"error\":\"no device\"}"); return; }
             Object[] r = Spotify.call(act, "PUT", "/me/player/play?device_id=" + dev, body);
             if ((int) r[0] == 404 && !opened) {
                 // The device was listed but has gone to sleep: wake the app and try again.
                 opened = wakeSpotify();
                 dev = waitForDevice();
+                if (opened) comeBack();
                 if (dev != null) r = Spotify.call(act, "PUT", "/me/player/play?device_id=" + dev, body);
             }
             answer(id, (int) r[0], (String) r[1]);
-            if (opened) comeBack();
         });
     }
 
@@ -215,17 +221,18 @@ public class Host {
     }
 
     private String waitForDevice() {
-        for (int k = 0; k < 16; k++) {
-            sleep(1500);
+        for (int k = 0; k < 30; k++) {
+            sleep(k < 10 ? 600 : 1200);
             String d = Spotify.pickDevice(act);
             if (d != null) return d;
         }
         return null;
     }
 
-    /** Back to TV Home once Spotify has started playing in the background. */
+    /** Back to TV Home, with Spotify left running behind it. */
     private void comeBack() {
-        sleep(2500);
+        sleep(700);
+        if (HomeService.bringBack()) return;
         Intent i = new Intent(act, MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         act.runOnUiThread(() -> { try { act.startActivity(i); } catch (Exception e) { /* stay in Spotify */ } });

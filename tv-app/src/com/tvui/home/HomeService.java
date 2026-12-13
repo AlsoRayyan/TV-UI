@@ -40,6 +40,19 @@ public class HomeService extends AccessibilityService {
         return s.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
     }
 
+    /**
+     * Brings TV Home to the front from behind another app. Android stops apps
+     * from doing that themselves after a few seconds in the background; an
+     * accessibility service may. False if the helper is off.
+     */
+    static boolean bringBack() {
+        HomeService s = running;
+        if (s == null) return false;
+        Intent i = new Intent(s, MainActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        try { s.startActivity(i); return true; } catch (Exception e) { return false; }
+    }
+
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
