@@ -2466,7 +2466,7 @@ class Component extends DCLogic {
       return {
         id: act ? 'mu-disc' : 'mu-dk-' + i, nav: act ? '1' : '0', tab: act ? '0' : '-1',
         aria: d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : 'playlist') + (act ? '. Enter plays, Space flips' : ''),
-        tf: tf, op: op.toFixed(2), vis: op > 0.01 || s.flight ? 'visible' : 'hidden', z: 100 - ad * 10, delay: delay, dur: dur,
+        tf: tf, op: op.toFixed(2), vis: op > 0.01 || s.flight ? 'visible' : (ad > 4 ? 'hidden; display: none' : 'hidden'), z: 100 - ad * 10, delay: delay, dur: dur,
         art: this.discArt(d),
         artCls: 'dk-art' + (playingThis ? ' spin' + (s.playing ? '' : ' paused') : ''),
         flipCls: 'dk-flip' + (act && s.flipped === s.mtab + ':' + i ? ' flipped' : ''),

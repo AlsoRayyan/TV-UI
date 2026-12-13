@@ -58,6 +58,13 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
    the big soft shadow. */
 .dk-art.spin{will-change:transform}
 .dk[data-mnav="0"] .dk-face{box-shadow:none}
+.dk[data-mnav="0"] .dk-face.back{display:none}
+/* If this TV still can't keep up, the page switches itself to these (see below). */
+.mu-lite .dk-art.spin{animation:none}
+.mu-lite .scrib{display:none!important}
+.mu-lite .dk-groove,.mu-lite .dk-sheen{display:none}
+.mu-lite .dk-face{box-shadow:none!important}
+#fps{position:fixed;left:12px;top:12px;z-index:99;padding:6px 12px;border-radius:10px;background:rgba(0,0,0,.7);color:#fff;font:600 18px/1.2 sans-serif;display:none}
 .scrib path{opacity:1;animation:scribDraw .62s cubic-bezier(.4,0,.2,1) forwards!important}
 .scrib path:nth-child(n+2){display:none}
 </style>
@@ -105,6 +112,35 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
       if (window.AiwaHost && AiwaHost.showKeyboard) AiwaHost.showKeyboard();
     }
   }, true);
+  // Frame rate on the music screen. While it is open, count frames; if the TV
+  // stays under about 40 frames a second for two checks in a row, switch the
+  // discs to the lighter look (no spin, ring, grooves or shadows) for this
+  // session. The 0 key on the remote shows the count in the corner.
+  (function () {
+    var box = document.createElement('div'); box.id = 'fps'; document.body.appendChild(box);
+    var show = false, slow = 0, n = 0, t0 = 0, running = false;
+    function open() { return !!document.querySelector('.msh'); }
+    function frame(t) {
+      if (!open() && !show) { running = false; return; }
+      if (!t0) { t0 = t; n = 0; }
+      n++;
+      if (t - t0 >= 2000) {
+        var fps = n * 1000 / (t - t0);
+        box.textContent = Math.round(fps) + ' fps' + (document.body.classList.contains('mu-lite') ? ' · lighter discs' : '');
+        if (open() && !document.body.classList.contains('mu-lite')) {
+          slow = fps < 40 ? slow + 1 : 0;
+          if (slow >= 2) { document.body.classList.add('mu-lite'); console.log('tvhome music screen slow (' + Math.round(fps) + ' fps): lighter discs'); }
+        }
+        t0 = t; n = 0;
+      }
+      requestAnimationFrame(frame);
+    }
+    function start() { if (!running) { running = true; t0 = 0; requestAnimationFrame(frame); } }
+    setInterval(function () { if (open()) start(); }, 1000);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '0' && !(e.target && e.target.tagName === 'INPUT')) { show = !show; box.style.display = show ? 'block' : 'none'; if (show) start(); }
+    }, true);
+  })();
   window.launcher = dcLite.mount(Component, stage, document.getElementById('tpl').textContent, %(props)s);
   window.launcherBack = function () { window.launcher.goBack(); };
   window.launcherHome = function () {
