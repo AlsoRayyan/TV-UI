@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Drives TV Home on the emulator with remote keys. Each step leaves a
+# screenshot, and notes.txt says what the system reported after it.
+set -u
+OUT=tv-app/emulator-run
+rm -rf "$OUT"; mkdir -p "$OUT"
+N=0
+note() { echo "$*" >> "$OUT/notes.txt"; }
+ime() { adb shell dumpsys input_method | grep -o "mInputShown=[a-z]*" | head -1; }
+top() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" | sed 's/^ *//'; }
+shot() { # name, wait seconds
+  sleep "${2:-2}"; N=$((N+1)); f=$(printf "%02d-%s.png" "$N" "$1")
+  adb exec-out screencap -p > "$OUT/$f"
+  note "$f | $(ime) | $(top)"
+}
+key() { adb shell input keyevent "$@"; }
+
+adb wait-for-device
+adb shell wm size >> "$OUT/notes.txt"
+adb logcat -c
+adb install -r tv-app/build/tv-home.apk >> "$OUT/notes.txt" 2>&1
+adb shell am start -W -n com.tvui.home/.MainActivity >> "$OUT/notes.txt" 2>&1
+shot home 8
+
+# Move down towards the search box, one press at a time.
+for i in 1 2 3; do key KEYCODE_DPAD_DOWN; shot "down$i"; done
+key KEYCODE_DPAD_CENTER; shot ok-on-focused 3
+adb shell input text hello; shot typed-hello 3
+key KEYCODE_ENTER; shot enter-after-typing 3
+key KEYCODE_BACK; shot back 2
+key KEYCODE_BACK; shot back-again 2
+
+# Apps: Netflix/YouTube/Spotify aren't on the emulator, so expect "isn't installed".
+note "launchable apps on the emulator:"
+adb shell cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep -E "packageName=" | sort -u >> "$OUT/notes.txt"
+note "tv inputs:"
+adb shell dumpsys tv_input | grep -iE "inputId|label" | head -20 >> "$OUT/notes.txt"
+
+# Home button without the helper.
+key KEYCODE_HOME; shot home-key-no-helper 4
+
+# Switch on the helper (same as the Accessibility setting), then Home again.
+adb shell settings put secure enabled_accessibility_services com.tvui.home/com.tvui.home.HomeService
+adb shell settings put secure accessibility_enabled 1
+shot helper-on 5
+adb shell am start -n com.android.tv.settings/.MainSettings >/dev/null 2>&1; shot opened-tv-settings 4
+key KEYCODE_HOME; shot home-key-with-helper 4
+
+# Power-on: reboot and see what comes up.
+adb reboot
+adb wait-for-device
+for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
+shot after-reboot 25
+
+adb shell dumpsys gfxinfo com.tvui.home | grep -E "Total frames|Janky|percentile" >> "$OUT/notes.txt"
+adb logcat -d > "$OUT/logcat-all.txt" 2>/dev/null
+grep -E "AndroidRuntime|FATAL|com.tvui.home|chromium.*(Uncaught|ERROR)|HomeService" "$OUT/logcat-all.txt" | tail -200 > "$OUT/logcat.txt"
+rm -f "$OUT/logcat-all.txt"
+exit 0
