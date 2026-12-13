@@ -937,10 +937,12 @@ class Component extends DCLogic {
     this.infoKey = ''; this.infoPar = false;
   }
   componentDidMount() {
+    if (this.host()) { const v = Number(this.host().getVolume()); if (v >= 0) this.setState({ vol: v }); }
     this.timer = setInterval(() => this.tick(), 1000);
   }
   componentWillUnmount() { clearInterval(this.timer); }
   componentDidUpdate() {
+    if (this.host()) { const s = this.state; if (s.vol !== this.hostVol || s.muted !== this.hostMuted) { this.hostVol = s.vol; this.hostMuted = s.muted; this.host().setVolume(s.vol, !!s.muted); } }
     const root = this.getRoot();
     if (!root) return;
     if (this.pending) {
@@ -1277,7 +1279,21 @@ class Component extends DCLogic {
     const c = el.getBoundingClientRect();
     this.origin = { x: Math.round((c.left + c.width / 2 - rr.left) / sc), y: Math.round((c.top + c.height / 2 - rr.top) / sc) };
   }
-  openFull(id) { if (id === 'browser') { this.openWeb(''); return; } if (id.indexOf('web:') === 0) { this.openWeb(id.slice(4)); return; } this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
+  // ------------------------------------------------------------ TV app host
+  // window.AiwaHost exists only inside the TV app. In the design preview it is
+  // missing and everything below falls back to the design's own screens.
+  host() { return typeof window !== 'undefined' && window.AiwaHost ? window.AiwaHost : null; }
+  hostOpen(id) {
+    const h = this.host();
+    if (!h) return false;
+    if (id.indexOf('yt:') === 0) { h.youtubeSearch(id.slice(3)); return true; }
+    if (this.allIds().indexOf(id) < 0) return false;
+    const it = this.item(id);
+    if (it.kind === 'app' && id !== 'browser') { if (!h.launch(id)) this.say(it.name + ' isn’t installed on this TV'); return true; }
+    if (it.kind === 'input') { if (!h.showInput(id)) this.say(it.name + ': the TV didn’t find this input'); return true; }
+    return false;
+  }
+  openFull(id) { if (id === 'browser') { this.openWeb(''); return; } if (this.hostOpen(id)) return; if (id.indexOf('web:') === 0) { this.openWeb(id.slice(4)); return; } this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
   closeFull() { this.closeOverlay('full'); }
   openMusic() { this.setOrigin(); this.pending = 'mu-disc'; this.setState({ music: true, barOpen: false, grab: null, menu: null, closing: null }); }
   closeOverlay(kind) {
@@ -1299,7 +1315,7 @@ class Component extends DCLogic {
     if (!this.state.idle) return;
     if (e.type === 'pointerdown' || (e.pointerType === 'mouse' && Date.now() - this.idleSince > 1500)) this.lkWake();
   }
-  openMenu(key) { this.pending = 'opt-' + key + '-' + this.state.quick[key]; this.setState({ menu: key, barOpen: false, grab: null, wifiAsk: null, wifiPw: '' }); }
+  openMenu(key) { if (key === 'wifi' && this.host()) { this.host().openSettings('Wi-Fi'); return; } this.pending = 'opt-' + key + '-' + this.state.quick[key]; this.setState({ menu: key, barOpen: false, grab: null, wifiAsk: null, wifiPw: '' }); }
   closeMenu() { const key = this.state.menu; if (!key) return; this.pending = 'q-' + key; this.setState({ menu: null }); }
   lkVolSet(e) { const r = e.currentTarget.getBoundingClientRect(); const f = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)); const v = Math.round(f * 100); if (v !== this.state.vol || this.state.muted) this.setState({ vol: v, muted: false }); }
   closeSettings() { this.pending = 'b-settings'; this.setState({ settings: false, focus: 'b-settings' }); }
@@ -1316,6 +1332,7 @@ class Component extends DCLogic {
   webSeen(p) { if (p === 'start') return this.state.wbRecent; const r = this.state.wbRecent.filter((x) => x !== p); r.unshift(p); return r.slice(0, 5); }
   webLoad() { clearTimeout(this.wbLoadT); this.wbLoadT = setTimeout(() => this.setState({ wbLoading: false }), 720); return true; }
   openWeb(q) {
+    if (this.host()) { this.host().openBrowser(q || ''); this.setState({ settings: false, allset: false, barOpen: false, menu: null }); return; }
     this.setOrigin();
     const p = this.webNorm(q);
     this.pending = this.webFirst(p);
@@ -1421,7 +1438,7 @@ class Component extends DCLogic {
       wbHint: s.wbPtr ? 'Pointer on · arrows move the cursor · OK clicks · Back goes back a page' : 'Arrows move between links · OK opens · Back goes back a page · Pointer for sites that need a mouse'
     };
   }
-  tvSetting(name) { this.say(name + ': opens the TV’s own setting screen'); }
+  tvSetting(name) { if (this.host()) { this.host().openSettings(name); return; } this.say(name + ': opens the TV’s own setting screen'); }
   setCats() {
     const s = this.state, Q = this.quickDefs();
     const cyc = (key) => () => { const q = Object.assign({}, this.state.quick); const d = Q.find((x) => x.key === key); q[key] = (q[key] + 1) % d.values.length; if (key === 'sound' && q[key] === 3) q[key] = 0; this.setState({ quick: q }); };
