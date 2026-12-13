@@ -28,10 +28,22 @@ public class HomeService extends AccessibilityService {
     private final Set<String> otherHomes = new HashSet<>();
     private final Set<String> otherHomePkgs = new HashSet<>();
     private long lastOpen;
+    private static HomeService running;
+
+    /** True if the helper is switched on (the sleep timer needs it to turn the screen off). */
+    static boolean on() { return running != null; }
+
+    /** Turns the screen off, like the remote's power button. False if the helper is off. */
+    static boolean sleepScreen() {
+        HomeService s = running;
+        if (s == null || android.os.Build.VERSION.SDK_INT < 28) return false;
+        return s.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+    }
 
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        running = this;
         findOtherHomes();
         openHome(); // the service starts when the TV boots, so this covers power on
     }
@@ -86,4 +98,16 @@ public class HomeService extends AccessibilityService {
 
     @Override
     public void onInterrupt() { }
+
+    @Override
+    public boolean onUnbind(Intent intent) {
+        running = null;
+        return super.onUnbind(intent);
+    }
+
+    @Override
+    public void onDestroy() {
+        running = null;
+        super.onDestroy();
+    }
 }
