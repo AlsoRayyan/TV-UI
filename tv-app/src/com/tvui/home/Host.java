@@ -229,6 +229,11 @@ public class Host {
     }
 
     @JavascriptInterface
+    public boolean isMuted() {
+        return audio != null && android.os.Build.VERSION.SDK_INT >= 23 && audio.isStreamMute(AudioManager.STREAM_MUSIC);
+    }
+
+    @JavascriptInterface
     public void setVolume(int pct, boolean muted) {
         if (audio == null) return;
         try {
