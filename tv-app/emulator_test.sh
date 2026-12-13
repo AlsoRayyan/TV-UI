@@ -30,6 +30,13 @@ key KEYCODE_ENTER; shot enter-after-typing 3
 key KEYCODE_BACK; shot back 2
 key KEYCODE_BACK; shot back-again 2
 
+# Open whatever app tile is left of the stage (YouTube is on this emulator).
+key KEYCODE_DPAD_LEFT; shot left 2
+key KEYCODE_DPAD_UP; shot left-up 2
+key KEYCODE_DPAD_CENTER; shot ok-on-app 6
+key KEYCODE_BACK; shot back-from-app 3
+adb shell am start -n com.tvui.home/.MainActivity >/dev/null 2>&1; shot home-again 3
+
 # Apps: Netflix/YouTube/Spotify aren't on the emulator, so expect "isn't installed".
 note "launchable apps on the emulator:"
 adb shell cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep -E "packageName=" | sort -u >> "$OUT/notes.txt"
@@ -46,6 +53,7 @@ shot helper-on 5
 adb shell am start -n com.android.tv.settings/.MainSettings >/dev/null 2>&1; shot opened-tv-settings 4
 key KEYCODE_HOME; shot home-key-with-helper 4
 
+adb logcat -d > "$OUT/logcat-before-reboot-all.txt" 2>/dev/null
 # Power-on: reboot and see what comes up.
 adb reboot
 adb wait-for-device
@@ -54,6 +62,8 @@ shot after-reboot 25
 
 adb shell dumpsys gfxinfo com.tvui.home | grep -E "Total frames|Janky|percentile" >> "$OUT/notes.txt"
 adb logcat -d > "$OUT/logcat-all.txt" 2>/dev/null
-grep -E "AndroidRuntime|FATAL|com.tvui.home|chromium.*(Uncaught|ERROR)|HomeService" "$OUT/logcat-all.txt" | tail -200 > "$OUT/logcat.txt"
-rm -f "$OUT/logcat-all.txt"
+for f in before-reboot-all all; do
+  grep -E "FATAL|tvhome|Console|com.tvui.home|HomeService|ActivityTaskManager: START" "$OUT/logcat-$f.txt" | grep -v "E chromium" | tail -150 > "$OUT/logcat-${f%-all}.txt"
+  rm -f "$OUT/logcat-$f.txt"
+done
 exit 0

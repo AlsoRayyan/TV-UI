@@ -60,11 +60,13 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
 %(code)s
 (function () {
   var stage = document.getElementById('stage');
-  // Fit to the biggest size the page has had: the on-screen keyboard can make
-  // the window shorter for a while, and the launcher shouldn't shrink with it.
+  // Fit the 1920x1080 design to the window. When only the height drops (the
+  // on-screen keyboard opening), keep the size so the launcher doesn't shrink.
   var W = 0, H = 0;
   function fit() {
-    W = Math.max(W, innerWidth); H = Math.max(H, innerHeight);
+    if (innerWidth === W && innerHeight < H) return;
+    W = innerWidth; H = innerHeight;
+    console.log('tvhome fit ' + W + 'x' + H + ' dpr ' + devicePixelRatio);
     var s = Math.min(W / 1920, H / 1080);
     stage.style.transform = 'translate(' + Math.round((W - 1920 * s) / 2) + 'px,' + Math.round((H - 1080 * s) / 2) + 'px) scale(' + s + ')';
   }
@@ -82,6 +84,8 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
   }, true);
   document.addEventListener('keydown', function (e) {
     var el = e.target;
+    // A key from a real keyboard (or the remote's number keys) types straight away.
+    if (typable(el) && el.readOnly && e.key && e.key.length === 1) { el.__typing = true; el.readOnly = false; return; }
     if (typable(el) && el.readOnly && (e.key === 'Enter' || e.keyCode === 23)) {
       e.preventDefault(); e.stopPropagation();
       el.__typing = true; el.readOnly = false;
