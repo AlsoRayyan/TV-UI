@@ -22,7 +22,7 @@ markup = re.search(r"</helmet>(.*?)</x-dc>", src, re.S).group(1)
 # On the TV, effects that look fine on a computer make the WebView drop frames:
 # glass blur behind panels, and slow background animations that never stop.
 # Leave them in the design, and turn them off only in the TV build.
-for name in ("drift", "slowdrift", "breathe", "dkspin", "sweep"):
+for name in ("drift", "slowdrift", "breathe", "sweep"):
     helmet = re.sub(r"animation:%s [^;}\"]*" % name, "animation:none", helmet)
     markup = re.sub(r"animation:\s*%s [^;}\"]*" % name, "animation:none", markup)
 # The music screen's coloured glow is a huge blurred circle; a gradient looks
@@ -51,14 +51,15 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .blur .glass{background:var(--glass)}
-/* Music screen on the TV: the discs are big 3D layers, so drop what is costly
-   to draw on them (hand-drawn rings that redraw all the time, grooves, sheen,
-   large soft shadows). Cover art and movement stay. */
-.scrib{display:none!important}
-.dk-groove,.dk-sheen{display:none}
-.dk-face{box-shadow:none}
-.dk:focus .dk-face{box-shadow:0 0 0 6px var(--mink)}
-.dk-hov{transition:none}
+/* Music screen on the TV: keep its look, but make every moving part
+   something the GPU can move without redrawing. The playing disc spins as
+   one ready-drawn layer; grooves and sheen are drawn once; the hand-drawn
+   ring draws in once instead of flickering forever; only the front disc has
+   the big soft shadow. */
+.dk-art.spin{will-change:transform}
+.dk[data-mnav="0"] .dk-face{box-shadow:none}
+.scrib path{opacity:1;animation:scribDraw .62s cubic-bezier(.4,0,.2,1) forwards!important}
+.scrib path:nth-child(n+2){display:none}
 </style>
 </head>
 <body>
