@@ -17,7 +17,7 @@ python3 make_icons.py
 "$BT/aapt2" link -o build/unsigned.apk -I "$JAR" --manifest AndroidManifest.xml -A assets \
   --java build/gen build/res.zip --min-sdk-version 24 --target-sdk-version 33
 
-javac -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -classpath "$JAR" \
+javac -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -classpath "$JAR:$BT/core-lambda-stubs.jar" \
   -d build/obj $(find src build/gen -name '*.java')
 (cd build/obj && jar cf ../classes.jar .)
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output build/dex build/classes.jar
