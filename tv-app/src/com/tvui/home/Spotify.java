@@ -29,7 +29,10 @@ final class Spotify {
 
     static final String REDIRECT = "http://127.0.0.1:8888/callback";
     private static final String SCOPES = "user-read-playback-state user-modify-playback-state user-read-currently-playing "
-            + "user-read-recently-played user-library-read playlist-read-private playlist-read-collaborative";
+            + "user-read-recently-played user-library-read playlist-read-private playlist-read-collaborative "
+            + "user-library-modify playlist-modify-public playlist-modify-private";
+    /** Asked for later than the first release: an older sign-in lacks it and has to sign in again. */
+    private static final String NEWEST_SCOPE = "playlist-modify-private";
     private static final String API = "https://api.spotify.com/v1";
     private static final String TOKEN_URL = "https://accounts.spotify.com/api/token";
 
@@ -45,7 +48,11 @@ final class Spotify {
     /** "off" (no Client ID in this build), "signed_out" or "signed_in". */
     static String state(Context c) {
         if (clientId(c).isEmpty()) return "off";
-        return prefs(c).getString("refresh", null) == null ? "signed_out" : "signed_in";
+        SharedPreferences p = prefs(c);
+        if (p.getString("refresh", null) == null) return "signed_out";
+        String granted = p.getString("scope", null);
+        if (granted == null || !(" " + granted + " ").contains(" " + NEWEST_SCOPE + " ")) return "signed_out";
+        return "signed_in";
     }
 
     static void signOut(Context c) { prefs(c).edit().clear().apply(); }
@@ -99,6 +106,7 @@ final class Spotify {
         e.putString("access", t.getString("access_token"));
         e.putLong("expires", System.currentTimeMillis() + t.optLong("expires_in", 3600) * 1000L - 60000L);
         if (t.has("refresh_token")) e.putString("refresh", t.getString("refresh_token"));
+        if (t.has("scope")) e.putString("scope", t.getString("scope"));
         e.remove("verifier").remove("state");
         e.apply();
     }
