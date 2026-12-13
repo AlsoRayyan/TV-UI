@@ -1768,6 +1768,12 @@ class Component extends DCLogic {
     if (h && !this.spLive()) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); return; }
     if (this.spLive()) { this.spPoll(); if (!this.sp.shelves || this.sp.failed) this.spLoad(); }
     this.setOrigin(); this.pending = 'mu-disc'; this.setState({ music: true, barOpen: false, grab: null, menu: null, closing: null }); }
+  // For the TV app's frame-rate test: the music screen with the design's own sample shelf, playing.
+  openMusicDemo() {
+    this.pos = 40; this.dur = 288;
+    this.setOrigin(); this.pending = 'mu-disc';
+    this.setState({ music: true, np: { title: 'Hypnotized', artist: 'Fleetwood Mac', src: 'spotify' }, playing: true, pd: { tab: 'albums', i: 3 }, ti: 2, barOpen: false, grab: null, menu: null, closing: null });
+  }
   closeOverlay(kind) {
     if (this.state.closing) return;
     this.setState({ closing: kind });

@@ -94,6 +94,25 @@ key KEYCODE_WAKEUP; sleep 3
 note "after wake: $(adb shell dumpsys power | grep -m1 -E 'mWakefulness=')"
 go; shot after-sleep-wake 4
 
+# Frame rate: the home screen, then the music screen while browsing discs
+# (sample shelf, a disc spinning). gfxinfo counts frames that missed 16 ms.
+# The emulator draws with a software GPU, so compare the two, not the TV.
+frames() { # label
+  note "frames: $1"
+  adb shell dumpsys gfxinfo com.tvui.home | grep -E "Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile" >> "$OUT/notes.txt"
+}
+adb shell am start -n com.tvui.home/.MainActivity >/dev/null 2>&1; sleep 3
+adb shell dumpsys gfxinfo com.tvui.home reset >/dev/null
+for i in 1 2 3; do key KEYCODE_DPAD_RIGHT; sleep 1; done; for i in 1 2 3; do key KEYCODE_DPAD_LEFT; sleep 1; done; sleep 3
+frames "home screen, arrows"
+adb shell am start -n com.tvui.home/.MainActivity --es open music-demo >/dev/null 2>&1; sleep 4
+adb shell dumpsys gfxinfo com.tvui.home reset >/dev/null
+for i in 1 2 3 4; do key KEYCODE_DPAD_RIGHT; sleep 1.5; done; key KEYCODE_SPACE; sleep 2; key KEYCODE_SPACE; sleep 1.5
+for i in 1 2 3 4; do key KEYCODE_DPAD_LEFT; sleep 1.5; done; sleep 4
+frames "music screen, browsing discs"
+shot music-demo 1
+key KEYCODE_BACK; sleep 2
+
 adb logcat -d > "$OUT/logcat-before-reboot-all.txt" 2>/dev/null
 # Power-on: reboot and see what comes up.
 adb reboot

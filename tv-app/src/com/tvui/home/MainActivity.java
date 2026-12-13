@@ -88,6 +88,7 @@ public class MainActivity extends Activity {
         if (Intent.ACTION_MAIN.equals(intent.getAction())) js("window.launcherHome && window.launcherHome()");
         // For tests: "am start ... --es open music" opens the music screen.
         if ("music".equals(intent.getStringExtra("open"))) js("window.launcher && window.launcher.openMusic()");
+        if ("music-demo".equals(intent.getStringExtra("open"))) js("window.launcher && window.launcher.openMusicDemo()");
         String open = intent.getStringExtra("open");
         if ("wifi".equals(open)) js("window.launcher && window.launcher.openMenu('wifi')");
         if ("voice".equals(open)) listen();
