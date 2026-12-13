@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tvui.home"
-    android:versionCode="8"
-    android:versionName="0.4">
+    android:versionCode="9"
+    android:versionName="0.5">
 
     <!-- Target Android 9 (API 28) on purpose: it is the last level at which Android
          lets an app join a Wi-Fi network itself (WifiManager.addNetwork) and read
