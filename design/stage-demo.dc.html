@@ -161,6 +161,14 @@ a{color:#141418}a:hover{color:#3a3a42}
 .asc{color:rgba(242,242,245,0.7);transition:background .25s ease,color .25s ease}
 .asc.on{background:#F2F2F5;color:#111114}
 .asc:focus,.asc:hover{box-shadow:0 0 0 3px #F2F2F5}
+.wbb{transition:box-shadow .2s ease,background .2s ease,transform .25s cubic-bezier(.2,.9,.25,1.2)}
+.wbb:focus,.wbb:hover{box-shadow:0 0 0 3px #F2F2F5;background:rgba(255,255,255,0.16) !important}
+.wbb.on{background:#F2F2F5 !important;color:#111114}
+.wbl{transition:box-shadow .2s ease,transform .25s cubic-bezier(.2,.9,.25,1.2)}
+.wbl:focus,.wbl:hover{box-shadow:0 0 0 4px #2B6CF0;transform:scale(1.015)}
+.wbload{animation:wbload .7s cubic-bezier(.3,.7,.4,1) both}
+@keyframes wbload{from{width:0;opacity:1}80%{width:100%;opacity:1}to{width:100%;opacity:0}}
+.wbcur{transition:left .12s ease,top .12s ease}
 .calm *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 @media (prefers-reduced-motion: reduce){.mv,.bar,.dock,.slider,.res,.bgfade{transition:none}.eq span,.pop,.toast,.drift{animation:none}}
 </style>
@@ -533,6 +541,115 @@ a{color:#141418}a:hover{color:#3a3a42}
     </div>
   </sc-if>
 
+  <sc-if value="{{ isWeb }}" hint-placeholder-val="{{ false }}">
+    <div class="{{ webCls }}" role="dialog" aria-modal="true" aria-label="Web browser" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; z-index: 21; background: #0E0E11; color: #F2F2F5; overflow: hidden">
+      <nav class="rise d1" aria-label="Browser controls" style="position: absolute; left: 80px; right: 110px; top: 40px; height: 72px; display: flex; align-items: center; gap: 12px">
+        <button type="button" class="wbb" data-bnav="1" data-id="wb-home" aria-label="Back to Home" onClick="{{ wbHome }}" onPointerEnter="{{ menuEnter }}" style="height: 60px; padding: 0 22px 0 16px; border-radius: 30px; background: rgba(255,255,255,0.08); display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>Home</button>
+        <sc-for list="{{ wbNavBtns }}" as="b" hint-placeholder-count="3">
+          <button type="button" class="wbb" data-bnav="1" data-id="{{ b.id }}" aria-label="{{ b.label }}" aria-disabled="{{ b.off }}" onClick="{{ b.onClick }}" onPointerEnter="{{ menuEnter }}" style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; opacity: {{ b.op }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg></button>
+        </sc-for>
+        <sc-if value="{{ wbEditing }}" hint-placeholder-val="{{ false }}">
+          <input type="text" data-bnav="1" data-id="wb-input" aria-label="Web address or search" placeholder="Search or type a website" value="{{ wbAddr }}" onChange="{{ wbOnAddr }}" style="flex: 1 1 auto; min-width: 0; height: 60px; border-radius: 30px; border: 0; outline: none; box-shadow: 0 0 0 3px #2B6CF0; background: #F2F2F5; color: #111114; padding: 0 26px; font: inherit; font-size: 20px; font-weight: 500">
+        </sc-if>
+        <sc-if value="{{ wbNotEditing }}" hint-placeholder-val="{{ true }}">
+          <button type="button" class="wbb" data-bnav="1" data-id="wb-addr" aria-label="{{ wbAddrAria }}" onClick="{{ wbEdit }}" onPointerEnter="{{ menuEnter }}" style="flex: 1 1 auto; min-width: 0; height: 60px; border-radius: 30px; background: rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; padding: 0 24px; text-align: left; font-size: 20px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; opacity: 0.7"><path d="{{ wbAddrIcon }}"></path></svg>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{ wbAddrColor }}">{{ wbAddrText }}</span>
+          </button>
+        </sc-if>
+        <span style="display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 6px; border-radius: 30px; background: rgba(255,255,255,0.05)">
+          <button type="button" class="wbb" data-bnav="1" data-id="wb-zo" aria-label="Zoom out" onClick="{{ wbZoomOut }}" onPointerEnter="{{ menuEnter }}" style="width: 48px; height: 48px; border-radius: 50%; background: transparent; font-size: 26px; font-weight: 600; line-height: 1">−</button>
+          <span aria-live="polite" style="min-width: 62px; text-align: center; font-size: 17px; font-weight: 600">{{ wbZoomText }}</span>
+          <button type="button" class="wbb" data-bnav="1" data-id="wb-zi" aria-label="Zoom in" onClick="{{ wbZoomIn }}" onPointerEnter="{{ menuEnter }}" style="width: 48px; height: 48px; border-radius: 50%; background: transparent; font-size: 26px; font-weight: 600; line-height: 1">+</button>
+        </span>
+        <button type="button" class="{{ wbPtrCls }}" data-bnav="1" data-id="wb-ptr" aria-pressed="{{ wbPtrOn }}" aria-label="Pointer: move a cursor with the arrows" onClick="{{ wbTogglePtr }}" onPointerEnter="{{ menuEnter }}" style="height: 60px; padding: 0 20px; border-radius: 30px; background: rgba(255,255,255,0.08); display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"></path></svg>Pointer</button>
+        <button type="button" class="{{ wbStarCls }}" data-bnav="1" data-id="wb-star" aria-pressed="{{ wbStarOn }}" aria-label="{{ wbStarAria }}" onClick="{{ wbToggleStar }}" onPointerEnter="{{ menuEnter }}" style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; opacity: {{ wbStarOp }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="{{ wbStarFill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg></button>
+      </nav>
+
+      <section class="rise d2" aria-label="{{ wbPageAria }}" style="position: absolute; left: 80px; right: 110px; top: 132px; bottom: 84px; border-radius: 28px; background: #F6F6F8; color: #17171C; overflow: hidden">
+        <sc-if value="{{ wbLoading }}" hint-placeholder-val="{{ false }}">
+          <span class="wbload" aria-hidden="true" style="position: absolute; left: 0; top: 0; height: 5px; background: #2B6CF0; z-index: 2"></span>
+        </sc-if>
+        <div style="position: absolute; left: 0; top: 0; width: {{ wbInnerW }}; height: {{ wbInnerW }}; transform: scale({{ wbScale }}); transform-origin: 0 0">
+
+          <sc-if value="{{ wbIsStart }}" hint-placeholder-val="{{ true }}">
+            <div style="padding: 54px 64px; display: flex; flex-direction: column; gap: 30px">
+              <span style="font-size: 34px; font-weight: 800">New tab</span>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px">
+                <sc-for list="{{ wbTiles }}" as="t" hint-placeholder-count="6">
+                  <button type="button" class="wbl" data-bnav="1" data-id="{{ t.id }}" aria-label="{{ t.aria }}" onClick="{{ t.onClick }}" onPointerEnter="{{ menuEnter }}" style="height: 128px; border-radius: 22px; background: #FFFFFF; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 18px; text-align: left; color: #17171C">
+                    <span aria-hidden="true" style="flex: 0 0 auto; width: 64px; height: 64px; border-radius: 18px; background: {{ t.bg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800">{{ t.mark }}</span>
+                    <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                      <span style="font-size: 21px; font-weight: 700">{{ t.name }}</span>
+                      <span style="font-size: 15px; color: #6A6A75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.sub }}</span>
+                    </span>
+                  </button>
+                </sc-for>
+              </div>
+              <sc-if value="{{ wbHasRecent }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <span style="font-size: 20px; font-weight: 700; color: #4A4A55">Recent</span>
+                  <div style="display: flex; gap: 14px; flex-wrap: wrap">
+                    <sc-for list="{{ wbRecent }}" as="r" hint-placeholder-count="3">
+                      <button type="button" class="wbl" data-bnav="1" data-id="{{ r.id }}" onClick="{{ r.onClick }}" onPointerEnter="{{ menuEnter }}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: #E9E9EE; color: #17171C; font-size: 17px; font-weight: 600">{{ r.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <span style="font-size: 16px; color: #8A8A95">Design preview: on the TV, real web pages load here in the launcher's built-in browser.</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ wbIsSearch }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 48px 64px; display: flex; flex-direction: column; gap: 16px; max-width: 1180px">
+              <span style="font-size: 18px; color: #6A6A75">Web results for</span>
+              <span style="font-size: 36px; font-weight: 800; margin-bottom: 8px">{{ wbQuery }}</span>
+              <sc-for list="{{ wbResults }}" as="r" hint-placeholder-count="5">
+                <button type="button" class="wbl" data-bnav="1" data-id="{{ r.id }}" onClick="{{ r.onClick }}" onPointerEnter="{{ menuEnter }}" style="border-radius: 20px; background: #FFFFFF; padding: 18px 26px; display: flex; flex-direction: column; gap: 6px; text-align: left; color: #17171C">
+                  <span style="font-size: 15px; color: #1F7A4A">{{ r.url }}</span>
+                  <span style="font-size: 23px; font-weight: 700; color: #1F4FC2">{{ r.title }}</span>
+                  <span style="font-size: 16px; color: #55555F">{{ r.snippet }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ wbIsSite }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column">
+              <div style="height: 76px; padding: 0 64px; display: flex; align-items: center; gap: 16px; background: {{ wbSite.bar }}; color: #FFFFFF">
+                <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800">{{ wbSite.mark }}</span>
+                <span style="font-size: 22px; font-weight: 700">{{ wbSite.name }}</span>
+              </div>
+              <div style="padding: 44px 64px; display: grid; grid-template-columns: 1fr 380px; gap: 48px">
+                <div style="display: flex; flex-direction: column; gap: 18px">
+                  <span style="font-size: 44px; font-weight: 800; line-height: 1.1">{{ wbSite.title }}</span>
+                  <div aria-hidden="true" style="height: 260px; border-radius: 22px; background: {{ wbSite.hero }}"></div>
+                  <sc-for list="{{ wbSite.lines }}" as="l" hint-placeholder-count="4">
+                    <span aria-hidden="true" style="height: 16px; border-radius: 8px; background: #DCDCE2; width: {{ l.w }}"></span>
+                  </sc-for>
+                  <span style="font-size: 16px; color: #8A8A95; margin-top: 6px">{{ wbSite.note }}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <span style="font-size: 18px; font-weight: 700; color: #4A4A55">On this site</span>
+                  <sc-for list="{{ wbSite.links }}" as="k" hint-placeholder-count="4">
+                    <button type="button" class="wbl" data-bnav="1" data-id="{{ k.id }}" onClick="{{ k.onClick }}" onPointerEnter="{{ menuEnter }}" style="height: 66px; border-radius: 18px; background: #FFFFFF; padding: 0 22px; text-align: left; font-size: 19px; font-weight: 600; color: #1F4FC2">{{ k.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+        </div>
+      </section>
+
+      <span class="rise d3" style="position: absolute; left: 80px; right: 110px; bottom: 30px; text-align: center; font-size: 17px; color: rgba(242,242,245,0.6)">{{ wbHint }}</span>
+
+      <sc-if value="{{ wbPtrOn }}" hint-placeholder-val="{{ false }}">
+        <span class="wbcur" aria-hidden="true" style="position: absolute; left: {{ wbCurX }}px; top: {{ wbCurY }}px; z-index: 5; pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45))"><svg width="40" height="40" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#111114" stroke-width="1.4" stroke-linejoin="round"><path d="M5 3l14 8-6 1.5L10 19z"></path></svg></span>
+      </sc-if>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ isFull }}" hint-placeholder-val="{{ false }}">
     <div class="{{ fullCls }}" role="dialog" aria-modal="true" aria-label="{{ full.title }}" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; background: #0A0A0D; color: #FFFFFF; z-index: 20; overflow: hidden">
       <div aria-hidden="true" style="position: absolute; inset: 0; background: {{ full.tone }}"></div>
@@ -800,6 +917,7 @@ class Component extends DCLogic {
       focus: 'stage', hero: 'hdmi1', section: 'apps', barOpen: false, grab: null,
       q: '', scope: 'all', full: null, settings: false, theme: null, blur: null,
       vol: 35, muted: false, quick: { input: 0, sound: 0, picture: 0, sleep: 0, wifi: 0 }, wifiAsk: null, wifiPw: '', lkDim: true, allset: false, asCat: 0, powerOn: 'last',
+      web: false, wb: { h: ['start'], i: 0 }, wbZoom: 100, wbPtr: false, wbEditing: false, wbAddr: '', wbCur: { x: 960, y: 560 }, wbLoading: false, wbMarks: ['wikipedia.org'], wbRecent: [],
       mode: null, forceNight: false, toast: '',
       np: { title: 'Hypnotized', artist: 'Fleetwood Mac', src: 'spotify' }, playing: true,
       page: 0, menu: null, music: false, idle: false, closing: null, ti: 2, shuffle: false, repeat: false, idleAfter: null,
@@ -864,7 +982,7 @@ class Component extends DCLogic {
     }
     if (this.state.idle && !this.state.lkDim && Date.now() - (this.lkLastTouch || 0) > 20000) this.setState({ lkDim: true });
     const ms = this.idleMs();
-    if (!this.state.idle && !this.state.closing && ms && Date.now() - this.lastAct > ms) { this.enterIdle(); return; }
+    if (!this.state.idle && !this.state.closing && !this.state.web && ms && Date.now() - this.lastAct > ms) { this.enterIdle(); return; }
     if (this.state.toast && Date.now() - this.toastAt > 3200) { this.setState({ toast: '' }); return; }
     const m = new Date().getMinutes();
     if (m !== this.lastMin) { this.lastMin = m; dirty = true; }
@@ -887,6 +1005,7 @@ class Component extends DCLogic {
       plex: { name: 'Plex', kind: 'app', kicker: 'PLEX', label: 'YOUR LIBRARY', title: 'Your own films and shows', live: false, sub: 'Your library', bg: 'linear-gradient(160deg, #C98A0B 0%, #3A2806 100%)', b: ['#C98A0B', '#3A2806', '#F2B14C', '#5A3E0A'] },
       mubi: { name: 'MUBI', kind: 'app', kicker: 'MUBI', label: 'FILM OF THE DAY', title: 'A hand-picked film, every day', live: false, sub: 'Film of the day', bg: 'linear-gradient(160deg, #4A4A56 0%, #141418 100%)', b: ['#4A4A56', '#141418', '#8A8A96', '#24242C'] },
       dazn: { name: 'DAZN', kind: 'app', kicker: 'DAZN', label: 'LIVE SPORT', title: 'Live and upcoming sport', live: false, sub: 'Live sport', bg: 'linear-gradient(160deg, #5C6214 0%, #16180A 100%)', b: ['#5C6214', '#16180A', '#C8D22A', '#2A2C0E'] },
+      browser: { name: 'Browser', kind: 'app', kicker: 'BROWSER', label: 'THE WEB', title: 'Any website, with the remote', live: false, sub: 'Websites', bg: 'linear-gradient(160deg, #2B6CF0 0%, #0F2456 100%)', b: ['#2B6CF0', '#6EA8FF', '#0F2456', '#9AD0FF'] },
       disney: { name: 'Disney+', kind: 'app', kicker: 'DISNEY+', label: 'CONTINUE WATCHING', title: 'Your film is waiting', live: false, sub: 'Continue watching', bg: 'linear-gradient(160deg, #2B5FB8 0%, #101F4A 100%)', b: ['#2B5FB8', '#6EA8FF', '#101F4A', '#8E6AD8'] },
       usb: { name: 'USB drive', kind: 'media', kicker: 'USB DRIVE', label: '3 FILES', title: 'Photos and videos from your drive', live: false, sub: '3 files', bg: 'linear-gradient(160deg, #3D5560 0%, #172328 100%)', b: ['#3D5560', '#6A8A96', '#22343A', '#9AB8C2'] },
       videos: { name: 'Videos', kind: 'media', kicker: 'MEDIA', label: 'VIDEOS', title: 'Every video on your drives', live: false, sub: 'All drives', bg: 'linear-gradient(160deg, #76202E 0%, #2A0A10 100%)', b: ['#76202E', '#A33A48', '#3A0E16', '#D0606E'] },
@@ -898,7 +1017,7 @@ class Component extends DCLogic {
   sectionAll(sec) {
     if (sec === 'inputs') return ['hdmi1', 'livetv', 'av', 'hdmi2', 'hdmi3'];
     if (sec === 'media') return ['usb', 'videos', 'photos', 'music'];
-    return ['netflix', 'youtube', 'spotify', 'disney', 'prime', 'plex', 'mubi', 'dazn'];
+    return ['netflix', 'youtube', 'browser', 'spotify', 'disney', 'prime', 'plex', 'mubi', 'dazn'];
   }
   pageCount(sec) { return Math.ceil(this.sectionAll(sec).length / 4); }
   sectionItems(sec, page) { const p = page === undefined ? (this.state.page || 0) : page; return this.sectionAll(sec).slice(p * 4, p * 4 + 4); }
@@ -910,7 +1029,7 @@ class Component extends DCLogic {
     this.pending = 'card-' + first;
     this.setState({ page: p, hero: first });
   }
-  allIds() { return ['hdmi1', 'hdmi2', 'hdmi3', 'av', 'livetv', 'netflix', 'youtube', 'spotify', 'disney', 'prime', 'plex', 'mubi', 'dazn', 'usb', 'videos', 'photos', 'music']; }
+  allIds() { return ['hdmi1', 'hdmi2', 'hdmi3', 'av', 'livetv', 'netflix', 'youtube', 'spotify', 'disney', 'browser', 'prime', 'plex', 'mubi', 'dazn', 'usb', 'videos', 'photos', 'music']; }
   modeList() {
     return [
       { id: 'm-movie', name: 'Movie night', bg: '#5F946B', fg: '#FFFFFF' },
@@ -1158,7 +1277,7 @@ class Component extends DCLogic {
     const c = el.getBoundingClientRect();
     this.origin = { x: Math.round((c.left + c.width / 2 - rr.left) / sc), y: Math.round((c.top + c.height / 2 - rr.top) / sc) };
   }
-  openFull(id) { this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
+  openFull(id) { if (id === 'browser') { this.openWeb(''); return; } if (id.indexOf('web:') === 0) { this.openWeb(id.slice(4)); return; } this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
   closeFull() { this.closeOverlay('full'); }
   openMusic() { this.setOrigin(); this.pending = 'mu-disc'; this.setState({ music: true, barOpen: false, grab: null, menu: null, closing: null }); }
   closeOverlay(kind) {
@@ -1185,6 +1304,123 @@ class Component extends DCLogic {
   lkVolSet(e) { const r = e.currentTarget.getBoundingClientRect(); const f = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)); const v = Math.round(f * 100); if (v !== this.state.vol || this.state.muted) this.setState({ vol: v, muted: false }); }
   closeSettings() { this.pending = 'b-settings'; this.setState({ settings: false, focus: 'b-settings' }); }
   openAllSet() { this.pending = 'as-cat-' + (this.state.asCat || 0); this.setState({ settings: false, allset: true, barOpen: false }); }
+  // ------------------------------------------------------------ browser
+  webNorm(q) {
+    let t = (q || '').trim();
+    if (!t) return 'start';
+    if (/^https?:\/\//i.test(t) || /^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(t)) { t = t.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, ''); return 'site:' + t; }
+    return 'q:' + t;
+  }
+  webCur() { const w = this.state.wb; return w.h[w.i]; }
+  webFirst(p) { if (p === 'start') return 'wb-t-0'; if (p.indexOf('q:') === 0) return 'wb-r-0'; return 'wb-k-0'; }
+  webSeen(p) { if (p === 'start') return this.state.wbRecent; const r = this.state.wbRecent.filter((x) => x !== p); r.unshift(p); return r.slice(0, 5); }
+  webLoad() { clearTimeout(this.wbLoadT); this.wbLoadT = setTimeout(() => this.setState({ wbLoading: false }), 720); return true; }
+  openWeb(q) {
+    this.setOrigin();
+    const p = this.webNorm(q);
+    this.pending = this.webFirst(p);
+    this.setState({ web: true, wb: { h: [p], i: 0 }, wbEditing: false, wbPtr: false, wbZoom: 100, wbCur: { x: 960, y: 560 }, wbLoading: this.webLoad(), wbRecent: this.webSeen(p), barOpen: false, grab: null, menu: null, settings: false, allset: false, full: null, closing: null });
+  }
+  webGo(p) {
+    const w = this.state.wb;
+    const h = w.h.slice(0, w.i + 1).concat(p);
+    this.pending = this.state.wbPtr ? 'wb-ptr' : this.webFirst(p);
+    this.setState({ wb: { h: h, i: h.length - 1 }, wbEditing: false, wbLoading: this.webLoad(), wbRecent: this.webSeen(p) });
+  }
+  webStep(d) {
+    const w = this.state.wb, i = w.i + d;
+    if (i < 0 || i >= w.h.length) return false;
+    this.pending = this.state.wbPtr ? 'wb-ptr' : this.webFirst(w.h[i]);
+    this.setState({ wb: { h: w.h, i: i }, wbEditing: false, wbLoading: this.webLoad() });
+    return true;
+  }
+  webBack() { if (this.state.wbEditing) { this.pending = 'wb-addr'; this.setState({ wbEditing: false }); return; } if (!this.webStep(-1)) this.closeOverlay('web'); }
+  webAddrText(p) { if (p === 'start') return ''; if (p.indexOf('q:') === 0) return p.slice(2); return p.slice(5); }
+  webClick() {
+    const root = this.getRoot();
+    if (!root) return;
+    const rr = root.getBoundingClientRect(), sc = rr.width / 1920 || 1, c = this.state.wbCur;
+    const el = document.elementFromPoint(rr.left + (c.x + 6) * sc, rr.top + (c.y + 6) * sc);
+    const hit = el && el.closest && el.closest('[data-bnav="1"]');
+    if (hit) { hit.focus({ preventScroll: true }); if (hit.tagName === 'BUTTON') hit.click(); }
+    setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || !root.contains(a)) this.focusEl('wb-ptr'); }, 0);
+  }
+  webSite(p) {
+    const path = p.slice(5), dom = path.split('/')[0], rest = path.split('/').slice(1).filter(Boolean);
+    const known = {
+      'youtube.com': ['YouTube', 'Y', '#E0342A', 'The YouTube app is easier with the remote: Home > YouTube.'],
+      'wikipedia.org': ['Wikipedia', 'W', '#3A3A44', ''], 'en.wikipedia.org': ['Wikipedia', 'W', '#3A3A44', ''],
+      'bbc.com': ['BBC', 'B', '#B3122A', ''], 'weather.com': ['Weather', 'W', '#1F6FC2', ''],
+      'openstreetmap.org': ['OpenStreetMap', 'M', '#3C8A4E', ''], 'reddit.com': ['Reddit', 'R', '#E8501E', '']
+    };
+    const k = known[dom] || [this.cap(dom.split('.')[0]), dom.charAt(0).toUpperCase(), '#34466A', ''];
+    const last = rest.length ? decodeURIComponent(rest[rest.length - 1]).replace(/[_\-+]/g, ' ').replace(/^.*=/, '') : '';
+    const title = last ? this.cap(last) : k[0];
+    const sub = ['Latest', 'Popular', 'About', 'Contact'];
+    return {
+      name: k[0], mark: k[1], bar: k[2], title: title,
+      hero: 'linear-gradient(135deg, ' + k[2] + ' 0%, #1A1A22 100%)',
+      lines: [{ w: '100%' }, { w: '96%' }, { w: '88%' }, { w: '92%' }, { w: '64%' }],
+      note: (k[3] ? k[3] + ' ' : '') + 'Design preview: the real page from ' + dom + ' loads here on the TV.',
+      links: sub.map((x, i) => ({ id: 'wb-k-' + i, label: x, onClick: () => this.webGo('site:' + dom + '/' + x.toLowerCase()) }))
+    };
+  }
+  webResults(q) {
+    const e = encodeURIComponent(q), u = q.replace(/\s+/g, '_');
+    return [
+      ['wikipedia.org/wiki/' + u, this.cap(q) + ' – Wikipedia', 'The free encyclopedia: history, facts and pictures about ' + q + '.'],
+      ['youtube.com/results?q=' + e, 'Videos of ' + q, 'Watch videos about ' + q + ' on YouTube.'],
+      ['bbc.com/news/' + u.toLowerCase(), this.cap(q) + ': latest news', 'The newest stories and updates on ' + q + '.'],
+      ['reddit.com/search/' + u.toLowerCase(), this.cap(q) + ' discussions', 'What people are saying about ' + q + '.'],
+      ['openstreetmap.org/search/' + u.toLowerCase(), this.cap(q) + ' on the map', 'Places and directions for ' + q + '.']
+    ].map((r, i) => ({ id: 'wb-r-' + i, url: r[0].split('/')[0], title: r[1], snippet: r[2], onClick: () => this.webGo('site:' + r[0]) }));
+  }
+  webTiles() {
+    const base = [['youtube.com', 'YouTube', 'Y', '#E0342A'], ['wikipedia.org', 'Wikipedia', 'W', '#3A3A44'], ['bbc.com/news', 'BBC News', 'B', '#B3122A'], ['weather.com', 'Weather', 'W', '#1F6FC2'], ['openstreetmap.org', 'Maps', 'M', '#3C8A4E'], ['reddit.com', 'Reddit', 'R', '#E8501E']];
+    const marks = this.state.wbMarks.filter((m) => !base.some((b) => b[0] === m)).map((m) => [m, this.cap(m.split('.')[0]), m.charAt(0).toUpperCase(), '#5E4A96']);
+    return base.concat(marks).slice(0, 8).map((t, i) => {
+      const starred = this.state.wbMarks.indexOf(t[0]) >= 0;
+      return { id: 'wb-t-' + i, name: t[1], sub: (starred ? '★ ' : '') + t[0], mark: t[2], bg: t[3], aria: t[1] + (starred ? ', bookmarked' : ''), onClick: () => this.webGo('site:' + t[0]) };
+    });
+  }
+  webData() {
+    const s = this.state, p = this.webCur(), w = s.wb;
+    const isStart = p === 'start', isSearch = p.indexOf('q:') === 0, isSite = p.indexOf('site:') === 0;
+    const site = isSite ? p.slice(5) : '', starred = isSite && s.wbMarks.indexOf(site) >= 0;
+    const z = s.wbZoom / 100;
+    const nav = [
+      ['wb-back', 'Back', 'M15 5l-7 7 7 7', true, () => this.webBack()],
+      ['wb-fwd', 'Forward', 'M9 5l7 7-7 7', w.i < w.h.length - 1, () => this.webStep(1)],
+      ['wb-reload', 'Reload', 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7', true, () => this.setState({ wbLoading: this.webLoad() })]
+    ].map((b) => ({ id: b[0], label: b[1], icon: b[2], off: b[3] ? 'false' : 'true', op: b[3] ? 1 : 0.35, onClick: b[4] }));
+    const txt = this.webAddrText(p);
+    return {
+      isWeb: s.web, webCls: 'sheet' + (s.closing === 'web' ? ' out' : ''),
+      wbHome: () => this.closeOverlay('web'), wbNavBtns: nav,
+      wbEditing: s.wbEditing, wbNotEditing: !s.wbEditing, wbAddr: s.wbAddr,
+      wbOnAddr: (e) => this.setState({ wbAddr: e.target.value }),
+      wbEdit: () => { this.pending = 'wb-input'; this.setState({ wbEditing: true, wbAddr: txt }); },
+      wbAddrText: txt || 'Search or type a website', wbAddrColor: txt ? '#F2F2F5' : 'rgba(242,242,245,0.5)',
+      wbAddrIcon: isSite ? 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z' : 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+      wbAddrAria: 'Address: ' + (txt || 'empty') + '. OK to type a website or search',
+      wbZoomText: s.wbZoom + '%', wbZoomOut: () => this.setState({ wbZoom: Math.max(50, s.wbZoom - 25) }), wbZoomIn: () => this.setState({ wbZoom: Math.min(200, s.wbZoom + 25) }),
+      wbScale: z, wbInnerW: (100 / z) + '%',
+      wbPtrOn: s.wbPtr, wbPtrCls: 'wbb' + (s.wbPtr ? ' on' : ''),
+      wbTogglePtr: () => { const on = !this.state.wbPtr; this.setState({ wbPtr: on }); this.say(on ? 'Pointer on: arrows move the cursor, OK clicks' : 'Pointer off: arrows jump between links'); },
+      wbCurX: s.wbCur.x, wbCurY: s.wbCur.y,
+      wbStarOn: starred ? 'true' : 'false', wbStarCls: 'wbb' + (starred ? ' on' : ''), wbStarFill: starred ? 'currentColor' : 'none', wbStarOp: isSite ? 1 : 0.35,
+      wbStarAria: isSite ? (starred ? 'Remove bookmark' : 'Bookmark this site') : 'Bookmark (open a site first)',
+      wbToggleStar: () => { if (!isSite) return; const dom = site.split('/')[0]; const m = this.state.wbMarks.filter((x) => x !== dom && x !== site); if (!starred) m.unshift(site); this.setState({ wbMarks: m }); this.say(starred ? 'Bookmark removed' : 'Bookmarked: on the New tab page'); },
+      wbLoading: s.wbLoading, wbPageAria: isStart ? 'New tab' : (isSearch ? 'Search results' : 'Web page'),
+      wbIsStart: isStart, wbIsSearch: isSearch, wbIsSite: isSite,
+      wbTiles: isStart ? this.webTiles() : [],
+      wbHasRecent: isStart && s.wbRecent.length > 0,
+      wbRecent: s.wbRecent.slice(0, 5).map((r, i) => ({ id: 'wb-h-' + i, label: r.indexOf('q:') === 0 ? 'Search: ' + r.slice(2) : r.slice(5), onClick: () => this.webGo(r) })),
+      wbQuery: isSearch ? p.slice(2) : '', wbResults: isSearch ? this.webResults(p.slice(2)) : [],
+      wbSite: isSite ? this.webSite(p) : { name: '', mark: '', bar: '#000', title: '', hero: '#000', lines: [], note: '', links: [] },
+      wbHint: s.wbPtr ? 'Pointer on · arrows move the cursor · OK clicks · Back goes back a page' : 'Arrows move between links · OK opens · Back goes back a page · Pointer for sites that need a mouse'
+    };
+  }
   tvSetting(name) { this.say(name + ': opens the TV’s own setting screen'); }
   setCats() {
     const s = this.state, Q = this.quickDefs();
@@ -1223,6 +1459,7 @@ class Component extends DCLogic {
       { name: 'Apps', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', items: [
         L('Your apps', 'Order and favourites', '8 apps', () => this.say('Hold OK on an app on Home to move it')),
         L('Home screen app', 'Which launcher Home opens', 'This launcher', () => this.say('Set from the TV settings once, when you install it')),
+        L('Web browser', 'Built into the launcher', 'Open', () => { this.setState({ allset: false }); this.openWeb(''); }),
         T('Whale app store', 'Install new apps'), T('Manage apps', 'Storage, clear cache, uninstall'),
         T('App permissions', 'What each app may use') ] },
       { name: 'System', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z', items: [
@@ -1462,6 +1699,34 @@ class Component extends DCLogic {
       }
       return;
     }
+    if (s.web) {
+      if (inInput) {
+        if (k === 'Enter') { e.preventDefault(); this.webGo(this.webNorm(s.wbAddr)); return; }
+        if (k === 'Escape') { e.preventDefault(); this.pending = 'wb-addr'; this.setState({ wbEditing: false }); return; }
+        if (k === 'ArrowDown') { e.preventDefault(); this.pending = 'wb-addr'; this.setState({ wbEditing: false }); return; }
+        return;
+      }
+      if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); this.webBack(); return; }
+      if (s.wbPtr) {
+        if (dirs[k]) {
+          e.preventDefault();
+          const st = e.shiftKey ? 12 : 44, c = Object.assign({}, s.wbCur);
+          if (k === 'ArrowLeft') c.x -= st; if (k === 'ArrowRight') c.x += st; if (k === 'ArrowUp') c.y -= st; if (k === 'ArrowDown') c.y += st;
+          c.x = Math.max(10, Math.min(1880, c.x)); c.y = Math.max(10, Math.min(1040, c.y));
+          this.setState({ wbCur: c });
+          return;
+        }
+        if (k === 'Enter' || k === ' ') { e.preventDefault(); this.webClick(); return; }
+        return;
+      }
+      if (dirs[k]) {
+        e.preventDefault();
+        if (!tgt || !tgt.getAttribute || tgt.getAttribute('data-bnav') !== '1') { this.focusEl(this.webFirst(this.webCur())); return; }
+        const n = this.nearest(dirs[k], '[data-bnav="1"]', tgt);
+        if (n) n.focus({ preventScroll: true });
+      }
+      return;
+    }
     if (s.allset && !s.menu) {
       if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); this.closeOverlay('allset'); return; }
       if (dirs[k]) {
@@ -1586,7 +1851,7 @@ class Component extends DCLogic {
       else {
         const sec = s.focus.slice(2);
         const names = { home: 'Home', apps: 'Apps', inputs: 'Inputs', media: 'Media', settings: 'Settings' };
-        const subs = { home: 'Your stage, apps and modes', apps: 'Netflix, YouTube, Spotify, Disney+', inputs: 'HDMI 1 connected · Live TV · AV', media: 'USB drive · 3 files', settings: 'Day and night look · glass effect' };
+        const subs = { home: 'Your stage, apps and modes', apps: 'Netflix, YouTube, Browser, Spotify', inputs: 'HDMI 1 connected · Live TV · AV', media: 'USB drive · 3 files', settings: 'Day and night look · glass effect' };
         bub = { title: names[sec], value: '', hasBar: false, pct: 0, color: '#FFFFFF', sub: subs[sec], hint: 'OK open · ↑ ↓ move · ← tucks the bar' };
       }
     }
@@ -1594,7 +1859,7 @@ class Component extends DCLogic {
     const hero = this.item(s.hero);
     let full = { tone: '#000', kicker: '', title: '', note: '' };
     if (s.full) {
-      if (s.full.indexOf('web:') === 0) { const t = s.full.slice(4); full = { kicker: 'BROWSER', title: t, note: 'Design preview: the browser opens this here. In the real launcher it opens your installed Chrome or Firefox, signed in to your Google account.', tone: 'radial-gradient(130% 120% at 16% 0%, #3B82C4 0%, #121218 74%)' }; }
+      if (s.full.indexOf('web:') === 0) { const t = s.full.slice(4); full = { kicker: 'BROWSER', title: t, note: 'Opens in the built-in browser.', tone: 'radial-gradient(130% 120% at 16% 0%, #3B82C4 0%, #121218 74%)' }; }
       else if (s.full.indexOf('yt:') === 0) { const t = s.full.slice(3); full = { kicker: 'YOUTUBE', title: 'Searching “' + t + '”', note: 'Design preview: on the TV this opens YouTube with the search filled in.', tone: 'radial-gradient(130% 120% at 16% 0%, #C8322A 0%, #121218 74%)' }; }
       else {
         const it = this.item(s.full);
@@ -1667,7 +1932,7 @@ class Component extends DCLogic {
     const nextIt = this.item(nextList[0]);
     const nextSub = nextP === 0 ? 'Back to the start' : (nextList.length > 1 ? '+' + (nextList.length - 1) + ' more' : 'More');
     const greet = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
-    return {
+    return Object.assign({
       rootCls: 'st ' + (night ? 'night' : 'day') + (blur ? ' blur' : '') + (this.props.motion === 'Calm' ? ' calm' : ''),
       onKey: (e) => this.handleKey(e),
       onAct: (e) => this.onAct(e),
@@ -1829,7 +2094,7 @@ class Component extends DCLogic {
       isSettings: s.settings, setGroups: setGroups,
       isFull: !!s.full, full: full, closeFull: () => this.closeFull(),
       hasToast: !!s.toast, toast: s.toast
-    };
+    }, this.webData());
   }
 }
 </script>
