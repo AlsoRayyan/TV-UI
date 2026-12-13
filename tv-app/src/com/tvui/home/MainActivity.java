@@ -40,8 +40,14 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(true);
-        s.setLoadWithOverviewMode(true);
-        s.setUseWideViewPort(true);
+        // One CSS pixel per screen dip, no page zoom: the page scales the
+        // 1920x1080 design to the screen itself. (A wide viewport made the
+        // page zoom in on screens with a pixel ratio above 1.)
+        s.setLoadWithOverviewMode(false);
+        s.setUseWideViewPort(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        web.setInitialScale(0);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override

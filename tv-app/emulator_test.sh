@@ -32,7 +32,6 @@ key KEYCODE_BACK; shot back-again 2
 
 # Open whatever app tile is left of the stage (YouTube is on this emulator).
 key KEYCODE_DPAD_LEFT; shot left 2
-key KEYCODE_DPAD_UP; shot left-up 2
 key KEYCODE_DPAD_CENTER; shot ok-on-app 6
 key KEYCODE_BACK; shot back-from-app 3
 adb shell am start -n com.tvui.home/.MainActivity >/dev/null 2>&1; shot home-again 3
