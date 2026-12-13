@@ -218,7 +218,7 @@ a{color:#141418}a:hover{color:#3a3a42}
         <div class="drop" role="listbox" aria-label="Wi-Fi networks" style="position: absolute; left: -138px; top: 76px; width: 400px; border-radius: 28px; background: rgba(14,14,18,0.95); color: #FFFFFF; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; z-index: 15; box-shadow: 0 30px 70px rgba(0,0,0,0.4)">
           <span style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 6px">
             <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: #9C9CA8">WI-FI NETWORKS</span>
-            <span class="pulse" style="font-size: 13px; color: #9C9CA8">Scanning</span>
+            <span class="pulse" style="font-size: 13px; color: #9C9CA8">{{ wifiScanTxt }}</span>
           </span>
           <sc-for list="{{ wifiNets }}" as="w" hint-placeholder-count="5">
             <button type="button" class="opt" data-menu="1" data-id="{{ w.id }}" role="option" aria-selected="{{ w.sel }}" aria-label="{{ w.aria }}" onClick="{{ w.onClick }}" onPointerEnter="{{ w.onEnter }}" style="animation-delay: {{ w.delay }}ms; height: 66px; border-radius: 20px; padding: 0 16px; display: flex; align-items: center; gap: 14px; text-align: left">
@@ -391,7 +391,7 @@ a{color:#141418}a:hover{color:#3a3a42}
     </span>
     <span style="display: flex; flex-direction: column">
       <span style="font-size: 18px; font-weight: 700">USB drive</span>
-      <span style="font-size: 15px; color: var(--sub)">3 files</span>
+      <span style="font-size: 15px; color: var(--sub)">{{ usbSub }}</span>
     </span>
   </button>
 
@@ -901,7 +901,8 @@ a{color:#141418}a:hover{color:#3a3a42}
             <span style="font-size: 17px; color: rgba(242,242,245,0.55)">{{ lkOut }}</span>
             <span style="margin-top: 26px; height: 1px; background: rgba(255,255,255,0.1)"></span>
             <span style="margin-top: 22px; font-size: 15px; font-weight: 700; letter-spacing: 0.16em; color: rgba(242,242,245,0.6)">WEATHER</span>
-            <span class="lkfont" style="margin-top: 6px; font-size: 44px; line-height: 1">--&#176;</span>
+            <span class="lkfont" style="margin-top: 6px; font-size: 44px; line-height: 1">{{ wxTemp }}</span>
+            <span style="margin-top: 6px; font-size: 17px; color: rgba(242,242,245,0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ wxSub }}</span>
           </div>
         </div>
 
@@ -973,12 +974,14 @@ class Component extends DCLogic {
       this.hostVol = vol; this.hostMuted = m;
       this.setState({ np: null, playing: false, vol: vol, muted: m });
       this.spInit();
+      this.hostInit();
     }
     this.timer = setInterval(() => this.tick(), 1000);
   }
   componentWillUnmount() { clearInterval(this.timer); }
   componentDidUpdate() {
     if (this.host()) { const s = this.state; if (s.vol !== this.hostVol || s.muted !== this.hostMuted) { this.hostVol = s.vol; this.hostMuted = s.muted; this.host().setVolume(s.vol, !!s.muted); } }
+    if (this.host() && this.hostSleep !== undefined && this.state.quick.sleep !== this.hostSleep) this.sleepToHost();
     const root = this.getRoot();
     if (!root) return;
     if (this.pending) {
@@ -1024,7 +1027,7 @@ class Component extends DCLogic {
     if (!this.state.idle && !this.state.closing && !this.state.web && ms && Date.now() - this.lastAct > ms) { this.enterIdle(); return; }
     if (this.state.toast && Date.now() - this.toastAt > 3200) { this.setState({ toast: '' }); return; }
     const m = new Date().getMinutes();
-    if (m !== this.lastMin) { this.lastMin = m; dirty = true; }
+    if (m !== this.lastMin) { this.lastMin = m; dirty = true; if (this.host()) this.wxRead(); }
     if (dirty) this.forceUpdate();
   }
   say(t) { this.toastAt = Date.now(); this.setState({ toast: t }); }
@@ -1051,7 +1054,9 @@ class Component extends DCLogic {
       photos: { name: 'Photos', kind: 'media', kicker: 'MEDIA', label: 'PHOTOS', title: 'Your photos, big', live: false, sub: 'All drives', bg: 'linear-gradient(160deg, #2C6A5A 0%, #0F2A24 100%)', b: ['#2C6A5A', '#6AB89A', '#0F2A24', '#C8E0A8'] },
       music: { name: 'Music', kind: 'media', kicker: 'MEDIA', label: 'MUSIC', title: 'Songs from your drives', live: false, sub: 'All drives', bg: 'linear-gradient(160deg, #5E4A96 0%, #221A38 100%)', b: ['#5E4A96', '#9A84D8', '#221A38', '#E08AB8'] }
     };
-    return C[id] || C.hdmi1;
+    const it = C[id] || C.hdmi1;
+    if (id === 'usb' && this.host() && this.usb) { const n = this.usbSub(); return Object.assign({}, it, { label: n.toUpperCase(), sub: n, title: this.usb.drives.length ? 'Photos, videos and music from your drive' : 'Plug a USB drive into the TV' }); }
+    return it;
   }
   sectionAll(sec) {
     if (sec === 'inputs') return ['hdmi1', 'livetv', 'av', 'hdmi2', 'hdmi3'];
@@ -1333,6 +1338,55 @@ class Component extends DCLogic {
   // window.AiwaHost exists only inside the TV app. In the design preview it is
   // missing and everything below falls back to the design's own screens.
   host() { return typeof window !== 'undefined' && window.AiwaHost ? window.AiwaHost : null; }
+  // Wi-Fi, sleep timer, weather, USB drives and voice search from the TV.
+  // Java calls the window.* functions below when something changes.
+  hostInit() {
+    const h = this.host();
+    if (!h || !h.wifiState) return;
+    window.wifiChanged = () => { this.wifiRead(); this.forceUpdate(); };
+    window.wifiResult = (code, ssid) => {
+      const m = { ok: 'Connected to ' + ssid, password: 'Couldn’t join ' + ssid + ': check the password', failed: 'Couldn’t join ' + ssid,
+        settings: 'Android didn’t let TV Home join ' + ssid + ', so the TV’s Wi-Fi settings opened' };
+      this.wifiRead(); this.say(m[code] || m.failed);
+    };
+    window.voiceState = (st) => this.say(st === 'listening' ? 'Listening…' : 'Thinking…');
+    window.voiceResult = (text, err) => {
+      if (text) { this.pending = 'search-input'; this.setState({ q: text, scope: 'all', focus: 'search-input', toast: '' }); return; }
+      const m = { none: 'This TV has no voice service that TV Home can use', mic: 'Voice search needs the microphone: allow it for TV Home', nomatch: 'Didn’t catch that. Try again', error: 'Voice search didn’t work. Try again' };
+      if (m[err]) this.say(m[err]); else this.setState({ toast: '' });
+    };
+    window.weatherChanged = () => { this.wxRead(); this.forceUpdate(); };
+    window.usbChanged = () => { const was = this.usb ? this.usb.drives.length : 0; this.usbRead(); const n = this.usb ? this.usb.drives.length : 0; if (n > was) this.say('USB drive ' + this.usb.drives[n - 1] + ' plugged in'); else if (n < was) this.say('USB drive removed'); else this.forceUpdate(); };
+    window.hostResume = () => { this.wifiRead(); this.usbRead(); this.wxRead(); this.sleepFromHost(); this.forceUpdate(); };
+    this.wifiRead(); this.usbRead(); this.wxRead(); this.sleepFromHost();
+  }
+  wifiIsCur(w, i) { return this.host() && this.wifi ? !!w.cur : i === this.state.quick.wifi; }
+  wxRead() { const h = this.host(); if (!h || !h.weather) return; try { const t = h.weather(); this.wx = t ? JSON.parse(t) : this.wx || null; } catch (e) { /* keep the last reading */ } }
+  usbRead() { const h = this.host(); if (!h || !h.usbInfo) return; try { this.usb = JSON.parse(h.usbInfo()); } catch (e) { this.usb = { drives: [] }; } }
+  usbSub() {
+    if (!this.host() || !this.usb) return '3 files';
+    const d = this.usb.drives;
+    return d.length === 0 ? 'No drive' : d.length === 1 ? d[0] : d.length + ' drives';
+  }
+  // The sleep timer runs on the TV (it keeps going when another app is open).
+  sleepFromHost() {
+    const left = Number(this.host().sleepLeft()) || 0;
+    const v = left > 60 ? 3 : left > 30 ? 2 : left > 0 ? 1 : 0;
+    this.hostSleep = v;
+    if (v !== this.state.quick.sleep) { const q = Object.assign({}, this.state.quick); q.sleep = v; this.setState({ quick: q, mode: v === 0 && this.state.mode === 'm-sleep' ? null : this.state.mode }); }
+  }
+  sleepToHost() {
+    const v = this.state.quick.sleep, min = [0, 30, 60, 90][v] || 0;
+    this.hostSleep = v;
+    const helper = this.host().sleepSet(min);
+    if (min && !helper) setTimeout(() => this.say('Timer set. To turn the TV fully off it needs “TV Home: keep as home screen” on in Accessibility settings'), 0);
+  }
+  quickValue(d, cur) {
+    const h = this.host();
+    if (h && d.key === 'picture') return 'TV menu';
+    if (h && d.key === 'sleep' && cur > 0 && h.sleepLeft) { const left = Number(h.sleepLeft()); if (left > 0) return left + ' min left'; }
+    return d.values[cur];
+  }
   // ------------------------------------------------------------ Spotify (TV app only)
   // With the owner's Spotify account connected (AiwaHost.spotifyState() is
   // 'signed_in'), the music screen shows their real albums, playlists and
@@ -1703,6 +1757,7 @@ class Component extends DCLogic {
     const it = this.item(id);
     if (it.kind === 'app' && id !== 'browser') { if (!h.launch(id)) this.say(it.name + ' isn’t installed on this TV'); return true; }
     if (it.kind === 'input') { if (!h.showInput(id)) this.say(it.name + ': the TV didn’t find this input'); return true; }
+    if (it.kind === 'media' && h.openMedia) { h.openMedia(id); return true; }
     return false;
   }
   openFull(id) { if (id === 'browser') { this.openWeb(''); return; } if (this.hostOpen(id)) return; if (id.indexOf('web:') === 0) { this.openWeb(id.slice(4)); return; } this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
@@ -1732,7 +1787,11 @@ class Component extends DCLogic {
     if (!this.state.idle) return;
     if (e.type === 'pointerdown' || (e.pointerType === 'mouse' && Date.now() - this.idleSince > 1500)) this.lkWake();
   }
-  openMenu(key) { if (key === 'wifi' && this.host()) { this.host().openSettings('Wi-Fi'); return; } this.pending = 'opt-' + key + '-' + this.state.quick[key]; this.setState({ menu: key, barOpen: false, grab: null, wifiAsk: null, wifiPw: '' }); }
+  openMenu(key) {
+    const h = this.host();
+    if (key === 'picture' && h) { this.setState({ menu: null }); h.openSettings('Picture'); return; }
+    if (key === 'wifi' && h && h.wifiState) { this.wifiRead(); h.wifiScan(); this.wifiScanAt = Date.now(); setTimeout(() => this.forceUpdate(), 6500); }
+    this.pending = 'opt-' + key + '-' + this.state.quick[key]; this.setState({ menu: key, barOpen: false, grab: null, wifiAsk: null, wifiPw: '' }); }
   closeMenu() { const key = this.state.menu; if (!key) return; this.pending = 'q-' + key; this.setState({ menu: null }); }
   lkVolSet(e) { const r = e.currentTarget.getBoundingClientRect(); const f = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)); const v = Math.round(f * 100); if (v !== this.state.vol || this.state.muted) this.setState({ vol: v, muted: false }); }
   closeSettings() { this.pending = 'b-settings'; this.setState({ settings: false, focus: 'b-settings' }); }
@@ -1858,12 +1917,12 @@ class Component extends DCLogic {
   tvSetting(name) { if (this.host()) { this.host().openSettings(name); return; } this.say(name + ': opens the TV’s own setting screen'); }
   setCats() {
     const s = this.state, Q = this.quickDefs();
-    const cyc = (key) => () => { const q = Object.assign({}, this.state.quick); const d = Q.find((x) => x.key === key); q[key] = (q[key] + 1) % d.values.length; if (key === 'sound' && q[key] === 3) q[key] = 0; this.setState({ quick: q }); };
+    const cyc = (key) => () => { if (key === 'picture' && this.host()) { this.host().openSettings('Picture'); return; } const q = Object.assign({}, this.state.quick); const d = Q.find((x) => x.key === key); q[key] = (q[key] + 1) % d.values.length; if (key === 'sound' && q[key] === 3) q[key] = 0; this.setState({ quick: q }); };
     const L = (name, desc, value, fn) => ({ name: name, desc: desc, value: value, here: true, fn: fn });
     const T = (name, desc) => ({ name: name, desc: desc, value: '', here: false });
     return [
       { name: 'Picture', icon: 'M3 5h18v12H3zM8 21h8M12 17v4', items: [
-        L('Picture mode', 'Standard, Cinema, Vivid, Game', Q[2].values[s.quick.picture], cyc('picture')),
+        L('Picture mode', 'Standard, Cinema, Vivid, Game', this.host() ? 'TV menu' : Q[2].values[s.quick.picture], cyc('picture')),
         T('Backlight', 'How bright the screen glows'), T('Brightness, contrast, colour', 'Fine picture adjustments'),
         T('Colour temperature', 'Cool, standard, warm'), T('Motion smoothing', 'MEMC / film judder'),
         T('Aspect ratio', '16:9, 4:3, zoom, auto'), T('HDR', 'HDR10 / HLG / Dolby Vision if supported'),
@@ -1927,6 +1986,7 @@ class Component extends DCLogic {
     else if (this.state.focus === 'w-music') { this.pos = Math.round(f * (this.dur - 1)); this.forceUpdate(); }
   }
   wifiList() {
+    if (this.host() && this.wifi) return this.wifiHostList(this.wifi);
     return [
       { name: 'Home-5G', bars: 3, lock: true, band: '5 GHz' },
       { name: 'Home-2.4G', bars: 3, lock: true, band: '2.4 GHz' },
@@ -1935,13 +1995,50 @@ class Component extends DCLogic {
       { name: 'Neighbour-WiFi', bars: 1, lock: true, band: '2.4 GHz' }
     ];
   }
+  // ------------------------------------------------------------ Wi-Fi (TV app)
+  // The first row is always what the TV is on now (or "Not connected"), then
+  // the networks around, then the TV's own Wi-Fi screen for anything else.
+  wifiHostList(w) {
+    const word = ['Weak', 'Weak', 'Good', 'Strong'];
+    const out = [];
+    if (w.ethernet) out.push({ name: 'Ethernet', bars: 3, lock: false, band: '', cur: true, sub: w.online ? 'Connected by cable' : 'Cable plugged in, no internet' });
+    else if (w.connected) out.push({ name: w.ssid || 'Wi-Fi', bars: w.bars || 1, lock: true, band: w.band, cur: true, sub: (w.online ? 'Connected' : 'Connected, no internet') + (w.band ? ' · ' + w.band : '') + ' · ' + word[w.bars || 0] });
+    else out.push({ name: w.on === false ? 'Wi-Fi is off' : 'Not connected', bars: 0, lock: false, band: '', info: true, sub: w.on === false ? 'Pick a network below to turn it on' : 'Pick a network below' });
+    (w.nets || []).forEach((n) => out.push({ name: n.ssid, bars: Math.max(1, n.bars), lock: n.lock, band: n.band, saved: n.saved, sub: (n.saved ? 'Saved' : (n.lock ? 'Secured' : 'Open')) + (n.band ? ' · ' + n.band : '') + ' · ' + word[n.bars] }));
+    if (!w.names) out.push({ name: 'Show network names', bars: 2, lock: false, special: 'perm', sub: 'Allow Location so Android shows them' });
+    out.push({ name: 'More Wi-Fi settings', bars: 3, lock: false, special: 'settings', sub: 'The TV’s own Wi-Fi screen' });
+    return out;
+  }
+  wifiRead() { const h = this.host(); if (!h || !h.wifiState) return; try { this.wifi = JSON.parse(h.wifiState()); } catch (e) { /* keep the last reading */ } }
+  wifiHostPick(i) {
+    const h = this.host(), w = this.wifiList()[i];
+    if (!w) return;
+    if (w.special === 'settings') { this.closeMenu(); h.openSettings('Wi-Fi'); return; }
+    if (w.special === 'perm') { h.wifiAllow(); return; }
+    if (w.info) { h.wifiScan(); this.wifiScanAt = Date.now(); this.forceUpdate(); setTimeout(() => this.forceUpdate(), 6500); return; }
+    if (w.cur) { this.closeMenu(); this.say('Connected to ' + w.name); return; }
+    if (w.lock && !w.saved) { this.pending = 'wifi-pw'; this.setState({ wifiAsk: i, wifiPw: '' }); return; }
+    this.joinWifi(i);
+  }
   pickWifi(i) {
+    if (this.host() && this.wifi) { this.wifiHostPick(i); return; }
     const s = this.state, w = this.wifiList()[i];
     if (i === s.quick.wifi) { this.closeMenu(); this.say('Already connected to ' + w.name); return; }
     if (w.lock) { this.pending = 'wifi-pw'; this.setState({ wifiAsk: i, wifiPw: '' }); return; }
     this.joinWifi(i);
   }
   joinWifi(i) {
+    const h = this.host();
+    if (h && this.wifi) {
+      const w = this.wifiList()[i], pw = this.state.wifiPw || '';
+      if (!w) return;
+      if (w.lock && !w.saved && !pw) { this.say('Type the password first'); return; }
+      h.wifiJoin(w.name, pw, !!w.lock);
+      this.pending = 'q-wifi';
+      this.setState({ menu: null, wifiAsk: null, wifiPw: '' });
+      this.say('Connecting to ' + w.name + '…');
+      return;
+    }
     const q = Object.assign({}, this.state.quick); q.wifi = i;
     this.pending = 'q-wifi';
     this.setState({ quick: q, menu: null, wifiAsk: null, wifiPw: '' });
@@ -1965,8 +2062,15 @@ class Component extends DCLogic {
   }
   runMode(id) {
     const s = this.state;
-    if (s.mode === id) { this.setState({ mode: null, forceNight: false }); this.say('Mode off'); return; }
+    if (s.mode === id) { const q0 = Object.assign({}, s.quick); if (id === 'm-sleep') q0.sleep = 0; this.setState({ mode: null, forceNight: false, quick: q0 }); this.say(id === 'm-sleep' ? 'Sleep timer off' : 'Mode off'); return; }
     const q = Object.assign({}, s.quick);
+    if (this.host()) {
+      // On the TV: what an app can really do. Android doesn't let apps change the
+      // picture mode, so Movie night is the dark look with no sleep timer.
+      if (id === 'm-movie') { q.sleep = 0; this.setState({ mode: id, quick: q, forceNight: true }); this.say('Movie night: dark look on, sleep timer off. Picture mode is in the Picture button'); return; }
+      if (id === 'm-music') { this.setState({ mode: id, forceNight: false }); this.openMusic(); if (this.spLive() && !s.playing) this.spPlay({}); return; }
+      if (id === 'm-sleep') { q.sleep = 1; this.setState({ mode: id, quick: q }); this.say('Sleep: the TV turns off in 30 min'); return; }
+    }
     if (id === 'm-movie') { q.picture = 1; this.setState({ mode: id, quick: q, forceNight: true }); this.say('Movie night: Cinema picture, screen dimmed'); }
     else if (id === 'm-stb') { q.input = 0; this.setState({ mode: id, quick: q, hero: 'hdmi1', forceNight: false }); this.openFull('hdmi1'); }
     else if (id === 'm-music') { this.playTrack(0); this.setState({ mode: id, hero: 'spotify', forceNight: false }); this.openMusic(); }
@@ -1988,7 +2092,7 @@ class Component extends DCLogic {
     if (id === 'next') { this.openFull('livetv'); return; }
     if (id === 'col-all') { this.say('All ' + this.colTitle().toLowerCase() + ' open here in the real launcher'); return; }
     if (id.indexOf('sc-') === 0) { const sc = id.slice(3); this.pending = 'search-input'; this.setState({ scope: s.scope === sc ? 'all' : sc, focus: 'search-input' }); return; }
-    if (id === 'mic') { this.say('Voice search comes with the real launcher'); return; }
+    if (id === 'mic') { const h = this.host(); if (h && h.voiceSearch) { this.say('Listening…'); h.voiceSearch(); } else this.say('Voice search comes with the real launcher'); return; }
     if (id === 'go') { const r = this.results(); if (r[0]) r[0].run(); return; }
     if (id.indexOf('m-') === 0) { this.runMode(id); return; }
     if (id === 'usb') { this.openFull('usb'); return; }
@@ -2249,7 +2353,7 @@ class Component extends DCLogic {
     const quick = this.quickDefs().map((d) => {
       const h = H(d.id), open = s.menu === d.key, cur = s.quick[d.key];
       return {
-        id: d.id, label: d.label, head: d.head, value: d.values[cur], aria: d.label + ': ' + d.values[cur] + '. Select to choose',
+        id: d.id, label: d.label, head: d.head, value: this.quickValue(d, cur), aria: d.label + ': ' + this.quickValue(d, cur) + '. Select to choose',
         cls: f(d.id, 'ink mv'), open: open, expanded: open ? 'true' : 'false', rot: open ? 180 : 0,
         opts: d.values.map((v, i) => ({ id: 'opt-' + d.key + '-' + i, name: v, sub: d.subs[i], icon: d.icons[i], sel: i === cur ? 'true' : 'false', isSel: i === cur, delay: 30 + i * 40, onClick: () => this.pickOption(d.key, i), onEnter: panelEnter })),
         onClick: h.onClick, onFocus: h.onFocus, onEnter: h.onEnter
@@ -2302,7 +2406,7 @@ class Component extends DCLogic {
       else {
         const sec = s.focus.slice(2);
         const names = { home: 'Home', apps: 'Apps', inputs: 'Inputs', media: 'Media', settings: 'Settings' };
-        const subs = { home: 'Your stage, apps and modes', apps: 'Netflix, YouTube, Browser, Spotify', inputs: 'HDMI 1 connected · Live TV · AV', media: 'USB drive · 3 files', settings: 'Day and night look · glass effect' };
+        const subs = { home: 'Your stage, apps and modes', apps: 'Netflix, YouTube, Browser, Spotify', inputs: 'HDMI 1 connected · Live TV · AV', media: 'USB drive · ' + this.usbSub(), settings: 'Day and night look · glass effect' };
         bub = { title: names[sec], value: '', hasBar: false, pct: 0, color: '#FFFFFF', sub: subs[sec], hint: 'OK open · ↑ ↓ move · ← tucks the bar' };
       }
     }
@@ -2419,7 +2523,7 @@ class Component extends DCLogic {
       lkVolUp: () => { this.lkDrag = false; },
       lkQuick: (() => {
         const q = (id, label, icon, on, fn) => ({ id: 'lkq-' + id, aria: label + (on ? ', on' : ', off'), icon: icon, on: on ? 'true' : 'false', cls: 'lkb lkq' + (on ? ' on' : ''), onClick: () => { this.lkWake(); fn(); } });
-        const cyc = (key, n) => () => { const qq = Object.assign({}, this.state.quick); qq[key] = (qq[key] + 1) % n; this.setState({ quick: qq }); this.say(this.quickDefs().find((d) => d.key === key).label + ': ' + this.quickDefs().find((d) => d.key === key).values[qq[key]]); };
+        const cyc = (key, n) => () => { if (key === 'picture' && this.host()) { this.host().openSettings('Picture'); return; } const qq = Object.assign({}, this.state.quick); qq[key] = (qq[key] + 1) % n; this.setState({ quick: qq }); this.say(this.quickDefs().find((d) => d.key === key).label + ': ' + this.quickDefs().find((d) => d.key === key).values[qq[key]]); };
         return [
           q('wifi', 'Wi-Fi ' + this.wifiList()[s.quick.wifi].name, 'M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01', true, () => this.say('Wi-Fi: ' + this.wifiList()[this.state.quick.wifi].name + ' · change it from the home screen')),
           q('bt', 'Marshall speaker', 'M7 7l10 10-5 4V3l5 4L7 17', s.quick.sound === 2, () => this.toggleSpeaker()),
@@ -2427,7 +2531,7 @@ class Component extends DCLogic {
           q('sleep', 'Sleep timer ' + this.quickDefs()[3].values[s.quick.sleep], 'M12 9v4l3 2M9 2h6M12 22a8 8 0 1 0 0-16a8 8 0 1 0 0 16z', s.quick.sleep > 0, cyc('sleep', 4)),
           q('movie', 'Movie night', 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4', s.mode === 'm-movie', () => this.runMode('m-movie')),
           q('theme', 'Night look', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', !!s.forceNight || s.theme === 'night', () => this.setState({ theme: this.state.theme === 'night' ? 'day' : 'night', forceNight: false })),
-          q('pic', 'Picture ' + this.quickDefs()[2].values[s.quick.picture], 'M3 5h18v12H3zM8 21h8M12 17v4', s.quick.picture > 0, cyc('picture', 4)),
+          q('pic', this.host() ? 'Picture settings' : 'Picture ' + this.quickDefs()[2].values[s.quick.picture], 'M3 5h18v12H3zM8 21h8M12 17v4', s.quick.picture > 0, cyc('picture', 4)),
           q('off', 'Screen off', 'M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0', false, () => this.say('The screen turns off; the music keeps playing'))
         ];
       })(),
@@ -2480,7 +2584,7 @@ class Component extends DCLogic {
       idleDate: now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }),
       idleLine: idleNight ? 'Good night' : 'Have a good day',
       lastUsed: this.item(this.quickDefs()[0].heroes[s.quick.input]).name,
-      sleepVal: this.quickDefs()[3].values[s.quick.sleep],
+      sleepVal: this.quickValue(this.quickDefs()[3], s.quick.sleep),
       greeting: greet, sectionName: s.section === 'apps' ? 'Home' : this.colTitle(),
       backCls: f('back', 'mv'), backClick: bh.onClick, backFocus: bh.onFocus, backEnter: bh.onEnter,
       quick: quick,
@@ -2488,8 +2592,8 @@ class Component extends DCLogic {
       wifiIsOpen: s.menu === 'wifi', wifiOpen: s.menu === 'wifi' ? 'true' : 'false',
       wifiNow: (() => { const b = this.wifiList()[s.quick.wifi].bars; return { a1: b >= 1 ? 1 : 0.25, a2: b >= 2 ? 1 : 0.25, a3: b >= 3 ? 1 : 0.25 }; })(),
       wifiNets: this.wifiList().map((w, i) => ({
-        id: 'opt-wifi-' + i, name: w.name, lock: w.lock, isSel: i === s.quick.wifi, sel: i === s.quick.wifi ? 'true' : 'false',
-        sub: (i === s.quick.wifi ? 'Connected' : (w.lock ? 'Secured' : 'Open')) + ' · ' + w.band + ' · ' + ['', 'Weak', 'Good', 'Strong'][w.bars],
+        id: 'opt-wifi-' + i, name: w.name, lock: w.lock, isSel: this.wifiIsCur(w, i), sel: this.wifiIsCur(w, i) ? 'true' : 'false',
+        sub: w.sub || ((i === s.quick.wifi ? 'Connected' : (w.lock ? 'Secured' : 'Open')) + ' · ' + w.band + ' · ' + ['', 'Weak', 'Good', 'Strong'][w.bars]),
         aria: w.name + ', ' + ['', 'weak', 'good', 'strong'][w.bars] + ' signal' + (w.lock ? ', secured' : ', open') + (i === s.quick.wifi ? ', connected' : ''),
         a1: w.bars >= 1 ? 1 : 0.25, a2: w.bars >= 2 ? 1 : 0.25, a3: w.bars >= 3 ? 1 : 0.25,
         delay: 30 + i * 40, onClick: () => this.pickWifi(i), onEnter: panelEnter
@@ -2500,7 +2604,11 @@ class Component extends DCLogic {
       wifiJoin: () => this.joinWifi(this.state.wifiAsk), menuEnter: panelEnter,
       wifiCls: f('q-wifi', 'ink mv'), wifiClick: wh.onClick, wifiFocus: wh.onFocus, wifiEnter: wh.onEnter,
       clock: pad(now.getHours()) + ':' + pad(now.getMinutes()),
-      dateLine: now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }).replace(/,/g, '') + ' · --°',
+      dateLine: now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }).replace(/,/g, '') + ' · ' + (this.wx ? this.wx.temp + '°' : '--°'),
+      wxTemp: this.wx ? this.wx.temp + '°' : '--°',
+      wxSub: this.wx ? [this.wx.text, 'H ' + this.wx.hi + '° L ' + this.wx.lo + '°', this.wx.place].filter(Boolean).join(' · ') : '',
+      usbSub: this.usbSub(),
+      wifiScanTxt: !this.host() || Date.now() - (this.wifiScanAt || 0) < 6000 ? 'Scanning' : '',
       hasNp: !!np, npCls: f('np', 'mv'), npClick: nh.onClick, npFocus: nh.onFocus, npEnter: nh.onEnter,
       npW: npW, npHalf: npW / 2, npH: npOpen ? 90 : 56, npOpen: npOpen,
       npTitle: np ? np.title : '', npArtist: np ? np.artist : '', npTime: mmss(this.pos), npColor: npColor, npBadgeFg: isYt ? '#FFFFFF' : '#0B0B0E',

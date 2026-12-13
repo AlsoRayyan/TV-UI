@@ -4,13 +4,33 @@
     android:versionCode="8"
     android:versionName="0.4">
 
-    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="33" />
+    <!-- Target Android 9 (API 28) on purpose: it is the last level at which Android
+         lets an app join a Wi-Fi network itself (WifiManager.addNetwork) and read
+         USB drives by path. See Wifi.java. -->
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="28" />
 
     <!-- Web pages in the browser, and the launcher's fonts. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Wi-Fi menu: the connection, nearby networks (Android needs Location to show their names), joining one. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Photos, videos and music on USB drives. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- Voice search, when the TV has no voice screen of its own. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Sleep timer. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- Lets the launcher find and open the TV's apps (Android 11 and later hide them otherwise). -->
     <queries>
@@ -71,6 +91,20 @@
         <activity
             android:name=".InputActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".MediaActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".SleepActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
+
+        <receiver android:name=".SleepTimer" android:exported="false" />
 
         <!-- Optional: switched on in the TV's Accessibility settings, it brings
              TV Home back when the TV's own home screen opens (Home button, power on). -->

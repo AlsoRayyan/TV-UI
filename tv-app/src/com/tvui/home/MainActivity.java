@@ -2,7 +2,22 @@ package com.tvui.home;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import java.util.ArrayList;
+import org.json.JSONObject;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -23,6 +38,9 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private boolean ready;
+    private static final int REQ_VOICE = 9, REQ_MIC = 8, REQ_LOCATION = 7;
+    private SpeechRecognizer recognizer;
+    private boolean listening;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -70,11 +88,27 @@ public class MainActivity extends Activity {
         if (Intent.ACTION_MAIN.equals(intent.getAction())) js("window.launcherHome && window.launcherHome()");
         // For tests: "am start ... --es open music" opens the music screen.
         if ("music".equals(intent.getStringExtra("open"))) js("window.launcher && window.launcher.openMusic()");
+        String open = intent.getStringExtra("open");
+        if ("wifi".equals(open)) js("window.launcher && window.launcher.openMenu('wifi')");
+        if ("voice".equals(open)) listen();
+        if ("picture".equals(open)) js("window.AiwaHost.openSettings('Picture')");
+        if ("sleepnow".equals(open)) SleepTimer.sleepNow(this);
+        if ("media".equals(open)) {
+            Intent m = new Intent(this, MediaActivity.class);
+            m.putExtra(MediaActivity.EXTRA_KIND, intent.getStringExtra("kind") == null ? "usb" : intent.getStringExtra("kind"));
+            if (intent.getStringExtra("root") != null) m.putExtra(MediaActivity.EXTRA_ROOT, intent.getStringExtra("root"));
+            startActivity(m);
+        }
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
+        if (k == KeyEvent.KEYCODE_SEARCH || k == KeyEvent.KEYCODE_VOICE_ASSIST) {
+            // The remote's microphone or search button.
+            if (e.getAction() == KeyEvent.ACTION_UP) listen();
+            return true;
+        }
         if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
             // Back belongs to the launcher (close a panel, leave a page). The home
             // screen itself never closes on Back.
@@ -91,16 +125,136 @@ public class MainActivity extends Activity {
         web.requestFocus();
         // Back from Spotify's sign-in, or from the Spotify app: refresh what's playing.
         js("window.spotifyChanged && window.spotifyChanged()");
+        // Wi-Fi, sleep timer, weather and USB may have changed while away.
+        js("window.hostResume && window.hostResume()");
+        watch(true);
     }
 
     @Override
     protected void onPause() {
+        watch(false);
         web.onPause();
         super.onPause();
     }
 
+    // ------------------------------------------------------------------ Wi-Fi and USB changes
+
+    private boolean watching;
+    private final BroadcastReceiver changes = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            String a = i.getAction() == null ? "" : i.getAction();
+            if (a.startsWith("android.intent.action.MEDIA_")) js("window.usbChanged && window.usbChanged()");
+            else js("window.wifiChanged && window.wifiChanged()");
+        }
+    };
+    private final ConnectivityManager.NetworkCallback netCb = new ConnectivityManager.NetworkCallback() {
+        @Override public void onAvailable(Network n) { js("window.wifiChanged && window.wifiChanged()"); }
+        @Override public void onLost(Network n) { js("window.wifiChanged && window.wifiChanged()"); }
+    };
+
+    private void watch(boolean on) {
+        if (on == watching) return;
+        watching = on;
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        try {
+            if (on) {
+                IntentFilter f = new IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
+                f.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
+                f.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);
+                registerReceiver(changes, f);
+                IntentFilter u = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
+                u.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
+                u.addAction(Intent.ACTION_MEDIA_REMOVED);
+                u.addAction(Intent.ACTION_MEDIA_EJECT);
+                u.addDataScheme("file");
+                registerReceiver(changes, u);
+                if (cm != null) cm.registerDefaultNetworkCallback(netCb);
+            } else {
+                unregisterReceiver(changes);
+                if (cm != null) cm.unregisterNetworkCallback(netCb);
+            }
+        } catch (RuntimeException e) {
+            // a receiver that was already (un)registered
+        }
+    }
+
+    boolean canSeeWifiNames() {
+        return Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean askedLocation;
+
+    /** Android shows Wi-Fi names only to apps with the Location permission. Asks once per launch. */
+    void askLocation() { askLocation(false); }
+
+    void askLocation(boolean again) {
+        if (canSeeWifiNames() || (askedLocation && !again)) return;
+        askedLocation = true;
+        runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.ACCESS_FINE_LOCATION}, REQ_LOCATION));
+    }
+
+    // ------------------------------------------------------------------ voice search
+
+    /** Listens for words with the TV's voice service and hands them to the launcher's search box. */
+    void listen() {
+        if (listening) return;
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH);
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Say an app, a website, a song or a search");
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        // The TV's own voice screen if it has one (it handles the microphone itself).
+        try {
+            if (i.resolveActivity(getPackageManager()) != null) { startActivityForResult(i, REQ_VOICE); return; }
+        } catch (ActivityNotFoundException | SecurityException e) { /* try the recognizer below */ }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { voiceDone(null, "none"); return; }
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+            return;
+        }
+        if (recognizer == null) {
+            recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            recognizer.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle b) { js("window.voiceState && window.voiceState('listening')"); }
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float v) { }
+                @Override public void onBufferReceived(byte[] b) { }
+                @Override public void onEndOfSpeech() { js("window.voiceState && window.voiceState('thinking')"); }
+                @Override public void onError(int err) { listening = false; voiceDone(null, err == SpeechRecognizer.ERROR_NO_MATCH || err == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "nomatch" : "error"); }
+                @Override public void onResults(Bundle b) { listening = false; ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); voiceDone(r == null || r.isEmpty() ? null : r.get(0), "nomatch"); }
+                @Override public void onPartialResults(Bundle b) { }
+                @Override public void onEvent(int t, Bundle b) { }
+            });
+        }
+        listening = true;
+        recognizer.startListening(i);
+    }
+
+    private void voiceDone(String text, String err) {
+        js("window.voiceResult && window.voiceResult(" + JSONObject.quote(text == null ? "" : text) + "," + JSONObject.quote(text == null ? err : "") + ")");
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != REQ_VOICE) return;
+        ArrayList<String> r = data == null ? null : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        voiceDone(result == RESULT_OK && r != null && !r.isEmpty() ? r.get(0) : null, "cancel");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+        if (code == REQ_MIC) { if (ok) listen(); else voiceDone(null, "mic"); }
+        if (code == REQ_LOCATION) {
+            if (ok) Wifi.scan(this);
+            js("window.wifiChanged && window.wifiChanged()");
+        }
+    }
+
     @Override
     protected void onDestroy() {
+        if (recognizer != null) recognizer.destroy();
         web.destroy();
         super.onDestroy();
     }

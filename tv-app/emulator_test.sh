@@ -59,6 +59,41 @@ adb shell am start -n com.tvui.home/.MainActivity >/dev/null 2>&1; sleep 2
 adb shell am start -n com.tvui.home/.MainActivity --es open music >/dev/null 2>&1; shot spotify-sign-in 12
 key KEYCODE_BACK; shot back-from-sign-in 3
 
+# ---- v0.4: Wi-Fi menu, weather, USB, voice, picture, sleep timer
+go() { adb shell am start -n com.tvui.home/.MainActivity "$@" >/dev/null 2>&1; }
+go; shot home-weather 6
+note "weather prefs: $(adb shell run-as com.tvui.home cat shared_prefs/weather.xml 2>/dev/null | tr -d '\n' | head -c 400)"
+go --es open wifi; shot wifi-menu-first 5
+key KEYCODE_DPAD_CENTER; shot wifi-after-ok 3
+adb shell pm grant com.tvui.home android.permission.ACCESS_FINE_LOCATION
+key KEYCODE_BACK; sleep 1; go; sleep 1; go --es open wifi; shot wifi-menu-location-on 8
+note "wifi: $(adb shell dumpsys wifi | grep -m2 -E 'mWifiInfo|SSID:' | head -c 300)"
+key KEYCODE_BACK; sleep 1
+# USB browser on a test folder (the emulator has no USB drive), then the real drive list.
+adb shell mkdir -p /sdcard/Download/tvtest/Holiday
+adb shell screencap -p /sdcard/Download/tvtest/Holiday/screen1.png
+adb shell screencap -p /sdcard/Download/tvtest/screen2.png
+adb shell cp /system/media/audio/ringtones/*.ogg /sdcard/Download/tvtest/ 2>/dev/null
+adb shell pm grant com.tvui.home android.permission.READ_EXTERNAL_STORAGE
+go --es open media --es root /sdcard/Download/tvtest; shot usb-folder 4
+key KEYCODE_DPAD_CENTER; shot usb-open-folder 3
+key KEYCODE_DPAD_CENTER; shot usb-photo 4
+key KEYCODE_BACK; key KEYCODE_BACK; shot usb-back 3
+go --es open media --es kind photos --es root /sdcard/Download/tvtest; shot photos-list 4
+key KEYCODE_BACK; sleep 1
+go --es open media; shot usb-no-drive 3
+key KEYCODE_BACK; sleep 1
+go --es open voice; shot voice 5
+key KEYCODE_BACK; sleep 2
+go --es open picture; shot picture-settings 4
+key KEYCODE_HOME; sleep 2
+# Sleep timer end: with the Home helper on, the screen should turn off.
+go --es open sleepnow; sleep 4
+note "after sleep: $(adb shell dumpsys power | grep -m1 -E 'mWakefulness=')"
+key KEYCODE_WAKEUP; sleep 3
+note "after wake: $(adb shell dumpsys power | grep -m1 -E 'mWakefulness=')"
+go; shot after-sleep-wake 4
+
 adb logcat -d > "$OUT/logcat-before-reboot-all.txt" 2>/dev/null
 # Power-on: reboot and see what comes up.
 adb reboot

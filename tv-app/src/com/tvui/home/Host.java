@@ -336,15 +336,132 @@ public class Host {
         }
     }
 
+    // ------------------------------------------------------------------ Wi-Fi
+
+    /** The connection and the networks around, as JSON (see Wifi.state). */
+    @JavascriptInterface
+    public String wifiState() { return Wifi.state(act, act.canSeeWifiNames()); }
+
+    /** Looks for networks; the launcher hears window.wifiChanged() when results come in. */
+    @JavascriptInterface
+    public void wifiScan() {
+        if (!act.canSeeWifiNames()) { act.askLocation(); return; }
+        Wifi.scan(act);
+    }
+
+    /** Asks for the Location permission again (the "Show network names" row). */
+    @JavascriptInterface
+    public void wifiAllow() { act.askLocation(true); }
+
+    /**
+     * Joins a network; answers window.wifiResult(code, ssid) with "ok",
+     * "password" (wouldn't connect, likely a wrong password), "failed", or
+     * "settings" (Android wouldn't let an app do it: the TV's Wi-Fi settings open).
+     */
+    @JavascriptInterface
+    public void wifiJoin(final String ssid, final String password, final boolean lock) {
+        net.execute(() -> {
+            String r = Wifi.join(act, ssid, password, lock);
+            if (r.equals("settings")) openSettings("Wi-Fi");
+            act.js("window.wifiResult && window.wifiResult(" + JSONObject.quote(r) + "," + JSONObject.quote(ssid == null ? "" : ssid) + ")");
+            act.js("window.wifiChanged && window.wifiChanged()");
+        });
+    }
+
+    // ------------------------------------------------------------------ voice
+
+    /** Listens with the remote's microphone; the words come back as window.voiceResult(text, error). */
+    @JavascriptInterface
+    public void voiceSearch() { act.runOnUiThread(act::listen); }
+
+    // ------------------------------------------------------------------ sleep timer
+
+    /** Starts the sleep timer (0 cancels). False if the Home helper is off, so it can only darken the screen. */
+    @JavascriptInterface
+    public boolean sleepSet(int minutes) {
+        SleepTimer.set(act, minutes);
+        return HomeService.on();
+    }
+
+    /** Minutes left on the sleep timer, 0 if it isn't running. */
+    @JavascriptInterface
+    public int sleepLeft() { return SleepTimer.left(act); }
+
+    @JavascriptInterface
+    public boolean helperOn() { return HomeService.on(); }
+
+    // ------------------------------------------------------------------ weather
+
+    /** The last weather reading as JSON, "" if none yet. Fetches a new one when it's old (window.weatherChanged()). */
+    @JavascriptInterface
+    public String weather() {
+        if (Weather.stale(act) && !weatherBusy) {
+            weatherBusy = true;
+            net.execute(() -> {
+                boolean changed = Weather.refresh(act);
+                weatherBusy = false;
+                if (changed) act.js("window.weatherChanged && window.weatherChanged()");
+            });
+        }
+        return Weather.cached(act);
+    }
+
+    private volatile boolean weatherBusy;
+
+    // ------------------------------------------------------------------ USB
+
+    /** {drives: [names]}: the USB drives plugged in now. */
+    @JavascriptInterface
+    public String usbInfo() {
+        org.json.JSONArray a = new org.json.JSONArray();
+        for (java.io.File f : MediaActivity.drives(act)) a.put(MediaActivity.driveName(act, f));
+        try { return new JSONObject().put("drives", a).toString(); } catch (org.json.JSONException e) { return "{\"drives\":[]}"; }
+    }
+
+    /** Opens the USB drive (usb) or every video, photo or song on the drives (videos, photos, music). */
+    @JavascriptInterface
+    public void openMedia(String kind) {
+        Intent i = new Intent(act, MediaActivity.class);
+        i.putExtra(MediaActivity.EXTRA_KIND, kind == null ? "usb" : kind);
+        start(i);
+    }
+
     // ------------------------------------------------------------------ settings
 
     /** Opens the TV's own screen for a setting named on the launcher's settings page. */
     @JavascriptInterface
     public void openSettings(String name) {
-        String action = settingsAction(name == null ? "" : name.toLowerCase());
+        String n = name == null ? "" : name.toLowerCase();
+        if (n.contains("picture")) {
+            // Android has no standard picture-mode screen: look for the TV maker's own.
+            Intent v = vendorScreen("picture");
+            if (v != null) { start(v); return; }
+        }
+        String action = settingsAction(n);
         Intent i = new Intent(action);
         if (i.resolveActivity(act.getPackageManager()) == null) i = new Intent(Settings.ACTION_SETTINGS);
         start(i);
+    }
+
+    /** An exported screen of the TV's own settings apps whose name contains word (such as PictureSettingsActivity). */
+    private Intent vendorScreen(String word) {
+        PackageManager pm = act.getPackageManager();
+        ComponentName best = null;
+        int bestScore = 0;
+        for (android.content.pm.PackageInfo p : pm.getInstalledPackages(PackageManager.GET_ACTIVITIES)) {
+            String pkg = p.packageName.toLowerCase();
+            if (p.activities == null || pkg.equals(act.getPackageName())) continue;
+            if (!(pkg.contains("setting") || pkg.contains("tv") || pkg.contains("mediatek") || pkg.contains("whale") || pkg.contains("menu"))) continue;
+            for (android.content.pm.ActivityInfo a : p.activities) {
+                if (!a.exported || !a.enabled) continue;
+                String cls = a.name.substring(a.name.lastIndexOf('.') + 1).toLowerCase();
+                if (!cls.contains(word) || cls.contains("inpicture") || cls.contains("pip")) continue;
+                int score = 1 + (cls.contains("setting") ? 2 : 0) + (cls.contains("mode") ? 1 : 0) + (pkg.contains("setting") ? 1 : 0);
+                if (score > bestScore) { bestScore = score; best = new ComponentName(p.packageName, a.name); }
+            }
+        }
+        if (best == null) return null;
+        return new Intent().setComponent(best);
     }
 
     private static String settingsAction(String n) {
