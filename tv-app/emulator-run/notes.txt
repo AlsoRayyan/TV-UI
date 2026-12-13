@@ -3,23 +3,28 @@ Serving...
 All files should be loaded. Notifying the device.
 Performing Incremental Install
 Success
-Install command complete in 1206 ms
+Install command complete in 3990 ms
 Starting: Intent { cmp=com.tvui.home/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.tvui.home/.MainActivity
-TotalTime: 1545
-WaitTime: 1554
+TotalTime: 1524
+WaitTime: 1526
 Complete
-01-home.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-02-down1.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-03-down2.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-04-down3.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-05-ok-on-focused.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-06-typed-hello.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-07-enter-after-typing.png | mInputShown=true | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-08-back.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-09-back-again.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
+01-home.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+02-down1.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+03-down2.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+04-down3.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+05-ok-on-focused.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+06-typed-hello.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+07-enter-after-typing.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+08-back.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+09-back-again.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+10-left.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+11-left-up.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+12-ok-on-app.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+13-back-from-app.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+14-home-again.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
 launchable apps on the emulator:
         packageName=com.android.tv.settings
         packageName=com.android.vending
@@ -34,18 +39,18 @@ tv inputs:
   mHardwareInputIdMap: deviceId -> inputId
   mHdmiInputIdMap: id -> inputId
   mInputMap: inputId -> inputInfo
-10-home-key-no-helper.png | mInputShown=false | mResumedActivity: ActivityRecord{99e70a u0 com.google.android.tvlauncher/.MainActivity t4}
-11-helper-on.png | mInputShown=false | mResumedActivity: ActivityRecord{92a8a6a u0 com.tvui.home/.MainActivity t5}
-12-opened-tv-settings.png | mInputShown=false | mResumedActivity: ActivityRecord{394f05d u0 com.android.tv.settings/.MainSettings t6}
-13-home-key-with-helper.png | mInputShown=false | mResumedActivity: ActivityRecord{99e70a u0 com.google.android.tvlauncher/.MainActivity t4}
-14-after-reboot.png | mInputShown=false | mResumedActivity: ActivityRecord{2857788 u0 com.tvui.home/.MainActivity t7}
-Total frames rendered: 18
-Janky frames: 18 (100.00%)
-50th percentile: 200ms
+15-home-key-no-helper.png | mInputShown=false | mResumedActivity: ActivityRecord{52c7e46 u0 com.google.android.tvlauncher/.MainActivity t4}
+16-helper-on.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+17-opened-tv-settings.png | mInputShown=false | mResumedActivity: ActivityRecord{81d3265 u0 com.android.tv.settings/.MainSettings t6}
+18-home-key-with-helper.png | mInputShown=false | mResumedActivity: ActivityRecord{e0ee118 u0 com.tvui.home/.MainActivity t5}
+19-after-reboot.png | mInputShown=false | mResumedActivity: ActivityRecord{6565695 u0 com.tvui.home/.MainActivity t7}
+Total frames rendered: 11
+Janky frames: 10 (90.91%)
+50th percentile: 450ms
 90th percentile: 4950ms
 95th percentile: 4950ms
 99th percentile: 4950ms
-50th gpu percentile: 14ms
+50th gpu percentile: 15ms
 90th gpu percentile: 4950ms
 95th gpu percentile: 4950ms
 99th gpu percentile: 4950ms
