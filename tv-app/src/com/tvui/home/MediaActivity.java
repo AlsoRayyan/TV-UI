@@ -485,7 +485,7 @@ public class MediaActivity extends Activity {
             label.setText(isRoot ? driveName(MediaActivity.this, f) : f.getName());
             img.setImageBitmap(null);
             String t = type(f);
-            badge.setText(f.isDirectory() ? (isRoot ? "USB" : "▭") : t == null ? "" : t.equals("music") ? "♪" : t.equals("video") ? "▶" : "");
+            badge.setText(f.isDirectory() ? (isRoot ? "USB" : "\uD83D\uDCC1") : t == null ? "" : t.equals("music") ? "♪" : t.equals("video") ? "▶" : "");
             badge.setVisibility(View.VISIBLE);
             if (t == null || t.equals("music")) return;
             Bitmap cached = thumbs.get(path);
