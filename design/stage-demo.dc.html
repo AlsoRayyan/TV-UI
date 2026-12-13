@@ -938,7 +938,14 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     // On the TV, start with nothing playing: the demo song isn't real there.
-    if (this.host()) { const v = Number(this.host().getVolume()); this.setState(Object.assign({ np: null, playing: false }, v >= 0 ? { vol: v } : {})); this.spInit(); }
+    // Start from the TV's own volume and mute, and change them only when the person does.
+    if (this.host()) {
+      const h = this.host(), v = Number(h.getVolume()), m = !!(h.isMuted && h.isMuted());
+      const vol = v >= 0 ? v : this.state.vol;
+      this.hostVol = vol; this.hostMuted = m;
+      this.setState({ np: null, playing: false, vol: vol, muted: m });
+      this.spInit();
+    }
     this.timer = setInterval(() => this.tick(), 1000);
   }
   componentWillUnmount() { clearInterval(this.timer); }
