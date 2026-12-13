@@ -21,6 +21,10 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import org.json.JSONObject;
 
 /**
  * What the launcher page can ask the TV to do, as window.AiwaHost. Methods run
@@ -56,6 +60,7 @@ public class Host {
 
     private final MainActivity act;
     private final AudioManager audio;
+    private final ExecutorService net = Executors.newFixedThreadPool(3);
 
     Host(MainActivity act) {
         this.act = act;
@@ -146,6 +151,91 @@ public class Host {
         if (i.resolveActivity(act.getPackageManager()) == null) { launch("spotify"); return; }
         start(i);
     }
+
+    // ------------------------------------------------------------------ Spotify account
+
+    /** "off" (this build has no Spotify Client ID), "signed_out" or "signed_in". */
+    @JavascriptInterface
+    public String spotifyState() { return Spotify.state(act); }
+
+    /** Opens Spotify's sign-in page; the launcher hears window.spotifyChanged() when it's done. */
+    @JavascriptInterface
+    public void spotifyLogin() {
+        if (Spotify.clientId(act).isEmpty()) { toast("This build has no Spotify Client ID"); return; }
+        Intent i = new Intent(act, BrowserActivity.class);
+        i.putExtra(BrowserActivity.EXTRA_Q, Spotify.loginUrl(act));
+        i.putExtra(BrowserActivity.EXTRA_SPOTIFY_LOGIN, true);
+        start(i);
+    }
+
+    @JavascriptInterface
+    public void spotifyLogout() { Spotify.signOut(act); act.js("window.spotifyChanged && window.spotifyChanged()"); }
+
+    /**
+     * A Spotify Web API call, answered later with window.spotifyResult(id, status, body).
+     * Status 0 means offline or not signed in.
+     */
+    @JavascriptInterface
+    public void spotifyApi(final int id, final String method, final String path, final String body) {
+        net.execute(() -> {
+            Object[] r = Spotify.call(act, method == null ? "GET" : method, path, body);
+            answer(id, (int) r[0], (String) r[1]);
+        });
+    }
+
+    /**
+     * Plays on this TV: body is the JSON for Spotify's "start playback" call.
+     * If the TV's Spotify app isn't running, opens it so it shows up as a
+     * device, starts playback there, then comes back to TV Home.
+     */
+    @JavascriptInterface
+    public void spotifyPlay(final int id, final String body) {
+        net.execute(() -> {
+            boolean opened = false;
+            String dev = Spotify.pickDevice(act);
+            if (dev == null) { opened = wakeSpotify(); dev = waitForDevice(); }
+            if (dev == null) { answer(id, 404, "{\"error\":\"no device\"}"); if (opened) comeBack(); return; }
+            Object[] r = Spotify.call(act, "PUT", "/me/player/play?device_id=" + dev, body);
+            if ((int) r[0] == 404 && !opened) {
+                // The device was listed but has gone to sleep: wake the app and try again.
+                opened = wakeSpotify();
+                dev = waitForDevice();
+                if (dev != null) r = Spotify.call(act, "PUT", "/me/player/play?device_id=" + dev, body);
+            }
+            answer(id, (int) r[0], (String) r[1]);
+            if (opened) comeBack();
+        });
+    }
+
+    private boolean wakeSpotify() {
+        Intent i = appIntent("spotify");
+        if (i == null) return false;
+        start(i);
+        return true;
+    }
+
+    private String waitForDevice() {
+        for (int k = 0; k < 16; k++) {
+            sleep(1500);
+            String d = Spotify.pickDevice(act);
+            if (d != null) return d;
+        }
+        return null;
+    }
+
+    /** Back to TV Home once Spotify has started playing in the background. */
+    private void comeBack() {
+        sleep(2500);
+        Intent i = new Intent(act, MainActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        act.runOnUiThread(() -> { try { act.startActivity(i); } catch (Exception e) { /* stay in Spotify */ } });
+    }
+
+    private void answer(int id, int status, String body) {
+        act.js("window.spotifyResult && window.spotifyResult(" + id + "," + status + "," + JSONObject.quote(body == null ? "" : body) + ")");
+    }
+
+    private static void sleep(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 
     /** Opens the TV's keyboard for the text box that has focus. */
     @JavascriptInterface

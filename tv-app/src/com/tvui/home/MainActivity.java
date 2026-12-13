@@ -68,6 +68,8 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         // Pressing Home while the home screen is open: go back to its first view.
         if (Intent.ACTION_MAIN.equals(intent.getAction())) js("window.launcherHome && window.launcherHome()");
+        // For tests: "am start ... --es open music" opens the music screen.
+        if ("music".equals(intent.getStringExtra("open"))) js("window.launcher && window.launcher.openMusic()");
     }
 
     @Override
@@ -87,6 +89,8 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         web.requestFocus();
+        // Back from Spotify's sign-in, or from the Spotify app: refresh what's playing.
+        js("window.spotifyChanged && window.spotifyChanged()");
     }
 
     @Override

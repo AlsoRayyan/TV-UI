@@ -51,6 +51,14 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .blur .glass{background:var(--glass)}
+/* Music screen on the TV: the discs are big 3D layers, so drop what is costly
+   to draw on them (hand-drawn rings that redraw all the time, grooves, sheen,
+   large soft shadows). Cover art and movement stay. */
+.scrib{display:none!important}
+.dk-groove,.dk-sheen{display:none}
+.dk-face{box-shadow:none}
+.dk:focus .dk-face{box-shadow:0 0 0 6px var(--mink)}
+.dk-hov{transition:none}
 </style>
 </head>
 <body>

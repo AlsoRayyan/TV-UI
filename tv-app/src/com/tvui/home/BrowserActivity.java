@@ -41,6 +41,9 @@ import android.widget.ProgressBar;
 public class BrowserActivity extends Activity {
 
     static final String EXTRA_Q = "q";
+    /** Set when the page is Spotify's sign-in: its redirect back is caught here and finishes the sign-in. */
+    static final String EXTRA_SPOTIFY_LOGIN = "spotify_login";
+    private boolean loginDone;
     private static final int BG = 0xFF0E0E11, CHIP = 0x1FFFFFFF, INK = 0xFFF2F2F5, BLUE = 0xFF2B6CF0;
 
     private WebView web;
@@ -112,7 +115,8 @@ public class BrowserActivity extends Activity {
         // Ask sites for their big-screen layout rather than the phone one.
         s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replace(" Mobile", ""));
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageStarted(WebView v, String url, Bitmap icon) { showUrl(url); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return catchLogin(url); }
+            @Override public void onPageStarted(WebView v, String url, Bitmap icon) { if (catchLogin(url)) { v.stopLoading(); return; } showUrl(url); }
             @Override public void onPageFinished(WebView v, String url) { showUrl(url); }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -142,6 +146,23 @@ public class BrowserActivity extends Activity {
         setPointer(true);
         go(getIntent().getStringExtra(EXTRA_Q));
         web.requestFocus();
+    }
+
+    // ------------------------------------------------------------------ Spotify sign-in
+
+    /** True if url is Spotify's redirect after sign-in: finishes the sign-in and goes back to TV Home. */
+    private boolean catchLogin(String url) {
+        if (url == null || !url.startsWith(Spotify.REDIRECT) || !getIntent().getBooleanExtra(EXTRA_SPOTIFY_LOGIN, false)) return false;
+        if (loginDone) return true;
+        loginDone = true;
+        new Thread(() -> {
+            String err = Spotify.finishLogin(getApplicationContext(), url);
+            runOnUiThread(() -> {
+                android.widget.Toast.makeText(this, err == null ? "Spotify connected" : err, android.widget.Toast.LENGTH_LONG).show();
+                finish();
+            });
+        }).start();
+        return true;
     }
 
     // ------------------------------------------------------------------ navigation

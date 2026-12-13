@@ -52,6 +52,13 @@ shot helper-on 5
 adb shell am start -n com.android.tv.settings/.MainSettings >/dev/null 2>&1; shot opened-tv-settings 4
 key KEYCODE_HOME; shot home-key-with-helper 4
 
+# Music: not signed in to Spotify, so this should open Spotify's own sign-in
+# page for the TV Home app (an "invalid client" or "redirect URI" error means
+# the Client ID or Redirect URI is wrong).
+adb shell am start -n com.tvui.home/.MainActivity >/dev/null 2>&1; sleep 2
+adb shell am start -n com.tvui.home/.MainActivity --es open music >/dev/null 2>&1; shot spotify-sign-in 12
+key KEYCODE_BACK; shot back-from-sign-in 3
+
 adb logcat -d > "$OUT/logcat-before-reboot-all.txt" 2>/dev/null
 # Power-on: reboot and see what comes up.
 adb reboot
