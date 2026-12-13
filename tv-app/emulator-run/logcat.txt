@@ -1,0 +1,51 @@
+12-13 15:42:05.483   261   261 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-13 15:42:05.582   261   261 I AndroidRuntime: Using default boot image
+12-13 15:42:05.582   261   261 I AndroidRuntime: Leaving lock profiling enabled
+12-13 15:42:13.046   652   652 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-13 15:42:13.110   472   472 V StorageManagerService: Package com.tvui.home does not have legacy storage
+12-13 15:42:13.266   472   472 D AccessibilityManagerService: Ignoring non-encryption-aware service ComponentInfo{com.tvui.home/com.tvui.home.HomeService}
+12-13 15:42:15.164   472   498 I ActivityManager: Start proc 1161:com.tvui.home/u0a76 for service {com.tvui.home/com.tvui.home.HomeService}
+12-13 15:42:15.200  1161  1161 W com.tvui.home: Unexpected CPU variant for X86 using defaults: x86
+12-13 15:42:15.214  1161  1161 E com.tvui.home: Not starting debugger since process cannot load the jdwp agent.
+12-13 15:42:15.477   472   756 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN flg=0x10200000 cmp=com.tvui.home/.MainActivity} from uid 10076
+12-13 15:42:16.031   472   498 I ActivityManager: Start proc 1311:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.tvui.home/org.chromium.content.app.SandboxedProcessService0:0}
+12-13 15:42:16.308  1161  1161 I TetheringManager: registerTetheringEventCallback:com.tvui.home
+12-13 15:42:17.673  1161  1180 I com.tvui.home: Background young concurrent copying GC freed 16829(1076KB) AllocSpace objects, 6(120KB) LOS objects, 91% free, 2148KB/26MB, paused 31us total 472.339ms
+12-13 15:42:20.661   472   496 D ArtManagerInternalImpl: /data/misc/iorapd/com.tvui.home/2/com.tvui.home.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-13 15:42:20.671   472   496 I ActivityTaskManager: Displayed com.tvui.home/.MainActivity: +1s700ms
+12-13 15:42:21.734  1893  1893 E chromium: [1893:1893:ERROR:device_info_impl.cc(1352)] Cannot get MAC address.
+12-13 15:42:21.756  1893  1893 E chromium: [1893:1893:ERROR:device_info_impl.cc(145)] Cannot read file: /data/bootid
+12-13 15:42:21.806  1893  1961 E chromium: [1893:1961:ERROR:socket_posix.cc(148)] bind() failed: Address already in use (98)
+12-13 15:42:21.806  1893  1961 E chromium: [1893:1961:ERROR:tcp_listener.cc(64)] Listen failed: net::ERR_ADDRESS_IN_USE : 0.0.0.0:10101
+12-13 15:42:21.806  1893  1961 E chromium: [1893:1961:ERROR:directory_service_impl.cc(312)] TCP listener error: -1
+12-13 15:42:21.897  1893  1893 E chromium: [1893:1893:ERROR:timezone_settings.cc(200)] Got an empty string for timezone, default to 'America/New_York
+12-13 15:42:21.924  1893  1986 E chromium: [1893:1986:ERROR:structure_storage.cc(229)] Failed to read Usonia trusted devices file.
+12-13 15:42:21.929  1893  1893 E chromium: [1893:1893:ERROR:socket_manifest_android_things.cc(29)] Socket config not found for service google.cast
+12-13 15:42:21.936  1893  1961 E chromium: [1893:1961:ERROR:mixer_connection.cc(91)] Failed to connect to mixer service: -102
+12-13 15:42:22.016  1893  1986 E chromium: [1893:1986:ERROR:usonia_main_process.cc(79)] Failed to publish device info trait: [error_code=NOT_FOUND, error_message=No subscribers.]
+12-13 15:42:22.031  1893  1893 E chromium: [1893:1893:ERROR:jni_client_auth_creds_mediadrm.cc(292)] certs_ref is null
+12-13 15:42:22.031  1893  1893 E chromium: [1893:1893:ERROR:client_auth_creds.cc(219)] Empty certs string.
+12-13 15:42:22.031  1893  1893 E chromium: [1893:1893:ERROR:client_auth_signer.cc(150)] Failed to get key and cert from ClientAuthCreds.
+12-13 15:42:22.054  1893  2002 E chromium: [1893:2002:ERROR:socket_posix.cc(148)] bind() failed: Address already in use (98)
+12-13 15:42:22.062  1893  2000 E chromium: [1893:2000:ERROR:socket_posix.cc(148)] bind() failed: Address already in use (98)
+12-13 15:42:22.066  1893  1999 E chromium: [1893:1999:ERROR:socket_posix.cc(148)] bind() failed: Address already in use (98)
+12-13 15:42:25.242  1893  1986 E chromium: [1893:1986:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-13 15:42:25.246  1893  1893 E chromium: [1893:1893:ERROR:cert_util.cc(174)] Certs missing,
+12-13 15:42:25.246  1893  1893 E chromium: [1893:1893:ERROR:client_auth_signer.cc(205)] Cast certificate verification: CastCertError::ERR_CERTS_MISSING
+12-13 15:42:25.246  1893  1893 E chromium: [1893:1893:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-13 15:42:25.693  1893  1893 E chromium: [1893:1893:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-13 15:42:25.694  1893  1893 E chromium: [1893:1893:ERROR:cast_web_service.cc(203)] Failed to erase session: 91ae38bd-080f-4655-8b09-9af302081277
+12-13 15:42:25.695  1893  1893 E chromium: [1893:1893:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-13 15:42:25.700  1893  1893 E chromium: [1893:1893:ERROR:apk_audio_service_impl.cc(88)] kEnableAndroidTVC2NMultizone is not enabled.
+12-13 15:42:25.701  1893  1893 E chromium: [1893:1893:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-13 15:42:25.701  1893  1893 E chromium: [1893:1893:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-13 15:42:25.728  1893  1893 E chromium: [1893:1893:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = 294aace2-4eb0-48b2-8ad3-3c0f74e15159 - 
+12-13 15:42:25.728  1893  1893 E chromium: [1893:1893:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = 5f4e4c1c-eff9-414b-996b-894d10673670 - 
+12-13 15:42:27.514  1757  1843 I Finsky  : [184] jms.c(20): ItemStore: Not cached: com.tvui.home
+12-13 15:42:31.187  1041  2333 I katniss_interactor_UiActionExecutor: Foreground app = com.tvui.home
+12-13 15:42:31.845  1041  2333 E chromium: [FTL:1041:2333:ERROR:action_processor.cc(537)] Module "feedback" tried to
+12-13 15:42:33.309  1893  1893 E chromium: [1893:1893:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-13 15:42:33.309  1893  1893 E chromium: [1893:1893:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-13 15:42:33.456  1893  1893 E chromium: [1893:1893:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = e9d6a5fc-ef32-4b6c-81c6-7e09bc252783 - 
+12-13 15:42:33.456  1893  1986 E chromium: [1893:1986:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-13 15:42:41.677  1161  1209 I com.tvui.home: oneway function results will be dropped but finished with status OK and parcel size 4
