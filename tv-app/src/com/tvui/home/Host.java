@@ -3,7 +3,11 @@ package com.tvui.home;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ComponentName;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.media.tv.TvContract;
+import android.view.inputmethod.InputMethodManager;
 import android.media.AudioManager;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -37,6 +41,19 @@ public class Host {
         APPS.put("dazn", new String[] {"com.dazn"});
     }
 
+    /** App names to look for when none of the packages above is installed (TVs ship their own builds). */
+    private static final Map<String, String[]> NAMES = new HashMap<>();
+    static {
+        NAMES.put("netflix", new String[] {"netflix"});
+        NAMES.put("youtube", new String[] {"youtube"});
+        NAMES.put("spotify", new String[] {"spotify"});
+        NAMES.put("disney", new String[] {"disney"});
+        NAMES.put("prime", new String[] {"prime video", "amazon prime"});
+        NAMES.put("plex", new String[] {"plex"});
+        NAMES.put("mubi", new String[] {"mubi"});
+        NAMES.put("dazn", new String[] {"dazn"});
+    }
+
     private final MainActivity act;
     private final AudioManager audio;
 
@@ -49,26 +66,94 @@ public class Host {
 
     @JavascriptInterface
     public boolean launch(String id) {
-        String[] pkgs = APPS.get(id);
-        if (pkgs == null) return false;
+        Intent i = appIntent(id);
+        if (i == null) return false;
+        start(i);
+        return true;
+    }
+
+    /** How to open one of the design's apps on this TV, or null if it isn't installed. */
+    private Intent appIntent(String id) {
         PackageManager pm = act.getPackageManager();
-        for (String pkg : pkgs) {
+        String[] pkgs = APPS.get(id);
+        if (pkgs != null) for (String pkg : pkgs) {
             Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
             if (i == null) i = pm.getLaunchIntentForPackage(pkg);
-            if (i != null) { start(i); return true; }
+            if (i != null) return i;
         }
-        return false;
+        // Not under a known package: find it by the name the TV shows for it.
+        // An exact name ("YouTube") wins over a longer one ("YouTube Kids").
+        String[] names = NAMES.get(id);
+        if (names == null) return null;
+        ResolveInfo best = null;
+        int bestScore = 0;
+        for (ResolveInfo r : launchables(pm)) {
+            String label = String.valueOf(r.loadLabel(pm)).toLowerCase().trim();
+            for (String n : names) {
+                int score = label.equals(n) ? 3 : label.startsWith(n) ? 2 : label.contains(n) ? 1 : 0;
+                if (label.contains("kids") || label.contains("music") && !id.equals("spotify")) score = Math.min(score, 1);
+                if (score > bestScore) { best = r; bestScore = score; }
+            }
+        }
+        if (best == null) return null;
+        Intent i = new Intent(Intent.ACTION_MAIN);
+        i.addCategory(isLeanback(pm, best) ? Intent.CATEGORY_LEANBACK_LAUNCHER : Intent.CATEGORY_LAUNCHER);
+        i.setComponent(new ComponentName(best.activityInfo.packageName, best.activityInfo.name));
+        return i;
+    }
+
+    private static List<ResolveInfo> launchables(PackageManager pm) {
+        List<ResolveInfo> out = new ArrayList<>();
+        for (String cat : new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
+            Intent q = new Intent(Intent.ACTION_MAIN).addCategory(cat);
+            List<ResolveInfo> found = pm.queryIntentActivities(q, 0);
+            if (found != null) out.addAll(found);
+        }
+        return out;
+    }
+
+    private static boolean isLeanback(PackageManager pm, ResolveInfo r) {
+        Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER).setPackage(r.activityInfo.packageName);
+        List<ResolveInfo> found = pm.queryIntentActivities(q, 0);
+        return found != null && !found.isEmpty();
+    }
+
+    /** The installed package for one of the design's apps, or null. */
+    private String appPackage(String id) {
+        Intent i = appIntent(id);
+        if (i == null) return null;
+        if (i.getComponent() != null) return i.getComponent().getPackageName();
+        return i.getPackage();
     }
 
     @JavascriptInterface
     public void youtubeSearch(String q) {
+        String pkg = appPackage("youtube");
+        if (pkg == null) { openBrowser("youtube.com/results?search_query=" + Uri.encode(q)); return; }
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)));
-        PackageManager pm = act.getPackageManager();
-        for (String pkg : APPS.get("youtube")) {
-            if (pm.getLaunchIntentForPackage(pkg) != null || pm.getLeanbackLaunchIntentForPackage(pkg) != null) { i.setPackage(pkg); break; }
-        }
-        if (i.getPackage() == null) { openBrowser("youtube.com/results?search_query=" + Uri.encode(q)); return; }
+        i.setPackage(pkg);
+        if (i.resolveActivity(act.getPackageManager()) == null) { launch("youtube"); return; }
         start(i);
+    }
+
+    /** Opens Spotify's own search for q, or just Spotify if it can't take a search. */
+    @JavascriptInterface
+    public void spotifySearch(String q) {
+        String pkg = appPackage("spotify");
+        if (pkg == null) { toast("Spotify isn't installed on this TV"); return; }
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q == null ? "" : q)));
+        i.setPackage(pkg);
+        if (i.resolveActivity(act.getPackageManager()) == null) { launch("spotify"); return; }
+        start(i);
+    }
+
+    /** Opens the TV's keyboard for the text box that has focus. */
+    @JavascriptInterface
+    public void showKeyboard() {
+        act.runOnUiThread(() -> {
+            InputMethodManager imm = (InputMethodManager) act.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(act.web(), InputMethodManager.SHOW_IMPLICIT);
+        });
     }
 
     // ------------------------------------------------------------------ browser
@@ -87,6 +172,12 @@ public class Host {
     public boolean showInput(String id) {
         TvInputInfo in = findInput(id);
         if (in == null) return false;
+        // Ask the TV's own player to switch, like its own input menu does. Its
+        // player knows the vendor's tricks for HDMI that an app's TvView may not.
+        if (in.getType() != TvInputInfo.TYPE_TUNER) {
+            Intent sys = new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(in.getId()));
+            if (sys.resolveActivity(act.getPackageManager()) != null) { start(sys); return true; }
+        }
         Intent i = new Intent(act, InputActivity.class);
         i.putExtra(InputActivity.EXTRA_INPUT, in.getId());
         i.putExtra(InputActivity.EXTRA_LABEL, String.valueOf(in.loadLabel(act)));
@@ -110,7 +201,16 @@ public class Host {
         boolean passthrough = type != TvInputInfo.TYPE_TUNER; // HDMI and AV pass a picture through; the tuner doesn't
         for (TvInputInfo in : all) if (in.getType() == type && in.isPassthroughInput() == passthrough) match.add(in);
         if (match.isEmpty()) for (TvInputInfo in : all) if (in.getType() == type) match.add(in);
-        Collections.sort(match, (a, b) -> String.valueOf(a.loadLabel(act)).compareTo(String.valueOf(b.loadLabel(act))));
+        // An input the TV names "HDMI 1" (or "HDMI1") is HDMI 1, whatever order the list is in.
+        if (id.startsWith("hdmi")) {
+            String want = "hdmi" + (nth + 1);
+            for (TvInputInfo in : match) {
+                String label = String.valueOf(in.loadLabel(act)).toLowerCase().replace(" ", "");
+                if (label.contains(want) && !label.contains(want + "0")) return in;
+            }
+        }
+        // Otherwise go by the TV's own order of ports (the end of each input's id, such as HW5).
+        Collections.sort(match, (a, b) -> String.valueOf(a.getId()).compareTo(String.valueOf(b.getId())));
         return nth < match.size() ? match.get(nth) : null;
     }
 

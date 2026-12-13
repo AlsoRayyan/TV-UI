@@ -95,6 +95,8 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    WebView web() { return web; }
+
     void js(String code) {
         if (!ready) return;
         web.post(() -> web.evaluateJavascript(code, null));

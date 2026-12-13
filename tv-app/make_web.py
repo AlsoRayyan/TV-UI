@@ -18,6 +18,17 @@ src = open(design, encoding="utf-8").read()
 
 helmet = re.search(r"<helmet>(.*?)</helmet>", src, re.S).group(1)
 markup = re.search(r"</helmet>(.*?)</x-dc>", src, re.S).group(1)
+
+# On the TV, effects that look fine on a computer make the WebView drop frames:
+# glass blur behind panels, and slow background animations that never stop.
+# Leave them in the design, and turn them off only in the TV build.
+for name in ("drift", "slowdrift", "breathe", "dkspin", "sweep"):
+    helmet = re.sub(r"animation:%s [^;}\"]*" % name, "animation:none", helmet)
+    markup = re.sub(r"animation:\s*%s [^;}\"]*" % name, "animation:none", markup)
+# The music screen's coloured glow is a huge blurred circle; a gradient looks
+# the same and costs nothing to draw.
+markup = markup.replace("background: {{ mc.c0 }}; filter: blur(140px); opacity: 0.16",
+                        "background: radial-gradient(closest-side, {{ mc.c0 }}, transparent); opacity: 0.22")
 script = re.search(r"<script type=\"text/x-dc\"[^>]*data-props='([^']*)'[^>]*>(.*?)</script>", src, re.S)
 props_spec = json.loads(html.unescape(script.group(1)))
 code = script.group(2)
@@ -37,6 +48,8 @@ shell = """<!doctype html>
 <style>
 html,body{margin:0;height:100%%;background:#000;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.blur .glass{background:var(--glass)}
 </style>
 </head>
 <body>
@@ -47,9 +60,34 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
 %(code)s
 (function () {
   var stage = document.getElementById('stage');
-  function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + s + ')'; }
+  // Fit to the biggest size the page has had: the on-screen keyboard can make
+  // the window shorter for a while, and the launcher shouldn't shrink with it.
+  var W = 0, H = 0;
+  function fit() {
+    W = Math.max(W, innerWidth); H = Math.max(H, innerHeight);
+    var s = Math.min(W / 1920, H / 1080);
+    stage.style.transform = 'translate(' + Math.round((W - 1920 * s) / 2) + 'px,' + Math.round((H - 1080 * s) / 2) + 'px) scale(' + s + ')';
+  }
   fit();
   addEventListener('resize', fit);
+  // The TV's keyboard opens whenever a text box gets focus. Moving through the
+  // home screen with the arrows shouldn't do that, so a text box stays read-only
+  // until OK is pressed on it. The browser's address box opens on OK already.
+  function typable(el) { return el && el.tagName === 'INPUT' && el.getAttribute('data-id') !== 'wb-input'; }
+  document.addEventListener('focusin', function (e) {
+    if (typable(e.target) && !e.target.__typing) e.target.readOnly = true;
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    if (typable(e.target)) { e.target.__typing = false; e.target.readOnly = true; }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var el = e.target;
+    if (typable(el) && el.readOnly && (e.key === 'Enter' || e.keyCode === 23)) {
+      e.preventDefault(); e.stopPropagation();
+      el.__typing = true; el.readOnly = false;
+      if (window.AiwaHost && AiwaHost.showKeyboard) AiwaHost.showKeyboard();
+    }
+  }, true);
   window.launcher = dcLite.mount(Component, stage, document.getElementById('tpl').textContent, %(props)s);
   window.launcherBack = function () { window.launcher.goBack(); };
   window.launcherHome = function () {

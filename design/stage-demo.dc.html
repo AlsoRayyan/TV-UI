@@ -937,7 +937,8 @@ class Component extends DCLogic {
     this.infoKey = ''; this.infoPar = false;
   }
   componentDidMount() {
-    if (this.host()) { const v = Number(this.host().getVolume()); if (v >= 0) this.setState({ vol: v }); }
+    // On the TV, start with nothing playing: the demo song isn't real there.
+    if (this.host()) { const v = Number(this.host().getVolume()); this.setState(Object.assign({ np: null, playing: false }, v >= 0 ? { vol: v } : {})); }
     this.timer = setInterval(() => this.tick(), 1000);
   }
   componentWillUnmount() { clearInterval(this.timer); }
@@ -1295,7 +1296,7 @@ class Component extends DCLogic {
   }
   openFull(id) { if (id === 'browser') { this.openWeb(''); return; } if (this.hostOpen(id)) return; if (id.indexOf('web:') === 0) { this.openWeb(id.slice(4)); return; } this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
   closeFull() { this.closeOverlay('full'); }
-  openMusic() { this.setOrigin(); this.pending = 'mu-disc'; this.setState({ music: true, barOpen: false, grab: null, menu: null, closing: null }); }
+  openMusic() { const h = this.host(); if (h) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); return; } this.setOrigin(); this.pending = 'mu-disc'; this.setState({ music: true, barOpen: false, grab: null, menu: null, closing: null }); }
   closeOverlay(kind) {
     if (this.state.closing) return;
     this.setState({ closing: kind });
@@ -1637,7 +1638,7 @@ class Component extends DCLogic {
       this.modeList().forEach((m) => { if (m.name.toLowerCase().indexOf(ql) >= 0) add('M', m.bg, m.fg, 'Start ' + m.name, 'Mode', () => this.done(() => this.runMode(m.id))); });
     }
     if (s.scope === 'all' || s.scope === 'apps') {
-      add('S', '#1ED760', '#0B0B0E', 'Play “' + q + '”', 'Spotify', () => this.done(() => { this.pos = 0; this.setState({ np: { title: this.cap(q), artist: 'Spotify', src: 'spotify' }, playing: true, hero: 'spotify' }); this.openMusic(); }));
+      add('S', '#1ED760', '#0B0B0E', 'Play “' + q + '”', 'Spotify', () => this.done(() => { const h = this.host(); if (h) { h.spotifySearch(q); return; } this.pos = 0; this.setState({ np: { title: this.cap(q), artist: 'Spotify', src: 'spotify' }, playing: true, hero: 'spotify' }); this.openMusic(); }));
       add('Y', '#FF3B30', '#FFFFFF', 'Search “' + q + '” on YouTube', 'YouTube', () => this.done(() => this.openFull('yt:' + q)));
     }
     if (!urlish && s.scope !== 'apps' && s.scope !== 'inputs') add('W', '#3B82C4', '#FFFFFF', 'Search the web for “' + q + '”', 'Browser', () => this.done(() => this.openFull('web:' + q)));
