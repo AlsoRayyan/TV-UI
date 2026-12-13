@@ -42,18 +42,19 @@ shell = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <title>TV Home</title>
 %(helmet)s
 <style>
 html,body{margin:0;height:100%%;background:#000;overflow:hidden}
+#frame{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .blur .glass{background:var(--glass)}
 </style>
 </head>
 <body>
-<div id="stage"></div>
+<div id="frame"><div id="stage"></div></div>
 <script id="tpl" type="text/x-template">%(markup)s</script>
 <script>%(runtime)s</script>
 <script>
@@ -64,8 +65,11 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
   // on-screen keyboard opening), keep the size so the launcher doesn't shrink.
   var W = 0, H = 0;
   function fit() {
-    if (innerWidth === W && innerHeight < H) return;
-    W = innerWidth; H = innerHeight;
+    // The frame's size, not innerWidth: on screens with a pixel ratio above 1
+    // the 1920px design would otherwise widen the page and zoom it in.
+    var fr = document.getElementById('frame'), w = fr.clientWidth, h = fr.clientHeight;
+    if (w === W && h < H) return;
+    W = w; H = h;
     console.log('tvhome fit ' + W + 'x' + H + ' dpr ' + devicePixelRatio);
     var s = Math.min(W / 1920, H / 1080);
     stage.style.transform = 'translate(' + Math.round((W - 1920 * s) / 2) + 'px,' + Math.round((H - 1080 * s) / 2) + 'px) scale(' + s + ')';
