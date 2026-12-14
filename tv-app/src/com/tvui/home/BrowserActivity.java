@@ -13,6 +13,9 @@ import android.graphics.drawable.StateListDrawable;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Message;
+import android.content.SharedPreferences;
+import android.widget.Toast;
 import android.os.SystemClock;
 import android.util.Patterns;
 import android.view.Gravity;
@@ -24,6 +27,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
@@ -48,7 +52,9 @@ public class BrowserActivity extends Activity {
 
     private WebView web;
     private EditText addr;
-    private Button pointerBtn;
+    private Button pointerBtn, shieldBtn;
+    private final PopupGuard guard = new PopupGuard();
+    private long lastTap = -1;
     private Cursor cursor;
     private ProgressBar progress;
     private FrameLayout page;
@@ -97,6 +103,8 @@ public class BrowserActivity extends Activity {
 
         bar.addView(button("−", v -> web.zoomOut()));
         bar.addView(button("+", v -> web.zoomIn()));
+        shieldBtn = button("Blocking on", v -> toggleBlocking());
+        bar.addView(shieldBtn);
         pointerBtn = button("Pointer", v -> setPointer(!pointer));
         bar.addView(pointerBtn);
 
@@ -112,10 +120,18 @@ public class BrowserActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        // New windows come to onCreateWindow, which opens only links the user chose.
+        s.setSupportMultipleWindows(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
         // Ask sites for their big-screen layout rather than the phone one.
         s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replace(" Mobile", ""));
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return catchLogin(url); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                String url = r.getUrl().toString();
+                if (catchLogin(url)) return true;
+                if (!r.isForMainFrame()) return false;
+                return !allowPage(v.getUrl(), url, r.isRedirect(), r.hasGesture());
+            }
             @Override public void onPageStarted(WebView v, String url, Bitmap icon) { if (catchLogin(url)) { v.stopLoading(); return; } showUrl(url); }
             @Override public void onPageFinished(WebView v, String url) { showUrl(url); }
         });
@@ -131,6 +147,13 @@ public class BrowserActivity extends Activity {
                 ((ViewGroup) getWindow().getDecorView()).addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             }
             @Override public void onHideCustomView() { leaveFullScreen(); }
+            @Override public boolean onCreateWindow(WebView v, boolean dialog, boolean gesture, Message msg) {
+                // Never a second window: a link the user tapped opens here, anything else is dropped.
+                String link = gesture && recentTap() ? tappedLink() : null;
+                if (!guard.allowNewWindow(link != null) && !blockingOff(v.getUrl())) { blocked(); return false; }
+                if (link != null) { guard.tapped(link, SystemClock.uptimeMillis()); web.loadUrl(link); }
+                return false;
+            }
         });
         page.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -174,12 +197,60 @@ public class BrowserActivity extends Activity {
         else if (t.matches("(?i)^https?://.*")) url = t;
         else if (!t.contains(" ") && (Patterns.WEB_URL.matcher(t).matches() || t.matches("^[^\\s]+\\.[a-zA-Z]{2,}(/\\S*)?$"))) url = "https://" + t;
         else url = "https://www.google.com/search?q=" + Uri.encode(t);
+        guard.typed(url, SystemClock.uptimeMillis());
         web.loadUrl(url);
         hideKeyboard();
         web.requestFocus();
     }
 
+    // ------------------------------------------------------------------ pop-up blocking
+
+    /** True if the page may go from `from` to `to` (the rules are in PopupGuard). */
+    private boolean allowPage(String from, String to, boolean redirect, boolean gesture) {
+        String scheme = Uri.parse(to).getScheme();
+        boolean isWeb = "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
+        long now = SystemClock.uptimeMillis();
+        if (isWeb && gesture && recentTap()) guard.tapped(tappedLink(), now);
+        if (isWeb && (blockingOff(from) || guard.allowMain(from, to, redirect, now))) return true;
+        blocked(); // other schemes (intent:, market:) are app hand-offs ads use
+        return false;
+    }
+
+    private boolean recentTap() { return lastTap >= 0 && SystemClock.uptimeMillis() - lastTap < 1500; }
+
+    /** The address of the link the user just pressed OK on, or null. */
+    private String tappedLink() {
+        WebView.HitTestResult h = web.getHitTestResult();
+        if (h == null) return null;
+        int t = h.getType();
+        if (t == WebView.HitTestResult.SRC_ANCHOR_TYPE || t == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) return h.getExtra();
+        return null;
+    }
+
+    private void blocked() {
+        if (guard.noteDue(SystemClock.uptimeMillis())) Toast.makeText(this, "Blocked a pop-up", Toast.LENGTH_SHORT).show();
+    }
+
+    private SharedPreferences prefs() { return getSharedPreferences("browser", MODE_PRIVATE); }
+
+    private boolean blockingOff(String url) {
+        String site = Sites.site(url);
+        return site != null && prefs().getBoolean("allow:" + site, false);
+    }
+
+    private void toggleBlocking() {
+        String site = Sites.site(web.getUrl());
+        if (site == null) return;
+        boolean off = !blockingOff(web.getUrl());
+        prefs().edit().putBoolean("allow:" + site, off).apply();
+        showShield();
+        Toast.makeText(this, off ? "Pop-ups allowed on " + site : "Pop-ups blocked on " + site, Toast.LENGTH_SHORT).show();
+    }
+
+    private void showShield() { shieldBtn.setText(blockingOff(web.getUrl()) ? "Blocking off" : "Blocking on"); }
+
     private void showUrl(String url) {
+        showShield();
         if (!addr.hasFocus()) addr.setText(url == null ? "" : url.replaceFirst("^https?://(www\\.)?", ""));
     }
 
@@ -234,10 +305,11 @@ public class BrowserActivity extends Activity {
                 case KeyEvent.KEYCODE_DPAD_CENTER:
                 case KeyEvent.KEYCODE_ENTER:
                 case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                    if (down && e.getRepeatCount() == 0) tap(); return true;
+                    if (down && e.getRepeatCount() == 0) { lastTap = SystemClock.uptimeMillis(); tap(); } return true;
                 default: break;
             }
         }
+        if (inPage && down && (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER)) lastTap = SystemClock.uptimeMillis();
         if (!inPage && down && k == KeyEvent.KEYCODE_DPAD_DOWN && !addr.hasFocus()) {
             web.requestFocus();
             cursor.setVisibility(pointer ? View.VISIBLE : View.GONE);
