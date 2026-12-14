@@ -168,6 +168,18 @@ public class Host {
         start(i);
     }
 
+    /** TV Home's own updates: {current, available, state, error}. */
+    @JavascriptInterface
+    public String updateState() { return Updater.state(act); }
+
+    /** Downloads the new version and opens Android's "Install?" screen. */
+    @JavascriptInterface
+    public void updateInstall() { act.runOnUiThread(() -> Updater.install(act, act::updateChanged)); }
+
+    /** Opens the "Install unknown apps" switch for TV Home. */
+    @JavascriptInterface
+    public void updateAllow() { act.runOnUiThread(() -> Updater.allow(act)); }
+
     /** Websites pinned to Home from the browser: [{"url","title"}]. */
     @JavascriptInterface
     public String pins() { return Pins.json(act); }

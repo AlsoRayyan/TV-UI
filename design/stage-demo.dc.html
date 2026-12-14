@@ -1035,6 +1035,19 @@ class Component extends DCLogic {
   // ------------------------------------------------------------ catalogue
   // Websites pinned to Home from the TV's browser (AiwaHost.pins()); none in the preview.
   pinsRead() { const h = this.host(); try { this.pins = h && h.pins ? JSON.parse(h.pins()) : []; } catch (e) { this.pins = []; } }
+  // TV Home's own updates (AiwaHost.updateState()); the preview is always up to date.
+  updRead() { const h = this.host(); try { this.upd = h && h.updateState ? JSON.parse(h.updateState()) : null; } catch (e) { this.upd = null; } }
+  lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* no storage */ } }
+  updRow() {
+    const u = this.upd, h = this.host();
+    if (!u || !h) return { value: 'Up to date', fn: () => this.say('TV Home updates itself from GitHub on the TV') };
+    if (u.state === 'ready') return { value: 'Install ' + u.available, fn: () => { this.say('Downloading TV Home ' + u.available + '…'); h.updateInstall(); } };
+    if (u.state === 'failed') return { value: 'Try again', fn: () => { this.say('Downloading TV Home ' + u.available + '…'); h.updateInstall(); } };
+    if (u.state === 'downloading') return { value: 'Downloading…', fn: () => this.say('Downloading the update…') };
+    if (u.state === 'needs-permission') return { value: 'Allow installs', fn: () => { this.say('Turn on “Allow from this source” for TV Home, then press Back'); h.updateAllow(); } };
+    return { value: 'Up to date', fn: () => this.say('TV Home ' + u.current + ' is the latest version') };
+  }
   pinIds() { return (this.pins || []).map((p, i) => 'site:' + i); }
   pinOf(id) { return id.indexOf('site:') === 0 ? (this.pins || [])[+id.slice(5)] : null; }
   item(id) {
@@ -1349,6 +1362,15 @@ class Component extends DCLogic {
   hostInit() {
     const h = this.host();
     if (!h || !h.wifiState) return;
+    this.updRead();
+    window.updateChanged = () => {
+      const was = this.upd ? this.upd.state : '';
+      this.updRead();
+      const u = this.upd;
+      if (u.state === 'failed' && was !== 'failed') this.say(u.error || 'The update didn’t install');
+      else if ((u.state === 'ready' || u.state === 'needs-permission') && this.lsGet('updSaid') !== u.available) { this.lsSet('updSaid', u.available); this.say('Update ' + u.available + ' ready: Settings → Apps → TV Home to install'); }
+      this.forceUpdate();
+    };
     this.pinsRead();
     window.pinsChanged = () => { this.pinsRead(); this.forceUpdate(); };
     window.wifiChanged = () => { this.wifiRead(); this.forceUpdate(); };
@@ -1967,6 +1989,7 @@ class Component extends DCLogic {
         L('Your apps', 'Order and favourites', '8 apps', () => this.say('Hold OK on an app on Home to move it')),
         L('Home screen app', 'Which launcher Home opens', 'This launcher', () => this.say('Set from the TV settings once, when you install it')),
         L('Web browser', 'Built into the launcher', 'Open', () => { this.setState({ allset: false }); this.openWeb(''); }),
+        L('TV Home', this.upd ? 'Version ' + this.upd.current + (this.upd.available ? ' · Update ' + this.upd.available + ' ready' : '') : 'Updates itself from GitHub', this.updRow().value, () => this.updRow().fn()),
         T('Whale app store', 'Install new apps'), T('Manage apps', 'Storage, clear cache, uninstall'),
         T('App permissions', 'What each app may use') ] },
       { name: 'System', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z', items: [

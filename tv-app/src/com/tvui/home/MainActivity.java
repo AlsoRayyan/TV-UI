@@ -130,6 +130,9 @@ public class MainActivity extends Activity {
         js("window.hostResume && window.hostResume()");
         // Sites pinned or unpinned in the browser.
         js("window.pinsChanged && window.pinsChanged()");
+        // A new TV Home on GitHub? (at most once a day)
+        updateChanged();
+        Updater.check(this, false, this::updateChanged);
         watch(true);
     }
 
@@ -263,6 +266,9 @@ public class MainActivity extends Activity {
     }
 
     WebView web() { return web; }
+
+    /** Tells the launcher page that the update state changed (safe from any thread). */
+    void updateChanged() { js("window.updateChanged && window.updateChanged()"); }
 
     void js(String code) {
         if (!ready) return;

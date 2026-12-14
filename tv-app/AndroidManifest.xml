@@ -11,6 +11,8 @@
 
     <!-- Web pages in the browser, and the launcher's fonts. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Updating TV Home itself from its GitHub releases (Android asks before installing). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Wi-Fi menu: the connection, nearby networks (Android needs Location to show their names), joining one. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -87,6 +89,10 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:windowSoftInputMode="adjustPan" />
+
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false" />
 
         <activity
             android:name=".InputActivity"
