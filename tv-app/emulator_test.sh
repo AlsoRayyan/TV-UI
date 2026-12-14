@@ -113,6 +113,45 @@ frames "music screen, browsing discs"
 shot music-demo 1
 key KEYCODE_BACK; sleep 2
 
+# ---- 0.6: browser pop-up blocking, remote on a full-screen video, self-update.
+# Test pages come from this machine: localhost:8000 and 127.0.0.1:8000 count as two sites.
+PAGES=tv-app/emulator-pages
+command -v ffmpeg >/dev/null && ffmpeg -loglevel error -f lavfi -i testsrc=duration=120:size=640x360:rate=25 -pix_fmt yuv420p -y "$PAGES/clip.mp4"
+(cd "$PAGES" && python3 -m http.server 8000 > ../emulator-run/http.log 2>&1 &)
+sleep 2
+adb reverse tcp:8000 tcp:8000
+served() { grep -c "$1" "$OUT/http.log" || true; }
+go --es open web --es url http://localhost:8000/trap.html; shot browser-trap 6
+key KEYCODE_DPAD_CENTER; shot browser-trap-after-ok 4
+note "popup blocking: ad requests=$(served 'GET /ad.html') (want 0)"
+key KEYCODE_HOME; sleep 2
+go --es open web --es url http://localhost:8000/link.html; shot browser-link 6
+key KEYCODE_DPAD_CENTER; shot browser-link-after-ok 5
+note "real link: other.html requests=$(served 'GET /other.html') (want 1)"
+key KEYCODE_HOME; sleep 2
+go --es open web --es url http://localhost:8000/video.html; sleep 6
+key KEYCODE_DPAD_CENTER; shot video-fullscreen 4
+note "video before OK: $(grep -o 'paused=[a-z]*&t=[0-9]*&fs=[a-z]*' "$OUT/http.log" | tail -1)"
+key KEYCODE_DPAD_CENTER; sleep 3
+note "video after OK (want paused=true): $(grep -o 'paused=[a-z]*&t=[0-9]*&fs=[a-z]*' "$OUT/http.log" | tail -1)"
+key KEYCODE_DPAD_RIGHT; sleep 2
+note "video after Right (want t +10): $(grep -o 'paused=[a-z]*&t=[0-9]*&fs=[a-z]*' "$OUT/http.log" | tail -1)"
+key KEYCODE_MEDIA_PLAY_PAUSE; sleep 3
+note "video after Play/Pause (want paused=false): $(grep -o 'paused=[a-z]*&t=[0-9]*&fs=[a-z]*' "$OUT/http.log" | tail -1)"
+shot video-after-keys 1
+key KEYCODE_BACK; sleep 1; key KEYCODE_HOME; sleep 2
+# Self-update: this build calls itself an old version, so the latest release is newer.
+note "installed: $(adb shell dumpsys package com.tvui.home | grep -m1 versionName)"
+adb shell appops set com.tvui.home REQUEST_INSTALL_PACKAGES allow
+go --es open update; sleep 8
+note "update state: $(adb shell run-as com.tvui.home cat shared_prefs/update.xml 2>/dev/null | tr -d '\n' | head -c 400)"
+go --es open update-install; shot update-installer 15
+key KEYCODE_DPAD_RIGHT; shot update-installer-right 2
+key KEYCODE_DPAD_CENTER; sleep 15
+note "after install: $(adb shell dumpsys package com.tvui.home | grep -m1 versionName)"
+shot after-update 2
+adb shell am start -n com.tvui.home/.MainActivity >/dev/null 2>&1; sleep 3
+
 adb logcat -d > "$OUT/logcat-before-reboot-all.txt" 2>/dev/null
 # Power-on: reboot and see what comes up.
 adb reboot

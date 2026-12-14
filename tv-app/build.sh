@@ -15,7 +15,8 @@ python3 make_web.py          # the launcher page, from design/stage-demo.dc.html
 python3 make_icons.py
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/unsigned.apk -I "$JAR" --manifest AndroidManifest.xml -A assets \
-  --java build/gen build/res.zip --min-sdk-version 24 --target-sdk-version 28
+  --java build/gen build/res.zip --min-sdk-version 24 --target-sdk-version 28 \
+  ${VERSION_NAME_OVERRIDE:+--version-name "$VERSION_NAME_OVERRIDE" --replace-version}
 
 javac -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -classpath "$JAR:$BT/core-lambda-stubs.jar" \
   -d build/obj $(find src build/gen -name '*.java')

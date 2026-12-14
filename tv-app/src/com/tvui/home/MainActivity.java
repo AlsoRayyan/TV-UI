@@ -94,6 +94,9 @@ public class MainActivity extends Activity {
         if ("voice".equals(open)) listen();
         if ("picture".equals(open)) js("window.AiwaHost.openSettings('Picture')");
         if ("sleepnow".equals(open)) SleepTimer.sleepNow(this);
+        if ("web".equals(open)) new Host(this).openBrowser(intent.getStringExtra("url"));
+        if ("update".equals(open)) Updater.check(this, true, this::updateChanged);
+        if ("update-install".equals(open)) Updater.install(this, this::updateChanged);
         if ("media".equals(open)) {
             Intent m = new Intent(this, MediaActivity.class);
             m.putExtra(MediaActivity.EXTRA_KIND, intent.getStringExtra("kind") == null ? "usb" : intent.getStringExtra("kind"));

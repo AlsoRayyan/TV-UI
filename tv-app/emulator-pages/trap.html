@@ -1,0 +1,5 @@
+<!doctype html><meta name="viewport" content="width=device-width">
+<title>Trap</title>
+<style>html,body{margin:0;height:100%;background:#300;color:#fff;font:40px sans-serif}div{position:fixed;inset:0;display:grid;place-items:center}</style>
+<!-- A typical streaming-site overlay: any click opens an ad window and sends the page to another site. -->
+<div onclick="window.open('http://127.0.0.1:8000/ad.html?popup');location.href='http://127.0.0.1:8000/ad.html?redirect'">Click anywhere (trap)</div>

@@ -140,8 +140,9 @@ jobs:
         run: |
           if [ -n "$KS" ]; then mkdir -p tv-app/build; echo "$KS" | base64 -d > tv-app/build/test.keystore; echo "key from secret"; else echo "key from cache"; fi
 
+      # Calls itself 0.0.1 so the emulator run can test updating to the latest release.
       - name: Build
-        run: tv-app/build.sh
+        run: VERSION_NAME_OVERRIDE=0.0.1 tv-app/build.sh
 
       - name: Enable KVM
         run: |
