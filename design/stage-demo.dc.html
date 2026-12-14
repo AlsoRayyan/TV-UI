@@ -1033,7 +1033,13 @@ class Component extends DCLogic {
   say(t) { this.toastAt = Date.now(); this.setState({ toast: t }); }
 
   // ------------------------------------------------------------ catalogue
+  // Websites pinned to Home from the TV's browser (AiwaHost.pins()); none in the preview.
+  pinsRead() { const h = this.host(); try { this.pins = h && h.pins ? JSON.parse(h.pins()) : []; } catch (e) { this.pins = []; } }
+  pinIds() { return (this.pins || []).map((p, i) => 'site:' + i); }
+  pinOf(id) { return id.indexOf('site:') === 0 ? (this.pins || [])[+id.slice(5)] : null; }
   item(id) {
+    const pin = this.pinOf(id);
+    if (pin) { const dom = pin.url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0]; return { name: pin.title, kind: 'site', kicker: 'WEBSITE', label: dom.toUpperCase(), title: pin.title, live: false, sub: 'Website', bg: 'linear-gradient(160deg, #6B4BD6 0%, #22164F 100%)', b: ['#6B4BD6', '#A48CF0', '#22164F', '#C9BBFF'] }; }
     const C = {
       hdmi1: { name: 'HDMI 1', kind: 'input', kicker: 'HDMI 1', label: 'SET-TOP BOX', title: 'Pick up where you left off', live: true, sub: 'Set-top box', bg: 'linear-gradient(160deg, #3F5684 0%, #18213A 100%)', b: ['#C2362C', '#2A55B8', '#EDE6DA', '#E2702E'] },
       hdmi2: { name: 'HDMI 2', kind: 'input', kicker: 'HDMI 2', label: 'NOTHING CONNECTED', title: 'Plug in a console or laptop', live: false, sub: 'Empty', bg: 'linear-gradient(160deg, #5A5C6E 0%, #26272F 100%)', b: ['#3A3C48', '#4A4C5A', '#33343E', '#2A2B33'] },
@@ -1061,7 +1067,7 @@ class Component extends DCLogic {
   sectionAll(sec) {
     if (sec === 'inputs') return ['hdmi1', 'livetv', 'av', 'hdmi2', 'hdmi3'];
     if (sec === 'media') return ['usb', 'videos', 'photos', 'music'];
-    return ['netflix', 'youtube', 'browser', 'spotify', 'disney', 'prime', 'plex', 'mubi', 'dazn'];
+    return this.pinIds().concat(['netflix', 'youtube', 'browser', 'spotify', 'disney', 'prime', 'plex', 'mubi', 'dazn']);
   }
   pageCount(sec) { return Math.ceil(this.sectionAll(sec).length / 4); }
   sectionItems(sec, page) { const p = page === undefined ? (this.state.page || 0) : page; return this.sectionAll(sec).slice(p * 4, p * 4 + 4); }
@@ -1073,7 +1079,7 @@ class Component extends DCLogic {
     this.pending = 'card-' + first;
     this.setState({ page: p, hero: first });
   }
-  allIds() { return ['hdmi1', 'hdmi2', 'hdmi3', 'av', 'livetv', 'netflix', 'youtube', 'spotify', 'disney', 'browser', 'prime', 'plex', 'mubi', 'dazn', 'usb', 'videos', 'photos', 'music']; }
+  allIds() { return ['hdmi1', 'hdmi2', 'hdmi3', 'av', 'livetv', 'netflix', 'youtube', 'spotify', 'disney', 'browser', 'prime', 'plex', 'mubi', 'dazn', 'usb', 'videos', 'photos', 'music'].concat(this.pinIds()); }
   modeList() {
     return [
       { id: 'm-movie', name: 'Movie night', bg: '#5F946B', fg: '#FFFFFF' },
@@ -1343,6 +1349,8 @@ class Component extends DCLogic {
   hostInit() {
     const h = this.host();
     if (!h || !h.wifiState) return;
+    this.pinsRead();
+    window.pinsChanged = () => { this.pinsRead(); this.forceUpdate(); };
     window.wifiChanged = () => { this.wifiRead(); this.forceUpdate(); };
     window.wifiResult = (code, ssid) => {
       const m = { ok: 'Connected to ' + ssid, password: 'Couldn’t join ' + ssid + ': check the password', failed: 'Couldn’t join ' + ssid,
@@ -1760,7 +1768,7 @@ class Component extends DCLogic {
     if (it.kind === 'media' && h.openMedia) { h.openMedia(id); return true; }
     return false;
   }
-  openFull(id) { if (id === 'browser') { this.openWeb(''); return; } if (this.hostOpen(id)) return; if (id.indexOf('web:') === 0) { this.openWeb(id.slice(4)); return; } this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
+  openFull(id) { if (id === 'browser') { this.openWeb(''); return; } const pin = this.pinOf(id); if (pin) { this.openWeb(pin.url); return; } if (this.hostOpen(id)) return; if (id.indexOf('web:') === 0) { this.openWeb(id.slice(4)); return; } this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
   closeFull() { this.closeOverlay('full'); }
   openMusic() {
     const h = this.host();

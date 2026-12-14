@@ -128,6 +128,8 @@ public class MainActivity extends Activity {
         js("window.spotifyChanged && window.spotifyChanged()");
         // Wi-Fi, sleep timer, weather and USB may have changed while away.
         js("window.hostResume && window.hostResume()");
+        // Sites pinned or unpinned in the browser.
+        js("window.pinsChanged && window.pinsChanged()");
         watch(true);
     }
 

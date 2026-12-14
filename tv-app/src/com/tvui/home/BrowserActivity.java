@@ -52,7 +52,7 @@ public class BrowserActivity extends Activity {
 
     private WebView web;
     private EditText addr;
-    private Button pointerBtn, shieldBtn;
+    private Button pointerBtn, shieldBtn, pinBtn;
     private final PopupGuard guard = new PopupGuard();
     private long lastTap = -1;
     private Cursor cursor;
@@ -103,6 +103,8 @@ public class BrowserActivity extends Activity {
 
         bar.addView(button("−", v -> web.zoomOut()));
         bar.addView(button("+", v -> web.zoomIn()));
+        pinBtn = button("Pin", v -> togglePin());
+        bar.addView(pinBtn);
         shieldBtn = button("Blocking on", v -> toggleBlocking());
         bar.addView(shieldBtn);
         pointerBtn = button("Pointer", v -> setPointer(!pointer));
@@ -247,10 +249,36 @@ public class BrowserActivity extends Activity {
         Toast.makeText(this, off ? "Pop-ups allowed on " + site : "Pop-ups blocked on " + site, Toast.LENGTH_SHORT).show();
     }
 
+    // ------------------------------------------------------------------ pins
+
+    /** The pin for the current page's site, or null. */
+    private String pinnedUrl() {
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(Pins.json(this));
+            for (int i = 0; i < a.length(); i++) {
+                String u = a.getJSONObject(i).optString("url");
+                if (Sites.same(u, web.getUrl())) return u;
+            }
+        } catch (Exception e) { /* none */ }
+        return null;
+    }
+
+    private void togglePin() {
+        String url = web.getUrl();
+        if (Sites.site(url) == null) return;
+        String pinned = pinnedUrl();
+        if (pinned != null) { Pins.remove(this, pinned); Toast.makeText(this, "Removed from Home", Toast.LENGTH_SHORT).show(); }
+        else { Pins.add(this, url, web.getTitle()); Toast.makeText(this, "Pinned to Home", Toast.LENGTH_SHORT).show(); }
+        showPin();
+    }
+
+    private void showPin() { pinBtn.setText(pinnedUrl() != null ? "Unpin" : "Pin"); }
+
     private void showShield() { shieldBtn.setText(blockingOff(web.getUrl()) ? "Blocking off" : "Blocking on"); }
 
     private void showUrl(String url) {
         showShield();
+        showPin();
         if (!addr.hasFocus()) addr.setText(url == null ? "" : url.replaceFirst("^https?://(www\\.)?", ""));
     }
 

@@ -168,6 +168,10 @@ public class Host {
         start(i);
     }
 
+    /** Websites pinned to Home from the browser: [{"url","title"}]. */
+    @JavascriptInterface
+    public String pins() { return Pins.json(act); }
+
     @JavascriptInterface
     public void spotifyLogout() { Spotify.signOut(act); act.js("window.spotifyChanged && window.spotifyChanged()"); }
 
