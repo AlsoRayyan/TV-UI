@@ -6,5 +6,11 @@
 <script>
 const v = document.getElementById('v');
 document.body.addEventListener('click', () => { (v.requestFullscreen || v.webkitRequestFullscreen).call(v); });
+// Like real web players: Space plays/pauses, arrows skip.
+document.addEventListener('keydown', (e) => {
+  if (e.key === ' ') { e.preventDefault(); if (v.paused) v.play(); else v.pause(); }
+  if (e.key === 'ArrowRight') v.currentTime += 10;
+  if (e.key === 'ArrowLeft') v.currentTime -= 10;
+});
 setInterval(() => fetch('/log?paused=' + v.paused + '&t=' + Math.round(v.currentTime) + '&fs=' + !!document.fullscreenElement).catch(() => {}), 1000);
 </script>

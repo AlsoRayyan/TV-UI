@@ -140,6 +140,16 @@ key KEYCODE_MEDIA_PLAY_PAUSE; sleep 3
 note "video after Play/Pause (want paused=false): $(grep -o 'paused=[a-z]*&t=[0-9]*&fs=[a-z]*' "$OUT/http.log" | tail -1)"
 shot video-after-keys 1
 key KEYCODE_BACK; sleep 1; key KEYCODE_HOME; sleep 2
+# The same player inside a frame from another site: only the Space/arrow keys can reach it.
+go --es open web --es url http://localhost:8000/iframe.html; sleep 6
+key KEYCODE_DPAD_CENTER; shot iframe-fullscreen 4
+last() { grep 'video.html?frame' -A0 "$OUT/http.log" >/dev/null; grep -o 'paused=[a-z]*&t=[0-9]*&fs=[a-z]*' "$OUT/http.log" | tail -1; }
+note "iframe video before OK: $(last)"
+key KEYCODE_DPAD_CENTER; sleep 3
+note "iframe video after OK (want paused=true): $(last)"
+key KEYCODE_DPAD_RIGHT; sleep 2
+note "iframe video after Right (want t +10): $(last)"
+key KEYCODE_BACK; sleep 1; key KEYCODE_HOME; sleep 2
 # Self-update: this build calls itself an old version, so the latest release is newer.
 note "installed: $(adb shell dumpsys package com.tvui.home | grep -m1 versionName)"
 adb shell appops set com.tvui.home REQUEST_INSTALL_PACKAGES allow

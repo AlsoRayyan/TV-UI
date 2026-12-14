@@ -12,7 +12,8 @@ package com.tvui.home;
 final class PopupGuard {
     static final long GRACE_MS = 3000, NOTE_MS = 5000;
 
-    private String grantSite;
+    private String grantSite, confirmLink;
+    private long confirmAt;
     private long grantUntil = -1, redirectUntil = -1, lastNote = Long.MIN_VALUE / 2;
 
     /** The user typed this address (or a bare domain) in the address bar. */
@@ -30,6 +31,7 @@ final class PopupGuard {
     private void grant(String site, long now) {
         grantSite = site;
         grantUntil = site == null ? -1 : now + GRACE_MS;
+        if (site != null) redirectUntil = now + GRACE_MS; // the chosen address may redirect elsewhere
     }
 
     /** True if the page may go from `from` to `to`. */
@@ -42,8 +44,19 @@ final class PopupGuard {
         return ok;
     }
 
-    /** True if a request for a new window should open (in the same page). */
-    boolean allowNewWindow(boolean userTappedLink) { return userTappedLink; }
+    /**
+     * True if a new-window link the user tapped (link null: not a link) should
+     * open in the page. Another site's link needs a second OK on the same link
+     * within 5 s, since see-through ad links over players are the usual pop-under.
+     */
+    boolean allowNewWindowLink(String from, String link, long now) {
+        if (link == null) return false;
+        if (Sites.site(from) == null || Sites.same(from, link)) return true;
+        boolean again = link.equals(confirmLink) && now - confirmAt <= NOTE_MS;
+        confirmLink = again ? null : link;
+        confirmAt = now;
+        return again;
+    }
 
     /** True when it's time to show "Blocked a pop-up" again. */
     boolean noteDue(long now) {

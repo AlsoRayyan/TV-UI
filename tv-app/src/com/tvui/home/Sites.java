@@ -7,6 +7,9 @@ import java.util.Locale;
 final class Sites {
     private Sites() {}
 
+    /** Second-level names that countries use under their two-letter ending (bbc.co.uk, abc.net.au). */
+    private static final String SECOND_LEVEL = ",co,com,net,org,ac,gov,edu,ne,or,go,gob,nic,mil,sch,ltd,plc,me,info,biz,";
+
     /** The site of an http(s) address, lower case, or null for anything else. */
     static String site(String url) {
         if (url == null) return null;
@@ -20,10 +23,11 @@ final class Sites {
         if (host == null || host.isEmpty()) return null;
         host = host.toLowerCase(Locale.ROOT);
         if (host.matches("[0-9.]+") || host.indexOf(':') >= 0) return host; // an IP address
+        if (host.startsWith("www.")) host = host.substring(4);
         String[] l = host.split("\\.");
         if (l.length <= 2) return host;
         String last = l[l.length - 1], second = l[l.length - 2];
-        int keep = last.length() == 2 && second.length() <= 3 ? 3 : 2; // co.uk, com.au, ac.in...
+        int keep = last.length() == 2 && SECOND_LEVEL.contains("," + second + ",") ? 3 : 2; // co.uk, com.au, ac.in...
         StringBuilder b = new StringBuilder();
         for (int i = Math.max(0, l.length - keep); i < l.length; i++) { if (b.length() > 0) b.append('.'); b.append(l[i]); }
         return b.toString();

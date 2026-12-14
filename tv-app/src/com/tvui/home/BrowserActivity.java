@@ -55,6 +55,7 @@ public class BrowserActivity extends Activity {
     private Button pointerBtn, shieldBtn, pinBtn;
     private final PopupGuard guard = new PopupGuard();
     private long lastTap = -1;
+    private final android.os.Handler linkHandler = new android.os.Handler();
     private Cursor cursor;
     private ProgressBar progress;
     private FrameLayout page;
@@ -152,8 +153,13 @@ public class BrowserActivity extends Activity {
             @Override public boolean onCreateWindow(WebView v, boolean dialog, boolean gesture, Message msg) {
                 // Never a second window: a link the user tapped opens here, anything else is dropped.
                 String link = gesture && recentTap() ? tappedLink() : null;
-                if (!guard.allowNewWindow(link != null) && !blockingOff(v.getUrl())) { blocked(); return false; }
-                if (link != null) { guard.tapped(link, SystemClock.uptimeMillis()); web.loadUrl(link); }
+                long now = SystemClock.uptimeMillis();
+                if (link != null && (blockingOff(v.getUrl()) || guard.allowNewWindowLink(v.getUrl(), link, now))) {
+                    guard.tapped(link, now);
+                    web.loadUrl(link);
+                } else if (link != null) {
+                    Toast.makeText(BrowserActivity.this, "Press OK again to open " + Sites.site(link), Toast.LENGTH_SHORT).show();
+                } else blocked();
                 return false;
             }
         });
@@ -225,7 +231,14 @@ public class BrowserActivity extends Activity {
         WebView.HitTestResult h = web.getHitTestResult();
         if (h == null) return null;
         int t = h.getType();
-        if (t == WebView.HitTestResult.SRC_ANCHOR_TYPE || t == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) return h.getExtra();
+        if (t == WebView.HitTestResult.SRC_ANCHOR_TYPE) return h.getExtra();
+        if (t == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
+            // The extra is the image; the link's own address comes from requestFocusNodeHref.
+            Message m = linkHandler.obtainMessage();
+            web.requestFocusNodeHref(m);
+            String href = m.getData().getString("url");
+            return href != null && !href.isEmpty() ? href : h.getExtra();
+        }
         return null;
     }
 
