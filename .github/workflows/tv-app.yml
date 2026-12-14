@@ -83,6 +83,17 @@ jobs:
           path: tv-app/build/tv-home.apk
           if-no-files-found: error
 
+      # Each new version on the TV app's branch becomes a GitHub release; TV Home
+      # checks the latest release and offers to install it.
+      - name: Publish a release for a new version
+        if: github.event_name == 'push' && github.ref_name == 'claude/project-thread-dtafpq'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' tv-app/AndroidManifest.xml | head -1)
+          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V already released"; exit 0; fi
+          gh release create "v$V" tv-app/build/tv-home.apk --target "$GITHUB_SHA" --title "TV Home $V" --notes "TV Home $V. The TV offers this update by itself (Settings → Apps → TV Home)." --latest
+
       - name: Save the apk in the branch
         if: github.event_name == 'workflow_dispatch' && inputs.save_apk
         run: |
