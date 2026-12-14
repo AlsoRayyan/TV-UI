@@ -43,9 +43,26 @@ jobs:
 
       # The same signing key across builds, so a new build installs over the old one.
       - uses: actions/cache@v4
+        id: key
         with:
           path: tv-app/build/test.keystore
           key: tv-home-test-keystore
+
+      # One time: hand the cached key over, encrypted to the public key in
+      # tv-app/key-export/pubkey.pem, so it can be saved as the secret.
+      - name: Export the signing key (encrypted)
+        if: github.event_name == 'push' && steps.key.outputs.cache-hit == 'true' && hashFiles('tv-app/key-export/pubkey.pem') != ''
+        run: |
+          cd tv-app/key-export
+          openssl rand -out aes.key 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in ../build/test.keystore -out keystore.enc -pass file:aes.key
+          openssl pkeyutl -encrypt -pubin -inkey pubkey.pem -pkeyopt rsa_padding_mode:oaep -in aes.key -out key.enc
+          rm aes.key
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add keystore.enc key.enc
+          git commit -m "TV app: signing key, encrypted for hand-over [skip ci]" || exit 0
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Build
         run: tv-app/build.sh
