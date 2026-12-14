@@ -47,6 +47,9 @@ jobs:
           path: tv-app/build/test.keystore
           key: tv-home-test-keystore
 
+      - name: Unit tests
+        run: tv-app/test.sh
+
       - name: Build
         run: tv-app/build.sh
 
