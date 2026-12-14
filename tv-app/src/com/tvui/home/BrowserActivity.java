@@ -287,6 +287,11 @@ public class BrowserActivity extends Activity {
             if (web.canGoBack()) web.goBack(); else finish();
             return true;
         }
+        String video = addr.hasFocus() ? null : VideoKeys.action(k, fullView != null);
+        if (video != null) {
+            if (down && (e.getRepeatCount() == 0 || !video.equals("toggle"))) videoAction(video);
+            return true;
+        }
         boolean inPage = web.hasFocus() && fullView == null;
         if (inPage) cursor.setVisibility(pointer ? View.VISIBLE : View.GONE);
         if (pointer && inPage) {
@@ -316,6 +321,36 @@ public class BrowserActivity extends Activity {
             return true;
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    // ------------------------------------------------------------------ video
+
+    /** Plays/pauses, skips or changes the volume for the page's video. */
+    private void videoAction(String act) {
+        if (act.startsWith("vol")) {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC,
+                    act.equals("volup") ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER,
+                    android.media.AudioManager.FLAG_SHOW_UI);
+            return;
+        }
+        // The playing video (or the biggest one) in the page itself...
+        String js = "(function(a){var vs=[].slice.call(document.querySelectorAll('video'));if(!vs.length)return false;"
+                + "var v=vs.filter(function(x){return !x.paused;})[0]||vs.sort(function(p,q){return q.clientWidth*q.clientHeight-p.clientWidth*p.clientHeight;})[0];"
+                + "if(a==='toggle'){if(v.paused)v.play();else v.pause();}else{v.currentTime=Math.max(0,v.currentTime+(a==='fwd10'?10:-10));}"
+                + "return true;})('" + act + "')";
+        web.evaluateJavascript(js, found -> {
+            // ...else a player in a frame from another site: send it the keys web players know.
+            if (!"true".equals(found)) pressKey(act.equals("toggle") ? KeyEvent.KEYCODE_SPACE
+                    : act.equals("fwd10") ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
+        });
+    }
+
+    private void pressKey(int code) {
+        View target = fullView != null ? fullView : web;
+        long t = SystemClock.uptimeMillis();
+        target.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0));
+        target.dispatchKeyEvent(new KeyEvent(t, t + 50, KeyEvent.ACTION_UP, code, 0));
     }
 
     /** Moves the cursor; at the top or bottom edge the page scrolls instead. */
