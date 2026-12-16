@@ -244,6 +244,42 @@ public class Host {
         });
     }
 
+    /**
+     * Lyrics for a song from LRCLIB (lrclib.net, free, no key), answered later
+     * with window.lyricsResult(id, status, body). Body is LRCLIB's JSON
+     * (syncedLyrics has "[mm:ss.xx] line" rows). Status 0 means offline.
+     */
+    @JavascriptInterface
+    public void lyrics(final int id, final String track, final String artist, final String album, final int seconds) {
+        net.execute(() -> {
+            int status = 0;
+            String body = "";
+            try {
+                String url = "https://lrclib.net/api/get?track_name=" + android.net.Uri.encode(track == null ? "" : track)
+                        + "&artist_name=" + android.net.Uri.encode(artist == null ? "" : artist)
+                        + (album == null || album.isEmpty() ? "" : "&album_name=" + android.net.Uri.encode(album))
+                        + (seconds > 0 ? "&duration=" + seconds : "");
+                java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                h.setConnectTimeout(10000);
+                h.setReadTimeout(15000);
+                h.setRequestProperty("User-Agent", "TV Home (Android TV launcher)");
+                status = h.getResponseCode();
+                java.io.InputStream in = status >= 400 ? h.getErrorStream() : h.getInputStream();
+                if (in != null) {
+                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    in.close();
+                    body = new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+                }
+            } catch (Exception e) {
+                status = 0;
+            }
+            act.js("window.lyricsResult && window.lyricsResult(" + id + "," + status + "," + JSONObject.quote(body) + ")");
+        });
+    }
+
     private boolean wakeSpotify() {
         Intent i = appIntent("spotify");
         if (i == null) return false;

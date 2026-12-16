@@ -124,7 +124,7 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
   (function () {
     var box = document.createElement('div'); box.id = 'fps'; document.body.appendChild(box);
     var show = false, slow = 0, n = 0, t0 = 0, running = false;
-    function open() { return !!document.querySelector('.msh'); }
+    function open() { return !!document.querySelector('.msh, .msh2'); }
     function frame(t) {
       if (!open() && !show) { running = false; return; }
       if (!t0) { t0 = t; n = 0; }
