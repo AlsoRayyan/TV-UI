@@ -1432,6 +1432,7 @@ class Component extends DCLogic {
     this.sp = { state: h.spotifyState(), n: 0, cbs: {}, shelves: null, failed: false, queue: [], img: null, npDisc: null, polling: false, lastPoll: 0, seen: null, moved: 0, hits: {}, hitT: null, liked: {}, me: null, found: null, findT: null };
     window.spotifyResult = (id, st, body) => {
       const cb = this.sp.cbs[id]; delete this.sp.cbs[id];
+      if (!cb) return; // already given up on (see spWait)
       let j = null; try { j = body ? JSON.parse(body) : null; } catch (e) { j = null; }
       if (cb) cb({ st: st, j: j });
     };
@@ -1446,7 +1447,16 @@ class Component extends DCLogic {
   }
   spLive() { return !!(this.sp && this.sp.state === 'signed_in'); }
   spApi(method, path, body) {
-    return new Promise((res) => { const id = ++this.sp.n; this.sp.cbs[id] = res; this.host().spotifyApi(id, method, path, body ? JSON.stringify(body) : ''); });
+    return new Promise((res) => { const id = this.spWait(res, 30000); this.host().spotifyApi(id, method, path, body ? JSON.stringify(body) : ''); });
+  }
+  // A new call id whose answer goes to res. If no answer comes within ms, res
+  // gets status 0 instead, so a lost answer can never leave the music screen
+  // stuck on "Loading…" (spLoad and spPoll wait for every answer).
+  spWait(res, ms) {
+    const id = ++this.sp.n;
+    const t = setTimeout(() => { if (this.sp.cbs[id]) { delete this.sp.cbs[id]; res({ st: 0, j: null }); } }, ms);
+    this.sp.cbs[id] = (r) => { clearTimeout(t); res(r); };
+    return id;
   }
   spCmd(method, path) {
     return this.spApi(method, path).then((r) => { this.spProblem(r); setTimeout(() => this.spPoll(), 500); return r; });
@@ -1500,7 +1510,7 @@ class Component extends DCLogic {
   }
   spLoad() {
     if (!this.spLive() || this.sp.loading) return;
-    this.sp.loading = true; this.sp.failed = false;
+    this.sp.loading = true; this.sp.failed = false; this.sp.lastLoad = Date.now();
     if (!this.sp.shelves) this.forceUpdate();
     Promise.all([
       this.spApi('GET', '/me/albums?limit=20'),
@@ -1584,7 +1594,7 @@ class Component extends DCLogic {
   spPlay(body) {
     const h = this.host();
     this.say('Starting on Spotify…');
-    new Promise((res) => { const id = ++this.sp.n; this.sp.cbs[id] = res; h.spotifyPlay(id, JSON.stringify(body)); })
+    new Promise((res) => { const id = this.spWait(res, 90000); h.spotifyPlay(id, JSON.stringify(body)); })
       .then((r) => { if (r.st === -1) return; // a newer press took over
         if (this.spProblem(r)) this.setState({ playing: false }); else this.setState({ toast: '' }); setTimeout(() => this.spPoll(), 700); });
   }
@@ -1780,6 +1790,8 @@ class Component extends DCLogic {
       this.pos = Math.min(this.dur, this.pos + 1); sp.seen = this.pos; dirty = true;
       if (this.pos >= this.dur) sp.lastPoll = 0;
     }
+    // Music screen open but the shelves never came: try again every 20 s.
+    if (s.music && (!sp.shelves || sp.failed) && !sp.loading && Date.now() - (sp.lastLoad || 0) > 20000) this.spLoad();
     const every = s.music || s.idle ? 4000 : (s.playing ? 8000 : 20000);
     if (Date.now() - sp.lastPoll > every) this.spPoll();
     return dirty;
