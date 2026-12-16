@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_desc">Keeps TV Home as your home screen. When the TV opens its own home screen (the Home button, or turning the TV on), TV Home comes back instead. It reads no screen content and nothing you type. Switch it off here to go back to the TV\'s own home screen.</string>
+</resources>
