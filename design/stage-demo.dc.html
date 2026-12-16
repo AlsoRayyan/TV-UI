@@ -92,9 +92,9 @@ a{color:#141418}a:hover{color:#3a3a42}
 .shift{transition:transform 4s ease-in-out}
 .msh{--mbg:#EFEEEB;--mink:#111114;--msub:#6E6E76;--mrule:rgba(17,17,20,0.14);--mchip:rgba(17,17,20,0.06)}
 .night .msh{--mbg:#0E0E11;--mink:#F2F2F5;--msub:#9A9AA4;--mrule:rgba(255,255,255,0.14);--mchip:rgba(255,255,255,0.08)}
-.dk-stage{position:absolute;inset:0;z-index:1;perspective:1800px;perspective-origin:960px 380px;pointer-events:none}
-.dk-row{position:absolute;left:860px;top:560px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(4deg) rotateY(-34deg)}
-.dk{position:absolute;left:-190px;top:-190px;width:380px;height:380px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.22,1,.36,1),ease;will-change:transform}
+.dk-stage{position:absolute;inset:0;z-index:1;pointer-events:none}
+.dk-row{position:absolute;left:800px;top:560px;width:0;height:0}
+.dk{position:absolute;left:-250px;top:-250px;width:500px;height:500px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.22,1,.36,1),ease;will-change:transform}
 .dk-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1)}
 .dk-flip.flipped{transform:rotateY(180deg)}
 .dk-face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2px}
@@ -728,10 +728,9 @@ a{color:#141418}a:hover{color:#3a3a42}
       </div>
 
       <div class="rise d4" style="position: absolute; z-index: 5; left: 36px; bottom: 36px; display: flex; flex-direction: column; gap: 6px; width: 620px">
-        <div class="pl pnl" style="height: auto; padding: 14px 16px; flex-direction: column; align-items: stretch; gap: 10px; text-transform: none; letter-spacing: 0">
-          <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span>
-          <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 40px; line-height: 1; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ fd.title }}</span>
-          <span style="font-size: 14px; font-weight: 500; color: var(--msub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ fdLine }}</span>
+        <div class="pl pnl" style="height: 40px; justify-content: flex-start; gap: 10px; text-transform: none; letter-spacing: 0">
+          <span style="flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span>
+          <span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ fd.title }} <span style="color: var(--msub); font-weight: 500">&#183; {{ fdLine }}</span></span>
         </div>
         <div style="display: flex; gap: 6px">
           <button type="button" class="pl dark" data-mnav="1" data-id="mu-playdisc" aria-label="{{ playDiscAria }}" onClick="{{ playDisc }}" onPointerEnter="{{ hoverFocus }}" style="flex: 1 1 auto">{{ playDiscLabel }}</button>
@@ -2475,15 +2474,17 @@ class Component extends DCLogic {
     shelfL.forEach((d, i) => {
       const off = i - cdi, act = off === 0;
       if (off < -5 || off > 12) return;
-      // One straight line of covers running from the front (bottom left,
-      // the ones already passed) to the back (top right, what comes next).
-      // The picked cover steps out of the line towards the viewer.
-      let tf = 'translate3d(' + (act ? -90 : 0) + 'px, ' + (-off * 66 + (act ? -40 : 0)) + 'px, ' + (-off * 210) + 'px)';
-      let op = off < -3 ? 0 : (off > 10 ? 0.4 : 1);
-      let delay = 0, dur = '0.7s, 0.45s';
-      if (s.flight === 'out') { tf += ' translate3d(0, 200px, 900px)'; op = 0; delay = Math.max(0, off + 5) * 25; dur = '0.4s, 0.35s'; }
-      else if (s.flight === 'pre') { tf = 'translate3d(0, ' + (-off * 62 - 400) + 'px, ' + (-off * 190 - 1600) + 'px)'; op = 0; dur = '0s, 0s'; }
-      else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 5) * 40; dur = '0.9s, 0.6s'; }
+      // Seen from above, with no perspective: one straight line of covers,
+      // every one the same size, running from the bottom left (already
+      // played, in front) to the top right (coming next, behind). The
+      // picked cover lifts out of the line. Flat 2D moves only.
+      const at = (k, lift) => 'translate(' + Math.round(k * 150 - lift * 0.5) + 'px, ' + Math.round(-k * 118 - lift) + 'px) skewY(10deg) scaleX(0.8)';
+      let tf = at(off, act ? 60 : 0);
+      let op = off < -4 ? 0 : (off > 10 ? 0.5 : 1);
+      let delay = 0, dur = '0.6s, 0.4s';
+      if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.max(0, off + 5) * 22; dur = '0.45s, 0.4s'; }
+      else if (s.flight === 'pre') { tf = at(off + 9, 0); op = 0; dur = '0s, 0s'; }
+      else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 5) * 35; dur = '0.8s, 0.5s'; }
       const isNow = !!d.isNow || (s.pd.tab === s.mtab && s.pd.i === i && !!s.np);
       const names = d.tracks.map((x) => x[0]);
       discs.push({
