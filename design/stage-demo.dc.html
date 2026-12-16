@@ -109,6 +109,10 @@ a{color:#141418}a:hover{color:#3a3a42}
 .st .pl:focus,.st .pl:hover{background:#111114;color:#F3F3F1;outline:none}
 .st .pl.dark{background:#111114;color:#F3F3F1}
 .st .pl.pnl:hover{background:#E6E6E3;color:#111114}
+.st .pl.seek{justify-content:flex-start}
+.st .pl.seek:focus .seekfill,.st .pl.seek:hover .seekfill{background:#F3F3F1!important}
+.seekdot{position:absolute;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#F3F3F1;display:none}
+.pl.seek:focus .seekdot{display:block}
 .st .pl.dark:focus,.st .pl.dark:hover{box-shadow:0 0 0 3px rgba(17,17,20,0.25)}
 .st .plt{height:36px;padding:0 14px;border-radius:9px;background:#E6E6E3;color:#7A7A82;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;transition:background .2s ease,color .2s ease}
 .st .plt sup{margin-left:4px;font-size:9px}
@@ -747,11 +751,11 @@ a{color:#141418}a:hover{color:#3a3a42}
             <button type="button" class="pl" data-mnav="1" data-id="mu-add" aria-label="Add this song to a playlist" onClick="{{ muAdd }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
           </sc-if>
         </div>
-        <div class="pl pnl" style="height: 40px; gap: 12px; text-transform: none; letter-spacing: 0">
-          <span style="flex: 0 1 auto; min-width: 0; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ mTitle }} <span style="color: var(--msub); font-weight: 500">&#183; {{ mArtist }}</span></span>
-          <span aria-hidden="true" style="position: relative; flex: 1 1 auto; height: 2px; background: var(--mrule)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ npPct }}%; background: var(--mink); transition: width 1s linear"></span></span>
-          <span style="flex: 0 0 auto; font-variant-numeric: tabular-nums; color: var(--msub)">{{ npTime }} / {{ mDur }}</span>
-        </div>
+        <button type="button" class="pl seek" data-mnav="1" data-id="mu-seek" aria-label="{{ seekAria }}" onClick="{{ muPlay }}" onFocus="{{ seekFocus }}" onBlur="{{ seekFocus }}" onPointerEnter="{{ hoverFocus }}" style="height: 40px; gap: 12px; text-transform: none; letter-spacing: 0">
+          <span style="flex: 0 1 auto; min-width: 0; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ seekLabel }}</span>
+          <span aria-hidden="true" style="position: relative; flex: 1 1 auto; height: 2px; background: var(--mrule)"><span class="seekfill" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ npPct }}%; background: var(--mink)"></span><span class="seekdot" style="left: {{ npPct }}%"></span></span>
+          <span style="flex: 0 0 auto; font-variant-numeric: tabular-nums; opacity: 0.7">{{ npTime }} / {{ mDur }}</span>
+        </button>
       </div>
 
       <span class="rise d5" style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--msub)">&#8592; &#8594; move &#183; OK plays &#183; Back goes home</span>
@@ -1357,7 +1361,7 @@ class Component extends DCLogic {
   spInit() {
     const h = this.host();
     if (!h || !h.spotifyState) return;
-    this.sp = { state: h.spotifyState(), n: 0, cbs: {}, shelves: null, failed: false, queue: [], img: null, npDisc: null, polling: false, lastPoll: 0, seen: null, moved: 0, hits: {}, hitT: null, liked: {}, me: null, found: null, findT: null, hist: [], cur: null };
+    this.sp = { state: h.spotifyState(), n: 0, cbs: {}, shelves: null, failed: false, queue: [], img: null, npDisc: null, polling: false, lastPoll: 0, seen: null, moved: 0, hits: {}, hitT: null, liked: {}, me: null, found: null, findT: null, hist: [], cur: null, played: [] };
     window.spotifyResult = (id, st, body) => {
       const cb = this.sp.cbs[id]; delete this.sp.cbs[id];
       if (!cb) return; // already given up on (see spWait)
@@ -1456,12 +1460,32 @@ class Component extends DCLogic {
         kind: 'PLAYLIST', sub: ((r[2].j && r[2].j.total) || liked.length) + ' SONGS', tracks: liked, loaded: true,
         rows: [['Made by', 'You'], ['Songs', String((r[2].j && r[2].j.total) || liked.length)], ['Latest', liked[0][0]]] });
       const recent = this.spRecentDiscs(ok(r[3]));
+      const before = this.spPrevList().length;
+      this.sp.played = this.spPlayedTracks(ok(r[3]));
       const first = !this.sp.shelves;
       this.sp.shelves = { albums: albums, playlists: playlists, recent: recent };
-      if (first) this.setState({ di: { albums: 0, playlists: 0, recent: 0, now: this.sp.hist.length }, mtab: this.sp.cur ? 'now' : (albums.length ? 'albums' : (playlists.length ? 'playlists' : 'recent')) });
+      if (!first) this.spKeepNow(before);
+      if (first) this.setState({ di: { albums: 0, playlists: 0, recent: 0, now: this.spPrevList().length }, mtab: this.sp.cur ? 'now' : (albums.length ? 'albums' : (playlists.length ? 'playlists' : 'recent')) });
       this.spMatch();
       this.forceUpdate();
     });
+  }
+  // Songs from Spotify's recently played (newest first) as plain tracks.
+  spPlayedTracks(items) {
+    return items.map((x) => x.track).filter((t) => t && t.uri).map((t) => ({ name: t.name, artist: this.spArtists(t.artists), uri: t.uri, dur: Math.round((t.duration_ms || 0) / 1000), img: t.album && this.spImg(t.album.images), album: (t.album && t.album.name) || '' }));
+  }
+  // What the Playing line shows before the current song, oldest first: this
+  // session's songs and Spotify's recently played, each song once.
+  spPrevList() {
+    const sp = this.sp, seen = {}, out = [];
+    if (sp.cur) seen[sp.cur.uri] = 1;
+    sp.hist.slice().reverse().concat(sp.played).forEach((t) => { if (!seen[t.uri] && out.length < 40) { seen[t.uri] = 1; out.push(t); } });
+    return out.reverse();
+  }
+  // The Playing line grew or shrank in front: keep the current song picked if it was.
+  spKeepNow(before) {
+    const s = this.state, n = this.spPrevList().length;
+    if (s.mtab === 'now' && (s.di.now === undefined || s.di.now === before) && n !== before) this.setState({ di: Object.assign({}, s.di, { now: n }) });
   }
   spRecentDiscs(items) {
     const seen = {}, recent = [], today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
@@ -1483,6 +1507,9 @@ class Component extends DCLogic {
         if (r.st !== 200 || !r.j || !this.sp.shelves) return;
         const old = this.sp.shelves.recent, s = this.state, cur = old[(s.di && s.di.recent) || 0];
         const recent = this.spRecentDiscs(r.j.items || []);
+        const before = this.spPrevList().length;
+        this.sp.played = this.spPlayedTracks(r.j.items || []);
+        this.spKeepNow(before);
         this.sp.shelves.recent = recent;
         if (cur) { const k = recent.findIndex((d) => d.id === cur.id); this.setState({ di: Object.assign({}, s.di, { recent: k < 0 ? 0 : k }) }); }
         this.spMatch();
@@ -1498,7 +1525,7 @@ class Component extends DCLogic {
       const song = (t, kind, extra) => Object.assign({ id: 'song:' + kind + ':' + t.uri, uri: null, title: t.name, artist: t.artist, img: t.img, c: this.spColors(t.uri), ink: '#FFFFFF',
         kind: kind, sub: String(t.artist || '').toUpperCase(), tracks: [[t.name, t.dur || 0, t.artist, t.uri]], loaded: true,
         rows: [['Artist', t.artist || '—'], ['Album', t.album || '—'], ['Length', mmss(t.dur || 0)]] }, extra);
-      return sp.hist.map((t) => song(t, 'PLAYED', { playBody: { uris: [t.uri] } }))
+      return this.spPrevList().map((t) => song(t, 'PLAYED', { playBody: { uris: [t.uri] } }))
         .concat([song(sp.cur, 'NOW PLAYING', { isNow: true, rows: [['Artist', sp.cur.artist || '—'], ['Album', sp.cur.album || '—'], ['On', (sp.npDisc && sp.npDisc.rows[2][1]) || 'Spotify']] })])
         .concat(sp.queue.map((t, k) => song(t, 'UP NEXT', { skip: k + 1 })));
     }
@@ -1699,7 +1726,7 @@ class Component extends DCLogic {
     if (found) {
       const ti = Math.max(0, found.d.tracks.findIndex((t) => t[3] === uri));
       if (s.pd.tab !== found.tab || s.pd.i !== found.i || s.ti !== ti) this.setState({ pd: { tab: found.tab, i: found.i }, ti: ti });
-    } else if (s.pd.tab !== 'now' || s.pd.i !== sp.hist.length) this.setState({ pd: { tab: 'now', i: sp.hist.length }, ti: 0 });
+    } else { const ci = this.spPrevList().length; if (s.pd.tab !== 'now' || s.pd.i !== ci) this.setState({ pd: { tab: 'now', i: ci }, ti: 0 }); }
   }
   spPoll() {
     if (!this.spLive() || this.sp.polling) return;
@@ -1716,7 +1743,7 @@ class Component extends DCLogic {
       const it = r.j.item, artist = it.type === 'episode' ? (it.show && it.show.name) || 'Podcast' : this.spArtists(it.artists);
       const al = it.album || {};
       const changed = sp.npUri !== it.uri;
-      if (changed && sp.cur) { sp.hist = sp.hist.filter((h) => h.uri !== sp.cur.uri).concat([sp.cur]).slice(-3); }
+      if (changed && sp.cur) { sp.hist = sp.hist.filter((h) => h.uri !== sp.cur.uri).concat([sp.cur]).slice(-20); }
       sp.npUri = it.uri; sp.ctx = r.j.context && r.j.context.uri; sp.npAlbum = al.id;
       sp.img = this.spImg(al.images || it.images) || sp.img;
       sp.npDisc = { id: al.id || it.id, uri: sp.ctx || null, title: al.name || it.name, artist: artist, img: sp.img, c: this.spColors(al.id || it.id), ink: '#FFFFFF',
@@ -1725,7 +1752,7 @@ class Component extends DCLogic {
       this.pos = Math.round((r.j.progress_ms || 0) / 1000); sp.seen = this.pos;
       this.dur = Math.max(1, Math.round(it.duration_ms / 1000));
       sp.cur = { name: it.name, artist: artist, uri: it.uri, dur: this.dur, img: this.spImg(al.images || it.images), album: al.name || '' };
-      if (changed && this.state.mtab === 'now') this.setState({ di: Object.assign({}, this.state.di, { now: sp.hist.length }), flipped: null });
+      if (changed && this.state.mtab === 'now') this.setState({ di: Object.assign({}, this.state.di, { now: this.spPrevList().length }), flipped: null });
       this.setState({ np: { title: it.name, artist: artist, src: 'spotify' }, playing: !!r.j.is_playing, shuffle: !!r.j.shuffle_state, repeat: r.j.repeat_state !== 'off' });
       this.spMatch();
       if (changed || this.state.music) this.spQueue();
@@ -1736,7 +1763,7 @@ class Component extends DCLogic {
   spQueue() {
     this.spApi('GET', '/me/player/queue').then((r) => {
       if (r.st !== 200 || !r.j) return;
-      this.sp.queue = (r.j.queue || []).slice(0, 10).filter((t) => t && t.uri).map((t) => ({ name: t.name, artist: this.spArtists(t.artists) || (t.show && t.show.name) || '', uri: t.uri, dur: Math.round((t.duration_ms || 0) / 1000), img: t.album && this.spImg(t.album.images), album: (t.album && t.album.name) || (t.show && t.show.name) || '' }));
+      this.sp.queue = (r.j.queue || []).slice(0, 20).filter((t) => t && t.uri).map((t) => ({ name: t.name, artist: this.spArtists(t.artists) || (t.show && t.show.name) || '', uri: t.uri, dur: Math.round((t.duration_ms || 0) / 1000), img: t.album && this.spImg(t.album.images), album: (t.album && t.album.name) || (t.show && t.show.name) || '' }));
       if (this.state.music) this.forceUpdate();
     });
   }
@@ -1777,7 +1804,7 @@ class Component extends DCLogic {
     if (h && this.sp && this.sp.state === 'signed_out') { this.say('Sign in to Spotify once to see your music here'); h.spotifyLogin(); return; }
     if (h && !this.spLive()) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); return; }
     let go = {};
-    if (this.spLive()) { this.spPoll(); if (!this.sp.shelves || this.sp.failed) this.spLoad(); if (this.sp.cur) go = { mtab: 'now', di: Object.assign({}, this.state.di, { now: this.sp.hist.length }), flipped: null }; }
+    if (this.spLive()) { this.spPoll(); if (!this.sp.shelves || this.sp.failed) this.spLoad(); if (this.sp.cur) go = { mtab: 'now', di: Object.assign({}, this.state.di, { now: this.spPrevList().length }), flipped: null }; }
     this.setOrigin(); this.pending = 'mu-disc'; this.setState(Object.assign(go, { music: true, barOpen: false, grab: null, menu: null, closing: null })); }
   // For the TV app's frame-rate test: the music screen with the design's own sample shelf, playing.
   openMusicDemo() {
@@ -2231,11 +2258,19 @@ class Component extends DCLogic {
         if (s.flipped) { this.setState({ flipped: null }); return; }
         this.closeOverlay('music'); return;
       }
+      // The song's progress bar: left and right jump 10 s back or forward.
+      // The jump is sent to Spotify once the presses stop (see spTick).
+      if (tgt && tgt.getAttribute && tgt.getAttribute('data-id') === 'mu-seek' && (k === 'ArrowLeft' || k === 'ArrowRight') && s.np) {
+        e.preventDefault();
+        this.pos = Math.max(0, Math.min(this.dur - 1, this.pos + (k === 'ArrowRight' ? 10 : -10)));
+        this.forceUpdate();
+        return;
+      }
       const onDisc = tgt && tgt.classList && tgt.classList.contains('dk');
       if (onDisc) {
         if (k === 'ArrowLeft' || k === 'ArrowRight') {
           e.preventDefault();
-          if (!this.shiftDisc(k === 'ArrowRight' ? 1 : -1)) { const n = this.nearest(dirs[k], '[data-mnav="1"]', tgt); if (n) n.focus({ preventScroll: true }); }
+          this.shiftDisc(k === 'ArrowRight' ? 1 : -1);
           return;
         }
         if (k === 'Enter') { e.preventDefault(); this.playFocused(); return; }
@@ -2473,14 +2508,14 @@ class Component extends DCLogic {
     const discs = [];
     shelfL.forEach((d, i) => {
       const off = i - cdi, act = off === 0;
-      if (off < -6 || off > 14) return;
+      if (off < -9 || off > 18) return;
       // Seen from above, with no perspective: one straight line of covers,
       // every one the same size, running from the bottom left (already
       // played, in front) to the top right (coming next, behind). The
       // picked cover lifts out of the line. Flat 2D moves only.
       const at = (k, lift) => 'translate(' + Math.round(k * 118 - lift * 0.5) + 'px, ' + Math.round(-k * 92 - lift) + 'px) skewY(10deg) scaleX(0.8)';
       let tf = at(off, act ? 48 : 0);
-      let op = off < -5 ? 0 : (off > 12 ? 0.5 : 1);
+      let op = off < -7 || off > 16 ? 0 : (off > 13 ? 0.5 : 1);
       let delay = 0, dur = '0.6s, 0.4s';
       if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.max(0, off + 5) * 22; dur = '0.45s, 0.4s'; }
       else if (s.flight === 'pre') { tf = at(off + 9, 0); op = 0; dur = '0s, 0s'; }
@@ -2567,6 +2602,9 @@ class Component extends DCLogic {
       infoCls: s.flight === 'out' ? 'leaving' : '',
       infoBtnCls: 'mv' + (s.flight ? ' leaving' : ''),
       mtabs: tabsDef.map((t) => ({ id: 'mt-' + t[0], label: t[1], n: t[0] === 'search' ? '' : this.shelf(t[0]).filter((d) => !d.none).length, sel: s.mtab === t[0] ? 'true' : 'false', cls: 'plt' + (s.mtab === t[0] ? ' on2' : ''), onClick: () => this.switchTab(t[0]) })),
+      seekLabel: s.focus === 'mu-seek' || (document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-id') === 'mu-seek') ? '← → move 10 s · OK pauses' : (np ? np.title + ' · ' + np.artist : ''),
+      seekFocus: () => setTimeout(() => this.forceUpdate(), 0),
+      seekAria: 'Position in the song, ' + mmss(this.pos) + ' of ' + mmss(this.dur) + '. Left and right move 10 seconds',
       fdLine: (fdisc.rows || []).map((r) => r[1]).filter((v) => v && v !== '—' && v !== ' ').join(' · '),
       muShufC: s.shuffle ? '#1DB954' : 'currentColor', muRepC: s.repeat ? '#1DB954' : 'currentColor',
       mCount: s.mtab === 'now' ? (this.spLive() && this.sp.queue.length ? this.sp.queue.length + ' up next' : '') : s.mtab === 'search' ? (shelfL[0] && shelfL[0].none ? '' : shelfL.length + ' results') : shelfL.length + ' ' + (s.mtab === 'albums' ? 'albums' : (s.mtab === 'playlists' ? 'playlists' : 'recent')),
