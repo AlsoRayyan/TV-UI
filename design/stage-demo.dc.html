@@ -111,6 +111,7 @@ a{color:#141418}a:hover{color:#3a3a42}
 .st .pl.dark{background:var(--mink);color:var(--mbg)}
 .st .pl.pnl:hover{background:var(--mpill);color:var(--mink)}
 .st .pl.seek{justify-content:flex-start}
+.st .pl.sm{height:34px;padding:0 10px;border-radius:8px;font-size:11px;letter-spacing:.06em}
 .mui{transition:opacity 1.2s ease}
 .msaver .mui{opacity:0!important;pointer-events:none}
 .msaver .dk-row{animation:mudrift 60s ease-in-out infinite alternate}
@@ -716,14 +717,14 @@ a{color:#141418}a:hover{color:#3a3a42}
         </div>
       </div>
 
-      <div class="mui rise d1" style="position: absolute; z-index: 5; left: 36px; top: 32px; display: flex; gap: 6px">
-        <button type="button" class="pl" data-mnav="1" data-id="mu-back" aria-label="Back to Home" onClick="{{ muBack }}" onPointerEnter="{{ hoverFocus }}" style="width: 260px">&#8592;&#160; Home &#8801; Music</button>
-        <button type="button" class="pl" data-mnav="1" data-id="mu-spotify" aria-label="Open the Spotify app" onClick="{{ muOpenSpotify }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">Open Spotify</button>
-        <button type="button" class="pl" data-mnav="1" data-id="mu-flip" aria-label="{{ flipAria }}" onClick="{{ flipDisc }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">{{ flipLabel }}</button>
-        <button type="button" class="pl" data-mnav="1" data-id="mu-look" aria-label="{{ muLookAria }}" onClick="{{ muLook }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">{{ muLookLabel }}</button>
-        <button type="button" class="pl" data-mnav="1" data-id="mu-lyrics" aria-label="{{ muLyrLabel }}. OK turns the words of the song on or off" onClick="{{ muLyr }}" onPointerEnter="{{ hoverFocus }}" style="width: 130px">{{ muLyrLabel }}</button>
-        <button type="button" class="pl" data-mnav="1" data-id="mu-speaker" aria-label="Choose where the music plays" onClick="{{ muSpeaker }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">Speaker</button>
-        <button type="button" class="pl" data-mnav="1" data-id="mu-sleep" aria-label="Music sleep timer" onClick="{{ muSleep }}" onPointerEnter="{{ hoverFocus }}" style="width: 190px">{{ muSleepLabel }}</button>
+      <div class="mui rise d1" style="position: absolute; z-index: 5; left: 36px; top: 28px; display: flex; gap: 5px">
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-back" aria-label="Back to Home" onClick="{{ muBack }}" onPointerEnter="{{ hoverFocus }}" style="width: 200px">&#8592;&#160; Home &#8801; Music</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-spotify" aria-label="Open the Spotify app" onClick="{{ muOpenSpotify }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">Open Spotify</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-flip" aria-label="{{ flipAria }}" onClick="{{ flipDisc }}" onPointerEnter="{{ hoverFocus }}" style="width: 110px">{{ flipLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-look" aria-label="{{ muLookAria }}" onClick="{{ muLook }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">{{ muLookLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-lyrics" aria-label="{{ muLyrLabel }}. OK turns the words of the song on or off" onClick="{{ muLyr }}" onPointerEnter="{{ hoverFocus }}" style="width: 116px">{{ muLyrLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-speaker" aria-label="Choose where the music plays" onClick="{{ muSpeaker }}" onPointerEnter="{{ hoverFocus }}" style="width: 92px">Speaker</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-sleep" aria-label="Music sleep timer" onClick="{{ muSleep }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">{{ muSleepLabel }}</button>
       </div>
       <div class="mui rise d1" style="position: absolute; z-index: 5; right: 36px; top: 32px; display: flex; align-items: flex-start; gap: 14px">
         <span style="margin-top: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--msub); font-variant-numeric: tabular-nums">{{ clock }}</span>
