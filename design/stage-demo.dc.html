@@ -262,10 +262,7 @@ a{color:#141418}a:hover{color:#3a3a42}
         <span style="font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px">{{ npTitle }}</span>
         <span style="flex: 1 1 auto; font-size: 16px; color: #C4C4CE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ npArtist }}</span>
         <span style="font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums">{{ npTime }}</span>
-        <span aria-hidden="true" style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: {{ npColor }}; color: {{ npBadgeFg }}; display: flex; align-items: center; justify-content: center">
-          <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
-          <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></sc-if>
-        </span>
+        <span aria-hidden="true" style="flex: 0 0 auto; width: 38px; height: 38px"></span>
       </span>
       <sc-if value="{{ npOpen }}" hint-placeholder-val="{{ false }}">
         <span style="display: flex; align-items: center; gap: 12px; width: 100%; padding-right: 14px; box-sizing: border-box">
@@ -273,6 +270,10 @@ a{color:#141418}a:hover{color:#3a3a42}
           <span style="font-size: 14px; color: #C4C4CE">{{ npHint }}</span>
         </span>
       </sc-if>
+    </button>
+    <button type="button" class="{{ ppCls }}" data-id="np-pp" data-nav="1" aria-label="{{ ppAria }}" onClick="{{ ppClick }}" onFocus="{{ ppFocus }}" onPointerEnter="{{ ppEnter }}" style="position: absolute; left: {{ ppX }}px; top: {{ ppY }}px; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: {{ npColor }}; color: {{ npBadgeFg }}; display: flex; align-items: center; justify-content: center; z-index: 7; transition: left .32s cubic-bezier(.2,.9,.25,1.15), top .32s cubic-bezier(.2,.9,.25,1.15)">
+      <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+      <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></sc-if>
     </button>
   </sc-if>
 
@@ -1527,20 +1528,40 @@ class Component extends DCLogic {
       if (liked.length) playlists.unshift({ id: 'liked', uri: null, title: 'Liked Songs', artist: 'You', img: null, c: ['#7B6CF6', '#2E1F7A', '#E8A4F0', '#140F33'], ink: '#FFFFFF',
         kind: 'PLAYLIST', sub: ((r[2].j && r[2].j.total) || liked.length) + ' SONGS', tracks: liked, loaded: true,
         rows: [['Made by', 'You'], ['Songs', String((r[2].j && r[2].j.total) || liked.length)], ['Latest', liked[0][0]]] });
-      const seen = {}, recent = [], today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
-      ok(r[3]).forEach((x) => {
-        const al = x.track && x.track.album;
-        if (!al || seen[al.id] || recent.length >= 15) return;
-        seen[al.id] = 1;
-        const day = new Date(x.played_at).toDateString();
-        recent.push(this.spAlbum(al, 'PLAYED ' + (day === today ? 'TODAY' : day === yest ? 'YESTERDAY' : 'RECENTLY') + ' · ALBUM'));
-      });
+      const recent = this.spRecentDiscs(ok(r[3]));
       const first = !this.sp.shelves;
       this.sp.shelves = { albums: albums, playlists: playlists, recent: recent };
       if (first) this.setState({ di: { albums: 0, playlists: 0, recent: 0 }, mtab: albums.length ? 'albums' : (playlists.length ? 'playlists' : 'recent') });
       this.spMatch();
       this.forceUpdate();
     });
+  }
+  spRecentDiscs(items) {
+    const seen = {}, recent = [], today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
+    items.forEach((x) => {
+      const al = x.track && x.track.album;
+      if (!al || seen[al.id] || recent.length >= 15) return;
+      seen[al.id] = 1;
+      const day = new Date(x.played_at).toDateString();
+      recent.push(this.spAlbum(al, 'PLAYED ' + (day === today ? 'TODAY' : day === yest ? 'YESTERDAY' : 'RECENTLY') + ' · ALBUM'));
+    });
+    return recent;
+  }
+  // A new song started: Spotify adds the last one to recently played, so
+  // fetch that shelf again a little later (keeping the owner's place in it).
+  spRecentSoon() {
+    clearTimeout(this.sp.recentT);
+    this.sp.recentT = setTimeout(() => {
+      this.spApi('GET', '/me/player/recently-played?limit=50').then((r) => {
+        if (r.st !== 200 || !r.j || !this.sp.shelves) return;
+        const old = this.sp.shelves.recent, s = this.state, cur = old[(s.di && s.di.recent) || 0];
+        const recent = this.spRecentDiscs(r.j.items || []);
+        this.sp.shelves.recent = recent;
+        if (cur) { const k = recent.findIndex((d) => d.id === cur.id); this.setState({ di: Object.assign({}, s.di, { recent: k < 0 ? 0 : k }) }); }
+        this.spMatch();
+        this.forceUpdate();
+      });
+    }, 4000);
   }
   spShelf(tab) {
     const sp = this.sp;
@@ -1767,6 +1788,7 @@ class Component extends DCLogic {
       this.setState({ np: { title: it.name, artist: artist, src: 'spotify' }, playing: !!r.j.is_playing, shuffle: !!r.j.shuffle_state, repeat: r.j.repeat_state !== 'off' });
       this.spMatch();
       if (changed || this.state.music) this.spQueue();
+      if (changed) this.spRecentSoon();
       this.spLikeCheck(it.uri);
     });
   }
@@ -2137,6 +2159,7 @@ class Component extends DCLogic {
     if (id === 'q-wifi') { if (this.state.menu === 'wifi') this.closeMenu(); else this.openMenu('wifi'); return; }
     if (id.indexOf('q-') === 0) { if (s.menu === id.slice(2)) this.closeMenu(); else this.openMenu(id.slice(2)); return; }
     if (id === 'np') { this.openMusic(); return; }
+    if (id === 'np-pp') { this.togglePlay(); return; }
     if (id === 'stage' || id === 'c-full') { this.openFull(s.hero); return; }
     if (id === 'c-controls') { this.openBar('b-home'); return; }
     if (id === 'c-sound') { this.openBar('w-vol'); return; }
@@ -2448,7 +2471,7 @@ class Component extends DCLogic {
     const np = s.np;
     const isYt = np && np.src === 'youtube';
     const npColor = isYt ? '#FF3B30' : '#1ED760';
-    const npOpen = s.focus === 'np';
+    const npOpen = s.focus === 'np' || s.focus === 'np-pp';
     const npW = npOpen ? 620 : 520;
 
     let bub = { title: '', value: '', hasBar: false, pct: 0, color: '#FFFFFF', sub: '', hint: '' };
@@ -2665,12 +2688,15 @@ class Component extends DCLogic {
       usbSub: this.usbSub(),
       wifiScanTxt: !this.host() || Date.now() - (this.wifiScanAt || 0) < 6000 ? 'Scanning' : '',
       hasNp: !!np, npCls: f('np', 'mv'), npClick: nh.onClick, npFocus: nh.onFocus, npEnter: nh.onEnter,
+      ppCls: f('np-pp', 'mv np-pp'), ppAria: s.playing ? 'Pause' : 'Play', ppClick: H('np-pp').onClick, ppFocus: H('np-pp').onFocus, ppEnter: H('np-pp').onEnter,
+      // The pill grows 6% and lifts 3 px when focused (.f), so the button follows it.
+      ppX: Math.round(960 + (npW / 2 - 29) * (s.focus === 'np' ? 1.06 : 1) - 19), ppY: s.focus === 'np' ? 174 : (npOpen ? 178 : 173),
       npW: npW, npHalf: npW / 2, npH: npOpen ? 90 : 56, npOpen: npOpen,
       npTitle: np ? np.title : '', npArtist: np ? np.artist : '', npTime: mmss(this.pos), npColor: npColor, npBadgeFg: isYt ? '#FFFFFF' : '#0B0B0E',
       npPlaying: s.playing, npPaused: !s.playing, npPct: ((this.pos / this.dur) * 100).toFixed(1),
-      npHint: 'OK opens the player', eqCls: 'eq' + (s.playing ? '' : ' paused'),
+      npHint: s.focus === 'np-pp' ? (s.playing ? 'OK pauses' : 'OK plays') : 'OK opens the player · → ' + (s.playing ? 'pause' : 'play'), eqCls: 'eq' + (s.playing ? '' : ' paused'),
       npAria: np ? 'Now playing: ' + np.title + ' by ' + np.artist + ', ' + (s.playing ? 'playing' : 'paused') : '',
-      npArt: 'linear-gradient(140deg, #F25C3C 0%, #8E1E3C 55%, #1E1B4B 100%)',
+      npArt: this.spLive() && this.sp.img ? 'center / cover no-repeat url("' + this.sp.img + '"), #2A1A40' : (np && np.src === 'spotify' && this.disc() ? this.discArt(this.disc()) : 'linear-gradient(140deg, #F25C3C 0%, #8E1E3C 55%, #1E1B4B 100%)'),
       hero: { tone: this.toneOf(hero), kicker: hero.kicker, label: hero.label, title: hero.title, live: hero.live, b1: hero.b[0], b2: hero.b[1], b3: hero.b[2], b4: hero.b[3] },
       stageCls: 'mv' + (s.focus === 'stage' ? ' fs' : ''), stageClick: sh.onClick, stageFocus: sh.onFocus, stageEnter: sh.onEnter,
       stageAria: hero.name + ': ' + hero.title + '. Select for full screen',
