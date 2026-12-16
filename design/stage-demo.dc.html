@@ -1046,7 +1046,11 @@ class Component extends DCLogic {
     if (u.state === 'failed') return { value: 'Try again', fn: () => { this.say('Downloading TV Home ' + u.available + '…'); h.updateInstall(); } };
     if (u.state === 'downloading') return { value: 'Downloading…', fn: () => this.say('Downloading the update…') };
     if (u.state === 'needs-permission') return { value: 'Allow installs', fn: () => { this.say('Turn on “Allow from this source” for TV Home, then press Back'); h.updateAllow(); } };
-    return { value: 'Up to date', fn: () => this.say('TV Home ' + u.current + ' is the latest version') };
+    return { value: 'Up to date', fn: () => {
+      if (!h.updateCheck) { this.say('TV Home ' + u.current + ' is the latest version'); return; }
+      this.say('Checking for a new TV Home…'); h.updateCheck();
+      setTimeout(() => { this.updRead(); const v = this.upd; this.say(v && v.state === 'ready' ? 'TV Home ' + v.available + ' is ready: press Install' : 'TV Home ' + u.current + ' is the latest version'); this.forceUpdate(); }, 5000);
+    } };
   }
   pinIds() { return (this.pins || []).map((p, i) => 'site:' + i); }
   pinOf(id) { return id.indexOf('site:') === 0 ? (this.pins || [])[+id.slice(5)] : null; }

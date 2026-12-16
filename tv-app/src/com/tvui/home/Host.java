@@ -175,6 +175,10 @@ public class Host {
     @JavascriptInterface
     public String updateState() { return Updater.state(act); }
 
+    /** Looks for a new version now instead of waiting for the daily check. */
+    @JavascriptInterface
+    public void updateCheck() { Updater.check(act, true, act::updateChanged); }
+
     /** Downloads the new version and opens Android's "Install?" screen. */
     @JavascriptInterface
     public void updateInstall() { act.runOnUiThread(() -> Updater.install(act, act::updateChanged)); }
