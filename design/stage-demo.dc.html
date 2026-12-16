@@ -92,15 +92,28 @@ a{color:#141418}a:hover{color:#3a3a42}
 .shift{transition:transform 4s ease-in-out}
 .msh{--mbg:#EFEEEB;--mink:#111114;--msub:#6E6E76;--mrule:rgba(17,17,20,0.14);--mchip:rgba(17,17,20,0.06)}
 .night .msh{--mbg:#0E0E11;--mink:#F2F2F5;--msub:#9A9AA4;--mrule:rgba(255,255,255,0.14);--mchip:rgba(255,255,255,0.08)}
-.dk-stage{position:absolute;inset:0;perspective:2200px;perspective-origin:1100px 420px;pointer-events:none}
-.dk-row{position:absolute;left:980px;top:590px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(8deg) rotateY(-42deg)}
-.dk{position:absolute;left:-250px;top:-250px;width:500px;height:500px;border-radius:14px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.2,1,.3,1),ease;will-change:transform}
-.dk-flip{position:absolute;inset:0;border-radius:14px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.15,.4,1)}
+.dk-stage{position:absolute;inset:0;z-index:1;perspective:1800px;perspective-origin:960px 380px;pointer-events:none}
+.dk-row{position:absolute;left:860px;top:560px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(4deg) rotateY(-34deg)}
+.dk{position:absolute;left:-190px;top:-190px;width:380px;height:380px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.22,1,.36,1),ease;will-change:transform}
+.dk-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1)}
 .dk-flip.flipped{transform:rotateY(180deg)}
-.dk-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 30px 60px rgba(20,20,30,0.2)}
-.dk-face.back{transform:rotateY(180deg);background:#F2F1EE;color:#16161A;text-align:left}
-.dk:focus .dk-face{box-shadow:0 0 0 6px var(--mink),0 40px 80px rgba(20,20,30,0.28)}
+.dk-face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2px}
+.dk-face.back{transform:rotateY(180deg);background:#FFFFFF;color:#16161A;text-align:left}
 .dk:focus{outline:none}
+.dk:focus .dk-face{box-shadow:0 0 0 4px #111114}
+.dk-cap{position:absolute;left:0;bottom:100%;margin-bottom:14px;display:flex;gap:10px;align-items:baseline;white-space:nowrap;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#111114;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.dk-cap b{font-weight:700}
+.dk-cap span{font-weight:500;color:#6E6E76}
+.msh2{--mbg:#F3F3F1;--mink:#111114;--msub:#7A7A82;--mrule:rgba(17,17,20,0.16);--mchip:rgba(17,17,20,0.06)}
+.st .pl{height:44px;padding:0 16px;border-radius:10px;background:#E6E6E3;color:#111114;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;box-sizing:border-box;transition:background .2s ease,color .2s ease}
+.st .pl:focus,.st .pl:hover{background:#111114;color:#F3F3F1;outline:none}
+.st .pl.dark{background:#111114;color:#F3F3F1}
+.st .pl.pnl:hover{background:#E6E6E3;color:#111114}
+.st .pl.dark:focus,.st .pl.dark:hover{box-shadow:0 0 0 3px rgba(17,17,20,0.25)}
+.st .plt{height:36px;padding:0 14px;border-radius:9px;background:#E6E6E3;color:#7A7A82;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;transition:background .2s ease,color .2s ease}
+.st .plt sup{margin-left:4px;font-size:9px}
+.st .plt.on2{color:#111114;background:#FFFFFF;box-shadow:0 0 0 1px rgba(17,17,20,0.12)}
+.st .plt:focus,.st .plt:hover{background:#111114;color:#F3F3F1;outline:none}
 .scrib{position:absolute;left:-46px;top:-46px;width:672px;height:672px;overflow:visible;pointer-events:none;display:none;color:var(--mink)}
 .dk:hover .scrib,.dk:focus .scrib{display:block}
 .scrib path{fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:scribDraw .62s cubic-bezier(.4,0,.2,1) forwards,boil .3s steps(1) infinite}
@@ -658,105 +671,91 @@ a{color:#141418}a:hover{color:#3a3a42}
   </sc-if>
 
   <sc-if value="{{ isMusic }}" hint-placeholder-val="{{ false }}">
-    <div class="{{ musicCls }}" role="dialog" aria-modal="true" aria-label="Music, playing from Spotify" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; z-index: 20; background: var(--mbg); color: var(--mink); overflow: hidden; transition: background .6s ease">
-      <div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(120,120,130,0.16) 1px, transparent 1.4px); background-size: 28px 28px; opacity: 0.6"></div>
-      <div aria-hidden="true" style="position: absolute; left: 640px; top: 120px; width: 1000px; height: 800px; border-radius: 50%; background: {{ mc.c0 }}; filter: blur(140px); opacity: 0.16; transition: background 1.2s ease"></div>
-
-      <div class="rise d1" style="position: absolute; left: 120px; right: 120px; top: 56px; height: 64px; display: flex; align-items: center; justify-content: space-between">
-        <button type="button" class="mx" data-mnav="1" data-id="mu-back" aria-label="Back to Home" onClick="{{ muBack }}" onPointerEnter="{{ hoverFocus }}" style="height: 56px; padding: 0 24px 0 18px; border-radius: 28px; background: var(--mchip); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Home
-        </button>
-        <div role="tablist" aria-label="Library" style="display: flex; align-items: center; gap: 34px">
-          <sc-for list="{{ mtabs }}" as="t" hint-placeholder-count="3">
-            <button type="button" role="tab" aria-selected="{{ t.sel }}" class="{{ t.cls }}" data-mnav="1" data-id="{{ t.id }}" onClick="{{ t.onClick }}" onPointerEnter="{{ hoverFocus }}">{{ t.label }}<span class="mtabU" aria-hidden="true"></span></button>
-          </sc-for>
-        </div>
-        <span style="display: flex; align-items: center; gap: 26px; font-size: 19px; color: var(--msub)">
-          <button type="button" class="mx" data-mnav="1" data-id="mu-spotify" aria-label="Open the Spotify app" onClick="{{ muOpenSpotify }}" onPointerEnter="{{ hoverFocus }}" style="height: 48px; padding: 0 20px 0 16px; border-radius: 24px; background: var(--mchip); display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: var(--mink)"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #1ED760"></span>Open Spotify</button>
-          <span style="font-variant-numeric: tabular-nums">{{ mCount }}</span>
-          <span style="font-size: 26px; font-weight: 600; color: var(--mink); font-variant-numeric: tabular-nums">{{ clock }}</span>
-        </span>
-      </div>
-
-      <sc-if value="{{ muSearchOn }}" hint-placeholder-val="{{ false }}">
-        <label style="position: absolute; left: 120px; top: 150px; width: 560px; height: 64px; border-radius: 32px; background: var(--mchip); display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--msub)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-          <input type="text" data-mnav="1" data-id="mu-search" aria-label="Search Spotify" placeholder="Songs, artists, albums, playlists" value="{{ muQ }}" onInput="{{ muQInput }}" onPointerEnter="{{ hoverFocus }}" autocomplete="off" spellcheck="false" style="flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--mink); font: inherit; font-size: 22px">
-        </label>
-      </sc-if>
-
-      <sc-if value="{{ infoA }}" hint-placeholder-val="{{ true }}">
-        <div class="{{ infoCls }}" style="position: absolute; left: 120px; top: 250px; width: 470px; display: flex; flex-direction: column">
-          <span class="mk"><span class="mkI k1" style="font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span></span>
-          <span class="mk" style="margin-top: 14px"><span class="mkI k2" style="font-family: 'Instrument Serif', Georgia, serif; font-size: 96px; line-height: 0.98; letter-spacing: -0.01em">{{ fd.title }}</span></span>
-          <div style="margin-top: 40px; display: flex; flex-direction: column">
-            <sc-for list="{{ fd.rows }}" as="r" hint-placeholder-count="3">
-              <div style="display: flex; flex-direction: column; padding-bottom: 18px">
-                <span class="rule"></span>
-                <span style="margin-top: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 20px">
-                  <span class="mk"><span class="mkI k3" style="font-size: 15px; color: var(--msub)">{{ r.label }}</span></span>
-                  <span class="mk"><span class="mkI k4" style="font-size: 24px; font-weight: 500; text-align: right">{{ r.value }}</span></span>
-                </span>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-      <sc-if value="{{ infoB }}" hint-placeholder-val="{{ false }}">
-        <div class="{{ infoCls }}" style="position: absolute; left: 120px; top: 250px; width: 470px; display: flex; flex-direction: column">
-          <span class="mk"><span class="mkI k1" style="font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span></span>
-          <span class="mk" style="margin-top: 14px"><span class="mkI k2" style="font-family: 'Instrument Serif', Georgia, serif; font-size: 96px; line-height: 0.98; letter-spacing: -0.01em">{{ fd.title }}</span></span>
-          <div style="margin-top: 40px; display: flex; flex-direction: column">
-            <sc-for list="{{ fd.rows }}" as="r" hint-placeholder-count="3">
-              <div style="display: flex; flex-direction: column; padding-bottom: 18px">
-                <span class="rule"></span>
-                <span style="margin-top: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 20px">
-                  <span class="mk"><span class="mkI k3" style="font-size: 15px; color: var(--msub)">{{ r.label }}</span></span>
-                  <span class="mk"><span class="mkI k4" style="font-size: 24px; font-weight: 500; text-align: right">{{ r.value }}</span></span>
-                </span>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-
-      <div class="{{ infoBtnCls }}" style="position: absolute; left: 120px; top: 720px; display: flex; gap: 14px">
-        <button type="button" class="mx" data-mnav="1" data-id="mu-playdisc" aria-label="{{ playDiscAria }}" onClick="{{ playDisc }}" onPointerEnter="{{ hoverFocus }}" style="height: 60px; padding: 0 28px 0 22px; border-radius: 30px; background: var(--mink); color: var(--mbg); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ playDiscIcon }}"></path></svg>{{ playDiscLabel }}
-        </button>
-        <button type="button" class="mx" data-mnav="1" data-id="mu-flip" aria-label="{{ flipAria }}" onClick="{{ flipDisc }}" onPointerEnter="{{ hoverFocus }}" style="height: 60px; padding: 0 26px; border-radius: 30px; background: var(--mchip); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"></path></svg>{{ flipLabel }}
-        </button>
-      </div>
+    <div class="{{ musicCls }}" role="dialog" aria-modal="true" aria-label="Music, playing from Spotify" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; z-index: 20; background: var(--mbg); color: var(--mink); overflow: hidden">
 
       <div class="dk-stage" aria-hidden="false">
         <div class="dk-row">
-          <sc-for list="{{ discs }}" as="d" hint-placeholder-count="6">
+          <sc-for list="{{ discs }}" as="d" hint-placeholder-count="12">
             <button type="button" class="dk" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}">
+              <sc-if value="{{ d.act }}" hint-placeholder-val="{{ false }}">
+                <span class="dk-cap"><b>{{ d.capA }}</b><span>{{ d.capB }}</span></span>
+              </sc-if>
               <span class="{{ d.flipCls }}">
                 <span class="dk-face" style="background: {{ d.art }}">
                   <sc-if value="{{ d.noImg }}" hint-placeholder-val="{{ false }}">
-                    <span style="position: absolute; left: 36px; right: 36px; bottom: 34px; display: flex; flex-direction: column; gap: 8px; color: {{ d.ink }}">
-                      <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 48px; line-height: 1">{{ d.title }}</span>
-                      <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.16em">{{ d.sub }}</span>
+                    <span style="position: absolute; left: 26px; right: 26px; bottom: 24px; display: flex; flex-direction: column; gap: 6px; color: {{ d.ink }}; text-align: left">
+                      <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 40px; line-height: 1">{{ d.title }}</span>
+                      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em">{{ d.sub }}</span>
                     </span>
                   </sc-if>
                   <sc-if value="{{ d.isNow }}" hint-placeholder-val="{{ false }}">
-                    <span aria-hidden="true" style="position: absolute; left: 24px; top: 24px; height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(0,0,0,0.6); display: flex; align-items: center; gap: 10px; color: #FFFFFF; font-size: 14px; font-weight: 700; letter-spacing: 0.12em"><span class="{{ d.eqCls }}" style="height: 16px"><span style="background: #1ED760"></span><span style="background: #1ED760"></span><span style="background: #1ED760"></span><span style="background: #1ED760"></span></span>NOW</span>
+                    <span aria-hidden="true" style="position: absolute; left: 16px; top: 16px; height: 30px; padding: 0 10px; border-radius: 8px; background: #F2F2F0; display: flex; align-items: center; gap: 8px; color: #111114; font-size: 11px; font-weight: 700; letter-spacing: 0.12em"><span class="{{ d.eqCls }}" style="height: 12px; gap: 3px"><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span></span>NOW</span>
                   </sc-if>
                 </span>
                 <span class="dk-face back">
-                  <span style="position: absolute; left: 40px; right: 40px; top: 36px; display: flex; flex-direction: column; gap: 10px; font-size: 19px; line-height: 1.2">
-                    <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.16em; opacity: 0.6">{{ d.backHead }}</span>
+                  <span style="position: absolute; left: 30px; right: 30px; top: 28px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.2">
+                    <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.16em; opacity: 0.55">{{ d.backHead }}</span>
                     <sc-for list="{{ d.listA }}" as="x" hint-placeholder-count="4"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ x }}</span></sc-for>
                   </span>
-                  <span style="position: absolute; left: 40px; right: 40px; bottom: 34px; font-family: 'Instrument Serif', Georgia, serif; font-size: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.title }}</span>
                 </span>
               </span>
             </button>
           </sc-for>
         </div>
       </div>
+
+      <div class="rise d1" style="position: absolute; z-index: 5; left: 36px; top: 32px; display: flex; gap: 6px">
+        <button type="button" class="pl" data-mnav="1" data-id="mu-back" aria-label="Back to Home" onClick="{{ muBack }}" onPointerEnter="{{ hoverFocus }}" style="width: 260px">&#8592;&#160; Home &#8801; Music</button>
+        <button type="button" class="pl" data-mnav="1" data-id="mu-spotify" aria-label="Open the Spotify app" onClick="{{ muOpenSpotify }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">Open Spotify</button>
+        <button type="button" class="pl" data-mnav="1" data-id="mu-flip" aria-label="{{ flipAria }}" onClick="{{ flipDisc }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">{{ flipLabel }}</button>
+      </div>
+      <div class="rise d1" style="position: absolute; z-index: 5; right: 36px; top: 32px; display: flex; align-items: flex-start; gap: 14px">
+        <span style="margin-top: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--msub); font-variant-numeric: tabular-nums">{{ clock }}</span>
+        <span aria-hidden="true" style="width: 84px; height: 84px; border-radius: 4px; background: {{ pdisc.art }}"></span>
+      </div>
+
+      <sc-if value="{{ muSearchOn }}" hint-placeholder-val="{{ false }}">
+        <label style="position: absolute; z-index: 5; left: 36px; top: 84px; width: 572px; height: 44px; border-radius: 10px; background: var(--mchip); display: flex; align-items: center; gap: 10px; padding: 0 16px; box-sizing: border-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--msub)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input type="text" data-mnav="1" data-id="mu-search" aria-label="Search Spotify" placeholder="SONGS, ARTISTS, ALBUMS, PLAYLISTS" value="{{ muQ }}" onInput="{{ muQInput }}" onPointerEnter="{{ hoverFocus }}" autocomplete="off" spellcheck="false" style="flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--mink); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.04em">
+        </label>
+      </sc-if>
+
+      <div role="tablist" aria-label="Library" class="rise d3" style="position: absolute; z-index: 5; right: 36px; bottom: 36px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+        <sc-for list="{{ mtabs }}" as="t" hint-placeholder-count="5">
+          <button type="button" role="tab" aria-selected="{{ t.sel }}" class="{{ t.cls }}" data-mnav="1" data-id="{{ t.id }}" onClick="{{ t.onClick }}" onPointerEnter="{{ hoverFocus }}">{{ t.label }}<sup>{{ t.n }}</sup></button>
+        </sc-for>
+      </div>
+
+      <div class="rise d4" style="position: absolute; z-index: 5; left: 36px; bottom: 36px; display: flex; flex-direction: column; gap: 6px; width: 620px">
+        <div class="pl pnl" style="height: auto; padding: 14px 16px; flex-direction: column; align-items: stretch; gap: 10px; text-transform: none; letter-spacing: 0">
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span>
+          <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 40px; line-height: 1; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ fd.title }}</span>
+          <span style="font-size: 14px; font-weight: 500; color: var(--msub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ fdLine }}</span>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <button type="button" class="pl dark" data-mnav="1" data-id="mu-playdisc" aria-label="{{ playDiscAria }}" onClick="{{ playDisc }}" onPointerEnter="{{ hoverFocus }}" style="flex: 1 1 auto">{{ playDiscLabel }}</button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-prev" aria-label="Previous" onClick="{{ muPrev }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-play" aria-label="{{ playLabel }}" onClick="{{ muPlay }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0">
+            <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+            <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
+          </button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-next" aria-label="Next" onClick="{{ muNext }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-shuffle" aria-label="Shuffle" aria-pressed="{{ shufPressed }}" onClick="{{ muShuffle }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ muShufC }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-repeat" aria-label="Repeat" aria-pressed="{{ repPressed }}" onClick="{{ muRepeat }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ muRepC }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg></button>
+          <sc-if value="{{ spCtl }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="pl" data-mnav="1" data-id="mu-like" aria-label="{{ likeAria }}" aria-pressed="{{ likePressed }}" onClick="{{ muLike }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ likeColor }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="{{ likeFill }}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+            <button type="button" class="pl" data-mnav="1" data-id="mu-add" aria-label="Add this song to a playlist" onClick="{{ muAdd }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </sc-if>
+        </div>
+        <div class="pl pnl" style="height: 40px; gap: 12px; text-transform: none; letter-spacing: 0">
+          <span style="flex: 0 1 auto; min-width: 0; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ mTitle }} <span style="color: var(--msub); font-weight: 500">&#183; {{ mArtist }}</span></span>
+          <span aria-hidden="true" style="position: relative; flex: 1 1 auto; height: 2px; background: var(--mrule)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ npPct }}%; background: var(--mink); transition: width 1s linear"></span></span>
+          <span style="flex: 0 0 auto; font-variant-numeric: tabular-nums; color: var(--msub)">{{ npTime }} / {{ mDur }}</span>
+        </div>
+      </div>
+
+      <span class="rise d5" style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--msub)">&#8592; &#8594; move &#183; OK plays &#183; Back goes home</span>
 
       <sc-if value="{{ muPickOn }}" hint-placeholder-val="{{ false }}">
         <div role="dialog" aria-label="Add to playlist" style="position: absolute; left: 120px; bottom: 190px; width: 560px; max-height: 620px; overflow: hidden; z-index: 30; border-radius: 30px; padding: 18px; box-sizing: border-box; background: var(--mbg); box-shadow: 0 0 0 1px var(--mrule), 0 30px 60px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 6px">
@@ -770,55 +769,6 @@ a{color:#141418}a:hover{color:#3a3a42}
           </sc-for>
         </div>
       </sc-if>
-
-      <span class="rise d5" style="position: absolute; left: 120px; top: 830px; font-size: 16px; color: var(--msub)">&#8592; &#8594; move through the stack &#183; Enter plays &#183; Space shows the songs &#183; Esc goes back</span>
-
-      <div class="rise d4" style="position: absolute; left: 120px; right: 120px; bottom: 56px; height: 104px; display: flex; flex-direction: column; gap: 16px">
-        <span aria-hidden="true" style="position: relative; height: 3px; border-radius: 2px; background: var(--mrule)">
-          <span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ npPct }}%; border-radius: 2px; background: var(--mink); transition: width 1s linear"></span>
-        </span>
-        <div style="flex: 1 1 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center">
-          <span style="display: flex; align-items: center; gap: 18px; min-width: 0">
-            <span class="{{ miniCls }}" aria-hidden="true" style="position: relative; flex: 0 0 auto; width: 64px; height: 64px; border-radius: 10px; background: {{ pdisc.art }}"></span>
-            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
-              <span style="font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ mTitle }}</span>
-              <span style="font-size: 16px; color: var(--msub)">{{ mArtist }} &#183; <span style="font-variant-numeric: tabular-nums">{{ npTime }} / {{ mDur }}</span></span>
-            </span>
-            <sc-if value="{{ spCtl }}" hint-placeholder-val="{{ false }}">
-              <button type="button" class="mx" data-mnav="1" data-id="mu-like" aria-label="{{ likeAria }}" aria-pressed="{{ likePressed }}" onClick="{{ muLike }}" onPointerEnter="{{ hoverFocus }}" style="flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; color: {{ likeColor }}; display: flex; align-items: center; justify-content: center">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="{{ likeFill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
-              </button>
-              <button type="button" class="mx" data-mnav="1" data-id="mu-add" aria-label="Add this song to a playlist" onClick="{{ muAdd }}" onPointerEnter="{{ hoverFocus }}" style="flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; background: var(--mchip); display: flex; align-items: center; justify-content: center">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-              </button>
-            </sc-if>
-          </span>
-          <span style="display: flex; align-items: center; gap: 18px">
-            <button type="button" class="mx" data-mnav="1" data-id="mu-shuffle" aria-label="Shuffle" aria-pressed="{{ shufPressed }}" onClick="{{ muShuffle }}" onPointerEnter="{{ hoverFocus }}" style="width: 52px; height: 52px; border-radius: 50%; color: {{ shufColor }}; display: flex; align-items: center; justify-content: center">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-prev" aria-label="Previous" onClick="{{ muPrev }}" onPointerEnter="{{ hoverFocus }}" style="width: 62px; height: 62px; border-radius: 50%; background: var(--mchip); display: flex; align-items: center; justify-content: center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-play" aria-label="{{ playLabel }}" onClick="{{ muPlay }}" onPointerEnter="{{ hoverFocus }}" style="width: 80px; height: 80px; border-radius: 50%; background: var(--mink); color: var(--mbg); display: flex; align-items: center; justify-content: center">
-              <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
-              <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-next" aria-label="Next" onClick="{{ muNext }}" onPointerEnter="{{ hoverFocus }}" style="width: 62px; height: 62px; border-radius: 50%; background: var(--mchip); display: flex; align-items: center; justify-content: center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-repeat" aria-label="Repeat" aria-pressed="{{ repPressed }}" onClick="{{ muRepeat }}" onPointerEnter="{{ hoverFocus }}" style="width: 52px; height: 52px; border-radius: 50%; color: {{ repColor }}; display: flex; align-items: center; justify-content: center">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg>
-            </button>
-          </span>
-          <span data-wvol="1" style="justify-self: end; display: flex; align-items: center; gap: 14px">
-            <button type="button" class="mx" data-mnav="1" data-id="mu-vdown" aria-label="Volume down" onClick="{{ muVDown }}" onPointerEnter="{{ hoverFocus }}" style="width: 46px; height: 46px; border-radius: 50%; background: var(--mchip); font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center">&#8722;</button>
-            <span aria-hidden="true" style="position: relative; width: 200px; height: 4px; border-radius: 2px; background: var(--mrule)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ volPct }}%; border-radius: 2px; background: var(--mink); transition: width .3s ease"></span></span>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-vup" aria-label="Volume up" onClick="{{ muVUp }}" onPointerEnter="{{ hoverFocus }}" style="width: 46px; height: 46px; border-radius: 50%; background: var(--mchip); font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center">+</button>
-            <span style="width: 40px; font-size: 17px; color: var(--msub); font-variant-numeric: tabular-nums">{{ volText }}</span>
-          </span>
-        </div>
-      </div>
     </div>
   </sc-if>
 
@@ -2524,21 +2474,23 @@ class Component extends DCLogic {
     const discs = [];
     shelfL.forEach((d, i) => {
       const off = i - cdi, act = off === 0;
-      if (off < -2 || off > 7) return;
-      let tf = off >= 0
-        ? 'translate3d(' + (off * 60) + 'px, ' + (off * -46) + 'px, ' + (-off * 230) + 'px)'
-        : 'translate3d(' + (off * 90) + 'px, ' + (-off * 60) + 'px, ' + (-off * 300) + 'px)';
-      let op = off < 0 ? 0 : Math.max(0, 1 - off * 0.1);
+      if (off < -5 || off > 12) return;
+      // One straight line of covers running from the front (bottom left,
+      // the ones already passed) to the back (top right, what comes next).
+      // The picked cover steps out of the line towards the viewer.
+      let tf = 'translate3d(' + (act ? -90 : 0) + 'px, ' + (-off * 66 + (act ? -40 : 0)) + 'px, ' + (-off * 210) + 'px)';
+      let op = off < -3 ? 0 : (off > 10 ? 0.4 : 1);
       let delay = 0, dur = '0.7s, 0.45s';
-      if (s.flight === 'out') { tf += ' translate3d(-200px, 300px, 400px)'; op = 0; delay = Math.max(0, off + 1) * 35; dur = '0.4s, 0.35s'; }
-      else if (s.flight === 'pre') { tf = 'translate3d(' + (off * 60 + 300) + 'px, ' + (off * -46 - 240) + 'px, ' + (-off * 230 - 900) + 'px)'; op = 0; dur = '0s, 0s'; }
-      else if (this.lastFlight === 'pre') { delay = Math.max(0, off) * 50; dur = '0.9s, 0.6s'; }
+      if (s.flight === 'out') { tf += ' translate3d(0, 200px, 900px)'; op = 0; delay = Math.max(0, off + 5) * 25; dur = '0.4s, 0.35s'; }
+      else if (s.flight === 'pre') { tf = 'translate3d(0, ' + (-off * 62 - 400) + 'px, ' + (-off * 190 - 1600) + 'px)'; op = 0; dur = '0s, 0s'; }
+      else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 5) * 40; dur = '0.9s, 0.6s'; }
       const isNow = !!d.isNow || (s.pd.tab === s.mtab && s.pd.i === i && !!s.np);
       const names = d.tracks.map((x) => x[0]);
       discs.push({
         id: act ? 'mu-disc' : 'mu-dk-' + i, nav: act ? '1' : '0', tab: act ? '0' : '-1',
         aria: d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : (d.kind || 'playlist').toLowerCase()) + (act ? '. Enter plays, Space shows the songs' : ''),
-        tf: tf, op: op.toFixed(2), z: 100 - Math.abs(off) * 10, delay: delay, dur: dur,
+        tf: tf, op: op.toFixed(2), z: 100 - off, delay: delay, dur: dur, act: act,
+        capA: d.isNow ? 'Now playing' : d.title, capB: d.isNow ? d.title : (d.artist || ''),
         art: this.discArt(d), noImg: !d.img, isNow: isNow, eqCls: 'eq' + (s.playing ? '' : ' paused'),
         flipCls: 'dk-flip' + (act && s.flipped === s.mtab + ':' + i ? ' flipped' : ''),
         ink: d.ink, title: d.title, sub: d.sub,
@@ -2613,7 +2565,9 @@ class Component extends DCLogic {
       infoA: this.infoPar, infoB: !this.infoPar,
       infoCls: s.flight === 'out' ? 'leaving' : '',
       infoBtnCls: 'mv' + (s.flight ? ' leaving' : ''),
-      mtabs: tabsDef.map((t) => ({ id: 'mt-' + t[0], label: t[1], sel: s.mtab === t[0] ? 'true' : 'false', cls: 'mtab' + (s.mtab === t[0] ? ' on2' : ''), onClick: () => this.switchTab(t[0]) })),
+      mtabs: tabsDef.map((t) => ({ id: 'mt-' + t[0], label: t[1], n: t[0] === 'search' ? '' : this.shelf(t[0]).filter((d) => !d.none).length, sel: s.mtab === t[0] ? 'true' : 'false', cls: 'plt' + (s.mtab === t[0] ? ' on2' : ''), onClick: () => this.switchTab(t[0]) })),
+      fdLine: (fdisc.rows || []).map((r) => r[1]).filter((v) => v && v !== '—' && v !== ' ').join(' · '),
+      muShufC: s.shuffle ? '#1DB954' : 'currentColor', muRepC: s.repeat ? '#1DB954' : 'currentColor',
       mCount: s.mtab === 'now' ? (this.spLive() && this.sp.queue.length ? this.sp.queue.length + ' up next' : '') : s.mtab === 'search' ? (shelfL[0] && shelfL[0].none ? '' : shelfL.length + ' results') : shelfL.length + ' ' + (s.mtab === 'albums' ? 'albums' : (s.mtab === 'playlists' ? 'playlists' : 'recent')),
       spCtl: !!npUri && npUri.indexOf('spotify:track:') === 0,
       likeAria: liked ? 'Remove from Liked Songs' : 'Save to Liked Songs', likePressed: liked ? 'true' : 'false',
@@ -2635,7 +2589,7 @@ class Component extends DCLogic {
       menuOpen: !!s.menu, closeMenu: () => this.closeMenu(),
       ox: this.origin.x, oy: this.origin.y,
       fullCls: 'sheet' + (s.closing === 'full' ? ' out' : ''),
-      isMusic: s.music, musicCls: 'sheet msh' + (s.closing === 'music' ? ' out' : ''),
+      isMusic: s.music, musicCls: 'sheet msh2' + (s.closing === 'music' ? ' out' : ''),
       mc: { c0: tr.c[0], c1: tr.c[1], c2: tr.c[2], c3: tr.c[3], grad: this.grad(tr.c) },
       artCls: 'breathe' + (s.playing ? '' : ' paused'),
       mTitle: np ? np.title : tr.t, mArtist: np ? np.artist : tr.a, mDur: mmss(this.dur),
