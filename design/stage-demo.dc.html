@@ -682,7 +682,7 @@ a{color:#141418}a:hover{color:#3a3a42}
           </sc-for>
         </div>
         <span style="display: flex; align-items: center; gap: 26px; font-size: 19px; color: var(--msub)">
-          <span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #1ED760"></span>Spotify</span>
+          <button type="button" class="mx" data-mnav="1" data-id="mu-spotify" aria-label="Open the Spotify app" onClick="{{ muOpenSpotify }}" onPointerEnter="{{ hoverFocus }}" style="height: 48px; padding: 0 20px 0 16px; border-radius: 24px; background: var(--mchip); display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: var(--mink)"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #1ED760"></span>Open Spotify</button>
           <span style="font-variant-numeric: tabular-nums">{{ mCount }}</span>
           <span style="font-size: 26px; font-weight: 600; color: var(--mink); font-variant-numeric: tabular-nums">{{ clock }}</span>
         </span>
@@ -1452,7 +1452,7 @@ class Component extends DCLogic {
     const msg = r.j && r.j.error && (r.j.error.message || r.j.error);
     if (r.st === 0) this.say('Can’t reach Spotify. Check the internet connection');
     else if (r.st === 403) this.say(/premium/i.test(String(msg)) ? 'Spotify Premium is needed to control playback' : 'Spotify refused that: ' + msg);
-    else if (r.st === 404) this.say('Open Spotify on the TV once, then try again');
+    else if (r.st === 404) this.say('Spotify on the TV isn’t ready. Open it, sign in with the same account, then try again');
     else if (r.st === 429) this.say('Spotify asked to slow down. Try again in a minute');
     else this.say('Spotify: ' + (msg || ('error ' + r.st)));
     return true;
@@ -1581,7 +1581,8 @@ class Component extends DCLogic {
     const h = this.host();
     this.say('Starting on Spotify…');
     new Promise((res) => { const id = ++this.sp.n; this.sp.cbs[id] = res; h.spotifyPlay(id, JSON.stringify(body)); })
-      .then((r) => { if (this.spProblem(r)) this.setState({ playing: false }); else this.setState({ toast: '' }); setTimeout(() => this.spPoll(), 700); });
+      .then((r) => { if (r.st === -1) return; // a newer press took over
+        if (this.spProblem(r)) this.setState({ playing: false }); else this.setState({ toast: '' }); setTimeout(() => this.spPoll(), 700); });
   }
   spSkip(n) {
     let p = Promise.resolve();
@@ -2590,6 +2591,7 @@ class Component extends DCLogic {
       muPickOn: !!s.pick, pickHead: s.pick === 'loading' ? 'LOADING YOUR PLAYLISTS…' : 'ADD “' + ((s.np && s.np.title) || '').toUpperCase() + '” TO',
       pickList: Array.isArray(s.pick) ? s.pick.map((p, i) => ({ id: 'mu-pick-' + i, name: p.name, sub: p.sub, art: p.img ? 'center / cover url("' + p.img + '")' : this.grad(this.spColors(p.id)), onClick: () => this.spAddTo(p) })) : [],
       muBack: () => this.closeOverlay('music'),
+      muOpenSpotify: () => { const h = this.host(); if (h) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); } else this.say('Opens the Spotify app on the TV'); },
       playDisc: () => this.playFocused(), flipDisc: () => this.flipDisc(),
       playDiscLabel: fdPlaying ? 'Pause' : (fdisc.none ? 'Refresh' : fdisc.type === 'artist' ? 'Play artist' : fdisc.kind === 'SONG' ? 'Play song' : (fdisc.year ? 'Play album' : 'Play playlist')),
       playDiscAria: (fdPlaying ? 'Pause ' : 'Play ') + fdisc.title,

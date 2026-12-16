@@ -61,6 +61,9 @@ public class Host {
     private final MainActivity act;
     private final AudioManager audio;
     private final ExecutorService net = Executors.newFixedThreadPool(3);
+    /** Spotify plays: their own thread, so a long wait for the TV's Spotify never blocks the calls above. */
+    private final ExecutorService play = Executors.newSingleThreadExecutor();
+    private final java.util.concurrent.atomic.AtomicInteger playGen = new java.util.concurrent.atomic.AtomicInteger();
 
     Host(MainActivity act) {
         this.act = act;
@@ -201,28 +204,36 @@ public class Host {
 
     /**
      * Plays on this TV: body is the JSON for Spotify's "start playback" call.
-     * If the TV's Spotify app isn't running, opens it so it shows up as a
-     * device, starts playback there, then comes back to TV Home.
+     * If the TV's Spotify app isn't showing up as a device, opens it so it
+     * does, starts playback there, then comes back to TV Home.
+     *
+     * Plays run on their own thread, one at a time, so waiting for Spotify
+     * never holds up the music screen's other calls. A newer press takes over
+     * from an older one, which is answered with status -1. Waiting gives up
+     * after about 12 seconds (status 404: Spotify on the TV isn't ready, most
+     * likely signed out).
      */
     @JavascriptInterface
     public void spotifyPlay(final int id, final String body) {
-        net.execute(() -> {
+        final int mine = playGen.incrementAndGet();
+        play.execute(() -> {
+            if (mine != playGen.get()) { answer(id, -1, ""); return; }
             boolean opened = false;
             String dev = Spotify.pickDevice(act);
             if (dev == null) {
                 opened = wakeSpotify();
-                dev = waitForDevice();
-                // Come back as soon as Spotify is ready: Android only lets an app
-                // return to the front by itself for a few seconds after leaving it.
+                dev = waitForDevice(mine);
                 if (opened) comeBack();
             }
+            if (mine != playGen.get()) { answer(id, -1, ""); return; }
             if (dev == null) { answer(id, 404, "{\"error\":\"no device\"}"); return; }
             Object[] r = Spotify.call(act, "PUT", "/me/player/play?device_id=" + dev, body);
             if ((int) r[0] == 404 && !opened) {
                 // The device was listed but has gone to sleep: wake the app and try again.
                 opened = wakeSpotify();
-                dev = waitForDevice();
+                dev = waitForDevice(mine);
                 if (opened) comeBack();
+                if (mine != playGen.get()) { answer(id, -1, ""); return; }
                 if (dev != null) r = Spotify.call(act, "PUT", "/me/player/play?device_id=" + dev, body);
             }
             answer(id, (int) r[0], (String) r[1]);
@@ -236,9 +247,11 @@ public class Host {
         return true;
     }
 
-    private String waitForDevice() {
-        for (int k = 0; k < 30; k++) {
-            sleep(k < 10 ? 600 : 1200);
+    /** Up to about 12 seconds for the TV's Spotify to show up; stops early if a newer press came in. */
+    private String waitForDevice(int mine) {
+        for (int k = 0; k < 16; k++) {
+            sleep(k < 8 ? 600 : 900);
+            if (mine != playGen.get()) return null;
             String d = Spotify.pickDevice(act);
             if (d != null) return d;
         }
