@@ -95,11 +95,12 @@ a{color:#141418}a:hover{color:#3a3a42}
 .dk-stage{position:absolute;inset:0;z-index:1;pointer-events:none}
 .dk-row{position:absolute;left:780px;top:600px;width:0;height:0}
 .dk{position:absolute;left:-200px;top:-200px;width:400px;height:400px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.23,1,.32,1),ease;will-change:transform}
-.dk-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1)}
+.dk-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.77,0,.175,1)}
 .dk-flip.flipped{transform:rotateY(180deg)}
-.dk.grp::before,.dk.grp::after{content:'';position:absolute;inset:0;border-radius:2px;background:var(--mpill);border:2px solid var(--mpline);box-sizing:border-box;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.dk.grp::before,.dk.grp::after{transition:transform .2s cubic-bezier(.23,1,.32,1)}
-@media (prefers-reduced-motion: reduce){.dk{transition-property:opacity!important}.msaver .dk-row{animation:none}}
+.dk.grp::before,.dk.grp::after{content:'';position:absolute;inset:0;border-radius:2px;background:var(--mpill);border:2px solid var(--mpline);box-sizing:border-box;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.msh2 .rise{animation-duration:.45s}
+@media (prefers-reduced-motion: reduce){.dk{transition-property:opacity!important}.msaver .dk-row{animation:none}.dk-flip{transition-duration:.01s}.msh2 .rise{animation-name:mfade}}
+@keyframes mfade{from{opacity:0}}
 .dk.grp::before{transform:translate3d(52px,-40px,-2px)}
 .dk.grp::after{transform:translate3d(26px,-20px,-1px)}
 .dk-face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2px}
@@ -117,7 +118,8 @@ a{color:#141418}a:hover{color:#3a3a42}
 .st .pl.pnl:hover{background:var(--mpill);color:var(--mink)}
 .st .pl.seek{justify-content:flex-start}
 .st .pl.sm{height:34px;padding:0 10px;border-radius:8px;font-size:11px;letter-spacing:.06em}
-.mui{transition:opacity 1.2s ease}
+.mui{transition:opacity .2s ease}
+.msaver .mui{transition:opacity 1.2s ease}
 .msaver .mui{opacity:0!important;pointer-events:none}
 .msaver .dk-row{animation:mudrift 60s ease-in-out infinite alternate}
 @keyframes mudrift{to{transform:translate(-472px,368px)}}
@@ -1146,8 +1148,8 @@ class Component extends DCLogic {
     setTimeout(() => {
       this.pending = 'mt-' + t;
       this.setState({ mtab: t, flight: 'pre', muExp: null });
-      setTimeout(() => this.setState({ flight: null }), 60);
-    }, 420);
+      setTimeout(() => this.setState({ flight: null }), 40);
+    }, 260);
   }
   flipDisc() { const s = this.state, key = s.mtab + ':' + this.curDi(); this.setState({ flipped: s.flipped === key ? null : key }); }
   playFocused() {
@@ -2716,9 +2718,9 @@ class Component extends DCLogic {
       let op = onSide ? 1 : (off < -7 || off > 16 ? 0 : (off > 13 ? 0.5 : 1));
       // Moving along the line happens many times a minute, so it is quick.
       let delay = 0, dur = '0.3s, 0.2s';
-      if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.max(0, off + 5) * 22; dur = '0.45s, 0.4s'; }
+      if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.min(8, Math.max(0, off + 5)) * 20; dur = '0.22s, 0.18s'; }
       else if (s.flight === 'pre') { tf = at(off + 9, 0); op = 0; dur = '0s, 0s'; }
-      else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 5) * 35; dur = '0.8s, 0.5s'; }
+      else if (this.lastFlight === 'pre') { delay = Math.min(8, Math.max(0, off + 5)) * 40; dur = '0.4s, 0.25s'; }
       if (d.grpM !== undefined && !s.flight) {
         if (ex === 'pre') { if (d.grpM > 0) op = 0; dur = '0s, 0s'; }
         else if (ex === 'closing') { if (d.grpM > 0) op = 0; delay = Math.min(8, gN - 1 - d.grpM) * 20; dur = '0.25s, 0.2s'; }
