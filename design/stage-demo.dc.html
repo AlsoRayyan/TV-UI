@@ -94,10 +94,12 @@ a{color:#141418}a:hover{color:#3a3a42}
 .night .msh{--mbg:#0E0E11;--mink:#F2F2F5;--msub:#9A9AA4;--mrule:rgba(255,255,255,0.14);--mchip:rgba(255,255,255,0.08)}
 .dk-stage{position:absolute;inset:0;z-index:1;pointer-events:none}
 .dk-row{position:absolute;left:780px;top:600px;width:0;height:0}
-.dk{position:absolute;left:-200px;top:-200px;width:400px;height:400px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.22,1,.36,1),ease;will-change:transform}
+.dk{position:absolute;left:-200px;top:-200px;width:400px;height:400px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.23,1,.32,1),ease;will-change:transform}
 .dk-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1)}
 .dk-flip.flipped{transform:rotateY(180deg)}
 .dk.grp::before,.dk.grp::after{content:'';position:absolute;inset:0;border-radius:2px;background:var(--mpill);border:2px solid var(--mpline);box-sizing:border-box;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.dk.grp::before,.dk.grp::after{transition:transform .2s cubic-bezier(.23,1,.32,1)}
+@media (prefers-reduced-motion: reduce){.dk{transition-property:opacity!important}.msaver .dk-row{animation:none}}
 .dk.grp::before{transform:translate3d(52px,-40px,-2px)}
 .dk.grp::after{transform:translate3d(26px,-20px,-1px)}
 .dk-face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2px}
@@ -1676,7 +1678,7 @@ class Component extends DCLogic {
     this.pending = 'mu-disc';
     this.setState({ muExp: 'closing', di: Object.assign({}, s.di, { now: di }), flipped: null });
     clearTimeout(this.expT);
-    this.expT = setTimeout(() => { this.pending = 'mu-disc'; this.setState({ muExp: null, di: Object.assign({}, this.state.di, { now: gi }) }); }, 560);
+    this.expT = setTimeout(() => { this.pending = 'mu-disc'; this.setState({ muExp: null, di: Object.assign({}, this.state.di, { now: gi }) }); }, 260 + Math.min(8, n - 1) * 20);
   }
   spShelf(tab) {
     const sp = this.sp;
@@ -2691,12 +2693,16 @@ class Component extends DCLogic {
     const discs = [], keys = {};
     const ex = s.mtab === 'now' ? s.muExp : null, exHalf = ex === 'pre' || ex === 'closing';
     const g0 = exHalf ? shelfL.findIndex((d) => d.grpM === 0) : -1, gN = g0 >= 0 ? shelfL[g0].grpN : 0;
+    const gC = s.mtab === 'now' && !ex ? shelfL.findIndex((d) => d.isGroup) : -1;
+    // The folded album sits apart from the line, as a pile on the right.
+    // Picking it leaves the line where it was; opening it sends its songs
+    // flying from the pile into the line.
+    const side = (lift) => 'translate(' + Math.round(760 - lift * 0.5) + 'px, ' + Math.round(40 - lift) + 'px) skewY(10deg) scaleX(0.8)';
+    const lc = g0 >= 0 ? g0 - 1 : (gC >= 0 && cdi >= gC ? gC - 1 : cdi);
     shelfL.forEach((d, i) => {
-      // While the album opens or folds, its songs sit on the album's spot
-      // and everything after them sits where it was before it opened.
-      const li = g0 < 0 ? i : (d.grpM !== undefined ? g0 : (i > g0 ? i - (gN - 1) : i));
-      const lc = g0 < 0 ? cdi : (cdi >= g0 + gN ? cdi - (gN - 1) : Math.min(cdi, g0));
-      const off = li - lc, act = i === cdi;
+      const onSide = (gC >= 0 && i === gC) || (g0 >= 0 && d.grpM !== undefined);
+      const li = g0 < 0 ? i : (i > g0 + gN - 1 ? i - gN : i);
+      const off = onSide ? 0 : li - lc, act = i === cdi;
       if (off < -9 || off > 18) return;
       let key = s.mtab + ':' + (d.id || i);
       if (keys[key]) key += ':' + i;
@@ -2706,16 +2712,17 @@ class Component extends DCLogic {
       // played, in front) to the top right (coming next, behind). The
       // picked cover lifts out of the line. Flat 2D moves only.
       const at = (k, lift) => 'translate(' + Math.round(k * 118 - lift * 0.5) + 'px, ' + Math.round(-k * 92 - lift) + 'px) skewY(10deg) scaleX(0.8)';
-      let tf = at(off, act ? 48 : 0);
-      let op = off < -7 || off > 16 ? 0 : (off > 13 ? 0.5 : 1);
-      let delay = 0, dur = '0.6s, 0.4s';
+      let tf = onSide ? side(act ? 36 : 0) : at(off, act ? 48 : 0);
+      let op = onSide ? 1 : (off < -7 || off > 16 ? 0 : (off > 13 ? 0.5 : 1));
+      // Moving along the line happens many times a minute, so it is quick.
+      let delay = 0, dur = '0.3s, 0.2s';
       if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.max(0, off + 5) * 22; dur = '0.45s, 0.4s'; }
       else if (s.flight === 'pre') { tf = at(off + 9, 0); op = 0; dur = '0s, 0s'; }
       else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 5) * 35; dur = '0.8s, 0.5s'; }
       if (d.grpM !== undefined && !s.flight) {
-        if (ex === 'pre') { if (d.grpM > 0) { op = 0; dur = '0s, 0s'; } }
-        else if (ex === 'closing') { if (d.grpM > 0) { op = 0; delay = (gN - 1 - d.grpM) * 14; dur = '0.45s, 0.35s'; } }
-        else if (this.lastExp === 'pre') { delay = d.grpM * 32; dur = '0.75s, 0.45s'; }
+        if (ex === 'pre') { if (d.grpM > 0) op = 0; dur = '0s, 0s'; }
+        else if (ex === 'closing') { if (d.grpM > 0) op = 0; delay = Math.min(8, gN - 1 - d.grpM) * 20; dur = '0.25s, 0.2s'; }
+        else if (this.lastExp === 'pre') { delay = Math.min(10, d.grpM) * 40; dur = '0.45s, 0.25s'; }
       }
       const isNow = !!d.isNow || (s.pd.tab === s.mtab && s.pd.i === i && !!s.np);
       const names = d.tracks.map((x) => x[0]);
