@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Spotify app's Client ID (developer.spotify.com, app "TV Home"). Not a
+         secret: sign-in uses PKCE, so the app holds no client secret. Its
+         Redirect URI must be http://127.0.0.1:8888/callback. -->
+    <string name="spotify_client_id" translatable="false">b6c1a784d2b346d2ad23b3228f4c6bf8</string>
+</resources>

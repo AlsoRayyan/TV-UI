@@ -1,0 +1,16 @@
+<!doctype html><meta name="viewport" content="width=device-width">
+<title>Video</title>
+<style>html,body{margin:0;height:100%;background:#000}video{width:100%;height:100%}</style>
+<!-- OK on the page asks for full screen; the page reports the video's state to the server log every second. -->
+<video id="v" src="clip.mp4" autoplay muted loop playsinline></video>
+<script>
+const v = document.getElementById('v');
+document.body.addEventListener('click', () => { (v.requestFullscreen || v.webkitRequestFullscreen).call(v); });
+// Like real web players: Space plays/pauses, arrows skip.
+document.addEventListener('keydown', (e) => {
+  if (e.key === ' ') { e.preventDefault(); if (v.paused) v.play(); else v.pause(); }
+  if (e.key === 'ArrowRight') v.currentTime += 10;
+  if (e.key === 'ArrowLeft') v.currentTime -= 10;
+});
+setInterval(() => fetch('/log?paused=' + v.paused + '&t=' + Math.round(v.currentTime) + '&fs=' + !!document.fullscreenElement).catch(() => {}), 1000);
+</script>
