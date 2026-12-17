@@ -13,7 +13,8 @@ final class PopupGuard {
     static final long GRACE_MS = 3000, NOTE_MS = 5000;
 
     private String grantSite, confirmLink;
-    private long confirmAt;
+    private long confirmAt, confirmSiteAt;
+    private String confirmSite;
     private long grantUntil = -1, redirectUntil = -1, lastNote = Long.MIN_VALUE / 2;
 
     /** The user typed this address (or a bare domain) in the address bar. */
@@ -55,6 +56,21 @@ final class PopupGuard {
         boolean again = link.equals(confirmLink) && now - confirmAt <= NOTE_MS;
         confirmLink = again ? null : link;
         confirmAt = now;
+        return again;
+    }
+
+    /**
+     * A jump to another site that a page's script made after the user pressed
+     * OK (not on a real link). The first is held; pressing OK again and landing
+     * on the same site within 5 s lets it through. Ad jumps change site each time.
+     */
+    boolean confirmMain(String to, long now) {
+        String site = Sites.site(to);
+        if (site == null) return false;
+        boolean again = site.equals(confirmSite) && now - confirmSiteAt <= NOTE_MS;
+        confirmSite = again ? null : site;
+        confirmSiteAt = now;
+        if (again) redirectUntil = now + GRACE_MS;
         return again;
     }
 

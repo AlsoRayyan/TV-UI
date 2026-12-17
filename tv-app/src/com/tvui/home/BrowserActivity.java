@@ -220,6 +220,12 @@ public class BrowserActivity extends Activity {
         long now = SystemClock.uptimeMillis();
         if (isWeb && gesture && recentTap()) guard.tapped(tappedLink(), now);
         if (isWeb && (blockingOff(from) || guard.allowMain(from, to, redirect, now))) return true;
+        if (isWeb && gesture && recentTap()) {
+            // A button that moves to another site by script (many movie sites do this): OK again lets it go.
+            if (guard.confirmMain(to, now)) return true;
+            Toast.makeText(this, "Press OK again to go to " + Sites.site(to), Toast.LENGTH_SHORT).show();
+            return false;
+        }
         blocked(); // other schemes (intent:, market:) are app hand-offs ads use
         return false;
     }
