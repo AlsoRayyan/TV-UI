@@ -28,6 +28,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
@@ -55,6 +56,11 @@ public class BrowserActivity extends Activity {
     private Button pointerBtn, shieldBtn, pinBtn;
     private final PopupGuard guard = new PopupGuard();
     private long lastTap = -1;
+    /** Ad servers, read once in the background from assets/adhosts.txt. */
+    private static volatile AdHosts ads;
+    /** The page's site and whether blocking is on for it (read from the network thread). */
+    private volatile String pageSite;
+    private volatile boolean adsOn = true;
     private final android.os.Handler linkHandler = new android.os.Handler();
     private Cursor cursor;
     private ProgressBar progress;
@@ -129,6 +135,15 @@ public class BrowserActivity extends Activity {
         // Ask sites for their big-screen layout rather than the phone one.
         s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replace(" Mobile", ""));
         web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                // Ads and pop-up scripts never load: an empty answer instead.
+                AdHosts list = ads;
+                String host = r.getUrl().getHost();
+                if (list == null || !adsOn || host == null) return null;
+                if (pageSite != null && pageSite.equals(Sites.site(r.getUrl().toString()))) return null;
+                if (!list.blocked(host)) return null;
+                return new WebResourceResponse("text/plain", "utf-8", new java.io.ByteArrayInputStream(new byte[0]));
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String url = r.getUrl().toString();
                 if (catchLogin(url)) return true;
@@ -174,6 +189,7 @@ public class BrowserActivity extends Activity {
         page.addView(cursor, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
+        loadAds();
         setPointer(true);
         go(getIntent().getStringExtra(EXTRA_Q));
         web.requestFocus();
@@ -220,6 +236,12 @@ public class BrowserActivity extends Activity {
         long now = SystemClock.uptimeMillis();
         if (isWeb && gesture && recentTap()) guard.tapped(tappedLink(), now);
         if (isWeb && (blockingOff(from) || guard.allowMain(from, to, redirect, now))) return true;
+        if (isWeb && gesture && recentTap()) {
+            // A button that moves to another site by script (many movie sites do this): OK again lets it go.
+            if (guard.confirmMain(to, now)) return true;
+            Toast.makeText(this, "Press OK again to go to " + Sites.site(to), Toast.LENGTH_SHORT).show();
+            return false;
+        }
         blocked(); // other schemes (intent:, market:) are app hand-offs ads use
         return false;
     }
@@ -287,7 +309,18 @@ public class BrowserActivity extends Activity {
 
     private void showPin() { pinBtn.setText(pinnedUrl() != null ? "Unpin" : "Pin"); }
 
-    private void showShield() { shieldBtn.setText(blockingOff(web.getUrl()) ? "Blocking off" : "Blocking on"); }
+    private void loadAds() {
+        if (ads != null) return;
+        final android.content.res.AssetManager am = getAssets();
+        new Thread(() -> {
+            try (java.io.Reader in = new java.io.InputStreamReader(am.open("adhosts.txt"), "UTF-8")) { ads = AdHosts.parse(in); }
+            catch (Exception e) { ads = AdHosts.empty(); }
+        }).start();
+    }
+
+    private void showShield() {
+        pageSite = Sites.site(web.getUrl());
+        adsOn = !blockingOff(web.getUrl()); shieldBtn.setText(blockingOff(web.getUrl()) ? "Blocking off" : "Blocking on"); }
 
     private void showUrl(String url) {
         showShield();

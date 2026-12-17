@@ -1353,7 +1353,9 @@ class Component extends DCLogic {
     };
     window.weatherChanged = () => { this.wxRead(); this.forceUpdate(); };
     window.usbChanged = () => { const was = this.usb ? this.usb.drives.length : 0; this.usbRead(); const n = this.usb ? this.usb.drives.length : 0; if (n > was) this.say('USB drive ' + this.usb.drives[n - 1] + ' plugged in'); else if (n < was) this.say('USB drive removed'); else this.forceUpdate(); };
-    window.hostResume = () => { this.wifiRead(); this.usbRead(); this.wxRead(); this.sleepFromHost(); this.forceUpdate(); };
+    // Back from another app or the Home button: count it as a press, so the idle screen doesn't greet you.
+    window.launcherHome = () => { this.lastAct = Date.now(); this.wake(); };
+    window.hostResume = () => { this.lastAct = Date.now(); this.wake(); this.wifiRead(); this.usbRead(); this.wxRead(); this.sleepFromHost(); this.forceUpdate(); };
     this.wifiRead(); this.usbRead(); this.wxRead(); this.sleepFromHost();
   }
   wifiIsCur(w, i) { return this.host() && this.wifi ? !!w.cur : i === this.state.quick.wifi; }

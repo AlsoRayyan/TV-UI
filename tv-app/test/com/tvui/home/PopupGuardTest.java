@@ -32,6 +32,12 @@ public class PopupGuardTest {
         check(!w.allowNewWindowLink("https://ev01.net/a", "https://ad2.com/", 3100), "a different link starts over");
         check(!w.allowNewWindowLink("https://ev01.net/a", "https://ad2.com/", 9000), "second OK after 5 s starts over");
         check(!w.allowNewWindowLink("https://ev01.net/a", null, 9100), "no link never opens");
+        PopupGuard m = new PopupGuard();
+        check(!m.confirmMain("https://watch.ev01.net/m/1", 0), "first OK on a script jump to another site is held");
+        check(m.confirmMain("https://watch.ev01.net/m/2", 2000), "second OK to the same site within 5 s goes");
+        check(!m.confirmMain("https://ads.one.com/", 2100), "a different site starts over");
+        check(!m.confirmMain("https://ads.two.com/", 2200), "ad sites that change every time never go");
+        check(!m.confirmMain("https://ads.two.com/", 8000), "too late starts over");
         PopupGuard n = new PopupGuard();
         check(n.noteDue(0) && !n.noteDue(3000) && n.noteDue(5001), "note throttle");
         Check.done();
