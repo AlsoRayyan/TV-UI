@@ -13,6 +13,14 @@ mkdir -p build/gen build/obj build/dex
 
 python3 make_web.py          # the launcher page, from design/stage-demo.dc.html
 python3 make_icons.py
+# The browser's ad blocker: a public list of ad, pop-up and tracking servers
+# (StevenBlack/hosts). Without the internet the app still builds, just with no list.
+if curl -fsSL --max-time 60 https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts -o build/hosts.txt; then
+  awk '$1=="0.0.0.0" && $2!="0.0.0.0" {print $2}' build/hosts.txt > assets/adhosts.txt
+  echo "ad list: $(wc -l < assets/adhosts.txt) servers"
+else
+  echo "warning: no ad list (offline)"; : > assets/adhosts.txt
+fi
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/unsigned.apk -I "$JAR" --manifest AndroidManifest.xml -A assets \
   --java build/gen build/res.zip --min-sdk-version 24 --target-sdk-version 28 \
