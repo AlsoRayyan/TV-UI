@@ -92,26 +92,41 @@ a{color:#141418}a:hover{color:#3a3a42}
 .shift{transition:transform 4s ease-in-out}
 .msh{--mbg:#EFEEEB;--mink:#111114;--msub:#6E6E76;--mrule:rgba(17,17,20,0.14);--mchip:rgba(17,17,20,0.06)}
 .night .msh{--mbg:#0E0E11;--mink:#F2F2F5;--msub:#9A9AA4;--mrule:rgba(255,255,255,0.14);--mchip:rgba(255,255,255,0.08)}
-.dk-stage{position:absolute;inset:0;perspective:2400px;perspective-origin:1060px 500px;pointer-events:none}
-.dk-row{position:absolute;left:1060px;top:520px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(16deg) rotateY(-30deg)}
-.dk{position:absolute;left:-290px;top:-290px;width:580px;height:580px;border-radius:50%;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.2,1.18,.32,1),ease;will-change:transform}
-.dk-hov,.dk-tilt,.dk-flip{position:absolute;inset:0;border-radius:50%;transform-style:preserve-3d}
-.dk-hov{transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
-.dk[data-mnav="0"]:hover .dk-hov{transform:translateY(-18px) scale(1.04)}
-.dk-tilt{transition:transform .5s cubic-bezier(.2,.9,.3,1)}
-.dk-flip{transition:transform 1.05s cubic-bezier(.3,1.25,.4,1)}
+.dk-stage{position:absolute;inset:0;z-index:1;pointer-events:none}
+.dk-row{position:absolute;left:780px;top:600px;width:0;height:0}
+.dk{position:absolute;left:-200px;top:-200px;width:400px;height:400px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.22,1,.36,1),ease;will-change:transform}
+.dk-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1)}
 .dk-flip.flipped{transform:rotateY(180deg)}
-.dk-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 40px 80px rgba(20,20,30,0.22),0 6px 18px rgba(20,20,30,0.12);transition:box-shadow .3s ease}
-.dk-face.back{transform:rotateY(180deg);background:conic-gradient(from 40deg,#E4E7EC,#F4DCE8,#DDF1EE,#F2EFD4,#E1E4F3,#E4E7EC);color:#16161A}
-.dk:focus .dk-face{box-shadow:0 0 0 6px var(--mink),0 50px 100px rgba(20,20,30,0.3)}
-.dk-art{position:absolute;inset:0;border-radius:50%}
-.dk-art.spin{animation:dkspin 14s linear infinite}
-.dk-art.spin.paused{animation-play-state:paused}
-@keyframes dkspin{to{transform:rotate(360deg)}}
-.dk-groove{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,0.07) 0 1px,rgba(0,0,0,0) 1px 5px)}
-.dk-sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 200deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,0.34) 40deg,rgba(255,255,255,0) 90deg,rgba(255,255,255,0) 180deg,rgba(255,255,255,0.22) 230deg,rgba(255,255,255,0) 280deg)}
-.dk-hub{position:absolute;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,0.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.6)}
-.dk-hole{position:absolute;left:43%;top:43%;width:14%;height:14%;border-radius:50%;background:var(--mbg);box-shadow:inset 0 2px 6px rgba(0,0,0,0.25)}
+.dk-face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2px}
+.dk-face.back{transform:rotateY(180deg);background:#FFFFFF;color:#16161A;text-align:left}
+.dk:focus{outline:none}
+.dk:focus .dk-face{box-shadow:0 0 0 4px var(--mink)}
+.dk-cap{position:absolute;left:0;bottom:100%;margin-bottom:14px;display:flex;gap:10px;align-items:baseline;white-space:nowrap;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--mink);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.dk-cap b{font-weight:700}
+.dk-cap span{font-weight:500;color:var(--msub)}
+.msh2{--mbg:#F3F3F1;--mink:#111114;--msub:#7A7A82;--mrule:rgba(17,17,20,0.16);--mchip:rgba(17,17,20,0.06);--mpill:#E6E6E3;--mpon:#FFFFFF;--mpline:rgba(17,17,20,0.12)}
+.msh2.mdark{--mbg:#0D0D0F;--mink:#F2F2F5;--msub:#8C8C96;--mrule:rgba(255,255,255,0.18);--mchip:rgba(255,255,255,0.07);--mpill:#1D1D21;--mpon:#2C2C32;--mpline:rgba(255,255,255,0.16)}
+.st .pl{height:44px;padding:0 16px;border-radius:10px;background:var(--mpill);color:var(--mink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;box-sizing:border-box;transition:background .2s ease,color .2s ease}
+.st .pl:focus,.st .pl:hover{background:var(--mink);color:var(--mbg);outline:none}
+.st .pl.dark{background:var(--mink);color:var(--mbg)}
+.st .pl.pnl:hover{background:var(--mpill);color:var(--mink)}
+.st .pl.seek{justify-content:flex-start}
+.st .pl.sm{height:34px;padding:0 10px;border-radius:8px;font-size:11px;letter-spacing:.06em}
+.mui{transition:opacity 1.2s ease}
+.msaver .mui{opacity:0!important;pointer-events:none}
+.msaver .dk-row{animation:mudrift 60s ease-in-out infinite alternate}
+@keyframes mudrift{to{transform:translate(-472px,368px)}}
+.lyr{font-size:22px;font-weight:600;line-height:1.25;color:var(--msub);opacity:.75;transition:color .3s ease,opacity .3s ease}
+.lyr.past{opacity:.4}
+.lyr.lnow{color:var(--mink);opacity:1;font-size:30px;font-weight:700}
+.st .pl.seek:focus .seekfill,.st .pl.seek:hover .seekfill{background:var(--mbg)!important}
+.seekdot{position:absolute;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--mbg);display:none}
+.pl.seek:focus .seekdot{display:block}
+.st .pl.dark:focus,.st .pl.dark:hover{box-shadow:0 0 0 3px rgba(17,17,20,0.25)}
+.st .plt{height:36px;padding:0 14px;border-radius:9px;background:var(--mpill);color:var(--msub);font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;transition:background .2s ease,color .2s ease}
+.st .plt sup{margin-left:4px;font-size:9px}
+.st .plt.on2{color:var(--mink);background:var(--mpon);box-shadow:0 0 0 1px var(--mpline)}
+.st .plt:focus,.st .plt:hover{background:var(--mink);color:var(--mbg);outline:none}
 .scrib{position:absolute;left:-46px;top:-46px;width:672px;height:672px;overflow:visible;pointer-events:none;display:none;color:var(--mink)}
 .dk:hover .scrib,.dk:focus .scrib{display:block}
 .scrib path{fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:scribDraw .62s cubic-bezier(.4,0,.2,1) forwards,boil .3s steps(1) infinite}
@@ -173,7 +188,7 @@ a{color:#141418}a:hover{color:#3a3a42}
 @media (prefers-reduced-motion: reduce){.mv,.bar,.dock,.slider,.res,.bgfade{transition:none}.eq span,.pop,.toast,.drift{animation:none}}
 </style>
 </helmet>
-<div class="{{ rootCls }}" data-st-root="1" tabIndex="0" onKeyDown="{{ onKey }}" onPointerMove="{{ onAct }}" onPointerDown="{{ onAct }}" onWheel="{{ onWheel }}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; overflow: clip; color: var(--ink); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<div class="{{ rootCls }}" data-st-root="1" tabIndex="0" onKeyDown="{{ onKey }}" onKeyUp="{{ onKeyUp }}" onPointerMove="{{ onAct }}" onPointerDown="{{ onAct }}" onWheel="{{ onWheel }}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; overflow: clip; color: var(--ink); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
 
   <div class="bgfade" aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, var(--bgA) 0%, var(--bgB) 46%, var(--bgC) 74%, var(--bgD) 100%)"></div>
   <div aria-hidden="true" style="position: absolute; left: -10%; right: -10%; top: 70%; height: 40%; background: radial-gradient(60% 50% at 50% 0%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%)"></div>
@@ -262,10 +277,7 @@ a{color:#141418}a:hover{color:#3a3a42}
         <span style="font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px">{{ npTitle }}</span>
         <span style="flex: 1 1 auto; font-size: 16px; color: #C4C4CE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ npArtist }}</span>
         <span style="font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums">{{ npTime }}</span>
-        <span aria-hidden="true" style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: {{ npColor }}; color: {{ npBadgeFg }}; display: flex; align-items: center; justify-content: center">
-          <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
-          <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></sc-if>
-        </span>
+        <span aria-hidden="true" style="flex: 0 0 auto; width: 38px; height: 38px"></span>
       </span>
       <sc-if value="{{ npOpen }}" hint-placeholder-val="{{ false }}">
         <span style="display: flex; align-items: center; gap: 12px; width: 100%; padding-right: 14px; box-sizing: border-box">
@@ -273,6 +285,10 @@ a{color:#141418}a:hover{color:#3a3a42}
           <span style="font-size: 14px; color: #C4C4CE">{{ npHint }}</span>
         </span>
       </sc-if>
+    </button>
+    <button type="button" class="{{ ppCls }}" data-id="np-pp" data-nav="1" aria-label="{{ ppAria }}" onClick="{{ ppClick }}" onFocus="{{ ppFocus }}" onPointerEnter="{{ ppEnter }}" style="position: absolute; left: {{ ppX }}px; top: {{ ppY }}px; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: {{ npColor }}; color: {{ npBadgeFg }}; display: flex; align-items: center; justify-content: center; z-index: 7; transition: left .32s cubic-bezier(.2,.9,.25,1.15), top .32s cubic-bezier(.2,.9,.25,1.15)">
+      <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+      <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></sc-if>
     </button>
   </sc-if>
 
@@ -668,110 +684,31 @@ a{color:#141418}a:hover{color:#3a3a42}
   </sc-if>
 
   <sc-if value="{{ isMusic }}" hint-placeholder-val="{{ false }}">
-    <div class="{{ musicCls }}" role="dialog" aria-modal="true" aria-label="Music, playing from Spotify" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; z-index: 20; background: var(--mbg); color: var(--mink); overflow: hidden; transition: background .6s ease">
-      <div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(120,120,130,0.16) 1px, transparent 1.4px); background-size: 28px 28px; opacity: 0.6"></div>
-      <div aria-hidden="true" style="position: absolute; left: 640px; top: 120px; width: 1000px; height: 800px; border-radius: 50%; background: {{ mc.c0 }}; filter: blur(140px); opacity: 0.16; transition: background 1.2s ease"></div>
-
-      <div class="rise d1" style="position: absolute; left: 120px; right: 120px; top: 56px; height: 64px; display: flex; align-items: center; justify-content: space-between">
-        <button type="button" class="mx" data-mnav="1" data-id="mu-back" aria-label="Back to Home" onClick="{{ muBack }}" onPointerEnter="{{ hoverFocus }}" style="height: 56px; padding: 0 24px 0 18px; border-radius: 28px; background: var(--mchip); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Home
-        </button>
-        <div role="tablist" aria-label="Library" style="display: flex; align-items: center; gap: 34px">
-          <sc-for list="{{ mtabs }}" as="t" hint-placeholder-count="3">
-            <button type="button" role="tab" aria-selected="{{ t.sel }}" class="{{ t.cls }}" data-mnav="1" data-id="{{ t.id }}" onClick="{{ t.onClick }}" onPointerEnter="{{ hoverFocus }}">{{ t.label }}<span class="mtabU" aria-hidden="true"></span></button>
-          </sc-for>
-        </div>
-        <span style="display: flex; align-items: center; gap: 26px; font-size: 19px; color: var(--msub)">
-          <span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #1ED760"></span>Spotify</span>
-          <span style="font-variant-numeric: tabular-nums">{{ mCount }}</span>
-          <span style="font-size: 26px; font-weight: 600; color: var(--mink); font-variant-numeric: tabular-nums">{{ clock }}</span>
-        </span>
-      </div>
-
-      <sc-if value="{{ muSearchOn }}" hint-placeholder-val="{{ false }}">
-        <label style="position: absolute; left: 120px; top: 150px; width: 560px; height: 64px; border-radius: 32px; background: var(--mchip); display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--msub)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-          <input type="text" data-mnav="1" data-id="mu-search" aria-label="Search Spotify" placeholder="Songs, artists, albums, playlists" value="{{ muQ }}" onInput="{{ muQInput }}" onPointerEnter="{{ hoverFocus }}" autocomplete="off" spellcheck="false" style="flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--mink); font: inherit; font-size: 22px">
-        </label>
-      </sc-if>
-
-      <sc-if value="{{ infoA }}" hint-placeholder-val="{{ true }}">
-        <div class="{{ infoCls }}" style="position: absolute; left: 120px; top: 250px; width: 470px; display: flex; flex-direction: column">
-          <span class="mk"><span class="mkI k1" style="font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span></span>
-          <span class="mk" style="margin-top: 14px"><span class="mkI k2" style="font-family: 'Instrument Serif', Georgia, serif; font-size: 96px; line-height: 0.98; letter-spacing: -0.01em">{{ fd.title }}</span></span>
-          <div style="margin-top: 40px; display: flex; flex-direction: column">
-            <sc-for list="{{ fd.rows }}" as="r" hint-placeholder-count="3">
-              <div style="display: flex; flex-direction: column; padding-bottom: 18px">
-                <span class="rule"></span>
-                <span style="margin-top: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 20px">
-                  <span class="mk"><span class="mkI k3" style="font-size: 15px; color: var(--msub)">{{ r.label }}</span></span>
-                  <span class="mk"><span class="mkI k4" style="font-size: 24px; font-weight: 500; text-align: right">{{ r.value }}</span></span>
-                </span>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-      <sc-if value="{{ infoB }}" hint-placeholder-val="{{ false }}">
-        <div class="{{ infoCls }}" style="position: absolute; left: 120px; top: 250px; width: 470px; display: flex; flex-direction: column">
-          <span class="mk"><span class="mkI k1" style="font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span></span>
-          <span class="mk" style="margin-top: 14px"><span class="mkI k2" style="font-family: 'Instrument Serif', Georgia, serif; font-size: 96px; line-height: 0.98; letter-spacing: -0.01em">{{ fd.title }}</span></span>
-          <div style="margin-top: 40px; display: flex; flex-direction: column">
-            <sc-for list="{{ fd.rows }}" as="r" hint-placeholder-count="3">
-              <div style="display: flex; flex-direction: column; padding-bottom: 18px">
-                <span class="rule"></span>
-                <span style="margin-top: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 20px">
-                  <span class="mk"><span class="mkI k3" style="font-size: 15px; color: var(--msub)">{{ r.label }}</span></span>
-                  <span class="mk"><span class="mkI k4" style="font-size: 24px; font-weight: 500; text-align: right">{{ r.value }}</span></span>
-                </span>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-
-      <div class="{{ infoBtnCls }}" style="position: absolute; left: 120px; top: 720px; display: flex; gap: 14px">
-        <button type="button" class="mx" data-mnav="1" data-id="mu-playdisc" aria-label="{{ playDiscAria }}" onClick="{{ playDisc }}" onPointerEnter="{{ hoverFocus }}" style="height: 60px; padding: 0 28px 0 22px; border-radius: 30px; background: var(--mink); color: var(--mbg); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ playDiscIcon }}"></path></svg>{{ playDiscLabel }}
-        </button>
-        <button type="button" class="mx" data-mnav="1" data-id="mu-flip" aria-label="{{ flipAria }}" onClick="{{ flipDisc }}" onPointerEnter="{{ hoverFocus }}" style="height: 60px; padding: 0 26px; border-radius: 30px; background: var(--mchip); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"></path></svg>{{ flipLabel }}
-        </button>
-      </div>
+    <div class="{{ musicCls }}" role="dialog" aria-modal="true" aria-label="Music, playing from Spotify" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; z-index: 20; background: var(--mbg); color: var(--mink); overflow: hidden">
 
       <div class="dk-stage" aria-hidden="false">
         <div class="dk-row">
-          <sc-for list="{{ discs }}" as="d" hint-placeholder-count="6">
-            <button type="button" class="dk" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerMove="{{ d.onMove }}" onPointerLeave="{{ d.onLeave }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; visibility: {{ d.vis }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}">
-              <span class="dk-hov">
-                <svg class="scrib" viewBox="0 0 672 672" aria-hidden="true"><path pathLength="1" d="{{ d.s0 }}"></path><path pathLength="1" d="{{ d.s1 }}"></path><path pathLength="1" d="{{ d.s2 }}"></path></svg>
-                <span class="dk-tilt">
-                  <span class="{{ d.flipCls }}">
-                    <span class="dk-face">
-                      <span class="{{ d.artCls }}" style="background: {{ d.art }}">
-                        <span class="dk-groove"></span>
-                        <span style="position: absolute; left: 0; right: 0; top: 64%; display: flex; flex-direction: column; align-items: center; gap: 6px; color: {{ d.ink }}">
-                          <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 44px; line-height: 1; text-align: center; padding: 0 90px">{{ d.faceTitle }}</span>
-                          <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.16em">{{ d.faceSub }}</span>
-                        </span>
-                      </span>
-                      <span class="dk-sheen"></span>
-                      <span class="dk-hub"></span>
-                      <span class="dk-hole"></span>
+          <sc-for list="{{ discs }}" as="d" hint-placeholder-count="12">
+            <button type="button" class="dk" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}">
+              <sc-if value="{{ d.act }}" hint-placeholder-val="{{ false }}">
+                <span class="dk-cap"><b>{{ d.capA }}</b><span>{{ d.capB }}</span></span>
+              </sc-if>
+              <span class="{{ d.flipCls }}">
+                <span class="dk-face" style="background: {{ d.art }}">
+                  <sc-if value="{{ d.noImg }}" hint-placeholder-val="{{ false }}">
+                    <span style="position: absolute; left: 26px; right: 26px; bottom: 24px; display: flex; flex-direction: column; gap: 6px; color: {{ d.ink }}; text-align: left">
+                      <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 40px; line-height: 1">{{ d.title }}</span>
+                      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em">{{ d.sub }}</span>
                     </span>
-                    <span class="dk-face back">
-                      <span class="dk-groove" style="opacity: 0.5"></span>
-                      <span style="position: absolute; left: 92px; top: 120px; width: 150px; display: flex; flex-direction: column; gap: 9px; font-size: 15px; line-height: 1.15">
-                        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; opacity: 0.6">TRACKS</span>
-                        <sc-for list="{{ d.listA }}" as="x" hint-placeholder-count="4"><span>{{ x }}</span></sc-for>
-                      </span>
-                      <span style="position: absolute; left: 350px; top: 150px; width: 150px; display: flex; flex-direction: column; gap: 9px; font-size: 15px; line-height: 1.15">
-                        <sc-for list="{{ d.listB }}" as="x" hint-placeholder-count="4"><span>{{ x }}</span></sc-for>
-                      </span>
-                      <span style="position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-size: 30px">{{ d.title }}</span>
-                      <span class="dk-hub" style="background: rgba(255,255,255,0.5)"></span>
-                      <span class="dk-hole"></span>
-                    </span>
+                  </sc-if>
+                  <sc-if value="{{ d.isNow }}" hint-placeholder-val="{{ false }}">
+                    <span aria-hidden="true" style="position: absolute; left: 16px; top: 16px; height: 30px; padding: 0 10px; border-radius: 8px; background: #F2F2F0; display: flex; align-items: center; gap: 8px; color: #111114; font-size: 11px; font-weight: 700; letter-spacing: 0.12em"><span class="{{ d.eqCls }}" style="height: 12px; gap: 3px"><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span></span>NOW</span>
+                  </sc-if>
+                </span>
+                <span class="dk-face back">
+                  <span style="position: absolute; left: 30px; right: 30px; top: 28px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.2">
+                    <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.16em; opacity: 0.55">{{ d.backHead }}</span>
+                    <sc-for list="{{ d.listA }}" as="x" hint-placeholder-count="4"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ x }}</span></sc-for>
                   </span>
                 </span>
               </span>
@@ -779,6 +716,70 @@ a{color:#141418}a:hover{color:#3a3a42}
           </sc-for>
         </div>
       </div>
+
+      <div class="mui rise d1" style="position: absolute; z-index: 5; left: 36px; top: 28px; display: flex; gap: 5px">
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-back" aria-label="Back to Home" onClick="{{ muBack }}" onPointerEnter="{{ hoverFocus }}" style="width: 200px">&#8592;&#160; Home &#8801; Music</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-spotify" aria-label="Open the Spotify app" onClick="{{ muOpenSpotify }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">Open Spotify</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-flip" aria-label="{{ flipAria }}" onClick="{{ flipDisc }}" onPointerEnter="{{ hoverFocus }}" style="width: 110px">{{ flipLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-look" aria-label="{{ muLookAria }}" onClick="{{ muLook }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">{{ muLookLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-lyrics" aria-label="{{ muLyrLabel }}. OK turns the words of the song on or off" onClick="{{ muLyr }}" onPointerEnter="{{ hoverFocus }}" style="width: 116px">{{ muLyrLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-speaker" aria-label="Choose where the music plays" onClick="{{ muSpeaker }}" onPointerEnter="{{ hoverFocus }}" style="width: 92px">Speaker</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-sleep" aria-label="Music sleep timer" onClick="{{ muSleep }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">{{ muSleepLabel }}</button>
+      </div>
+      <div class="mui rise d1" style="position: absolute; z-index: 5; right: 36px; top: 32px; display: flex; align-items: flex-start; gap: 14px">
+        <span style="margin-top: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--msub); font-variant-numeric: tabular-nums">{{ clock }}</span>
+        <span aria-hidden="true" style="width: 84px; height: 84px; border-radius: 4px; background: {{ pdisc.art }}"></span>
+      </div>
+
+      <sc-if value="{{ muLyrOn }}" hint-placeholder-val="{{ false }}">
+        <div aria-live="polite" style="position: absolute; z-index: 5; left: 36px; top: 100px; width: 520px; display: flex; flex-direction: column; gap: 6px">
+          <sc-if value="{{ lyr.note }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--msub)">{{ lyr.note }}</span></sc-if>
+          <sc-for list="{{ lyr.rows }}" as="r" hint-placeholder-count="5"><span class="{{ r.cls }}">{{ r.text }}</span></sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ muSearchOn }}" hint-placeholder-val="{{ false }}">
+        <label style="position: absolute; z-index: 5; left: 36px; top: 84px; width: 572px; height: 44px; border-radius: 10px; background: var(--mchip); display: flex; align-items: center; gap: 10px; padding: 0 16px; box-sizing: border-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--msub)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input type="text" data-mnav="1" data-id="mu-search" aria-label="Search Spotify" placeholder="SONGS, ARTISTS, ALBUMS, PLAYLISTS" value="{{ muQ }}" onInput="{{ muQInput }}" onPointerEnter="{{ hoverFocus }}" autocomplete="off" spellcheck="false" style="flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--mink); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.04em">
+        </label>
+      </sc-if>
+
+      <div role="tablist" aria-label="Library" class="mui rise d3" style="position: absolute; z-index: 5; right: 36px; bottom: 36px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+        <sc-for list="{{ mtabs }}" as="t" hint-placeholder-count="5">
+          <button type="button" role="tab" aria-selected="{{ t.sel }}" class="{{ t.cls }}" data-mnav="1" data-id="{{ t.id }}" onClick="{{ t.onClick }}" onPointerEnter="{{ hoverFocus }}">{{ t.label }}<sup>{{ t.n }}</sup></button>
+        </sc-for>
+      </div>
+
+      <div class="mui rise d4" style="position: absolute; z-index: 5; left: 36px; bottom: 36px; display: flex; flex-direction: column; gap: 6px; width: 620px">
+        <div class="pl pnl" style="height: 40px; justify-content: flex-start; gap: 10px; text-transform: none; letter-spacing: 0">
+          <span style="flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span>
+          <span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ fd.title }} <span style="color: var(--msub); font-weight: 500">&#183; {{ fdLine }}</span></span>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <button type="button" class="pl dark" data-mnav="1" data-id="mu-playdisc" aria-label="{{ playDiscAria }}" onClick="{{ playDisc }}" onPointerEnter="{{ hoverFocus }}" style="flex: 1 1 auto">{{ playDiscLabel }}</button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-queue" aria-label="Play this next (or hold OK on a cover)" onClick="{{ muQueue }}" onPointerEnter="{{ hoverFocus }}" style="width: 86px; padding: 0">+ Next</button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-prev" aria-label="Previous" onClick="{{ muPrev }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-play" aria-label="{{ playLabel }}" onClick="{{ muPlay }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0">
+            <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+            <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
+          </button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-next" aria-label="Next" onClick="{{ muNext }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-shuffle" aria-label="Shuffle" aria-pressed="{{ shufPressed }}" onClick="{{ muShuffle }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ muShufC }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-repeat" aria-label="Repeat" aria-pressed="{{ repPressed }}" onClick="{{ muRepeat }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ muRepC }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg></button>
+          <sc-if value="{{ spCtl }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="pl" data-mnav="1" data-id="mu-like" aria-label="{{ likeAria }}" aria-pressed="{{ likePressed }}" onClick="{{ muLike }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ likeColor }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="{{ likeFill }}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+            <button type="button" class="pl" data-mnav="1" data-id="mu-add" aria-label="Add this song to a playlist" onClick="{{ muAdd }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </sc-if>
+        </div>
+        <button type="button" class="pl seek" data-mnav="1" data-id="mu-seek" aria-label="{{ seekAria }}" onClick="{{ muPlay }}" onFocus="{{ seekFocus }}" onBlur="{{ seekFocus }}" onPointerEnter="{{ hoverFocus }}" style="height: 40px; gap: 12px; text-transform: none; letter-spacing: 0">
+          <span style="flex: 0 1 auto; min-width: 0; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ seekLabel }}</span>
+          <span aria-hidden="true" style="position: relative; flex: 1 1 auto; height: 2px; background: var(--mrule)"><span class="seekfill" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ npPct }}%; background: var(--mink)"></span><span class="seekdot" style="left: {{ npPct }}%"></span></span>
+          <span style="flex: 0 0 auto; font-variant-numeric: tabular-nums; opacity: 0.7">{{ npTime }} / {{ mDur }}</span>
+        </button>
+      </div>
+
+      <span class="mui rise d5" style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--msub)">&#8592; &#8594; move &#183; OK plays &#183; Back goes home</span>
 
       <sc-if value="{{ muPickOn }}" hint-placeholder-val="{{ false }}">
         <div role="dialog" aria-label="Add to playlist" style="position: absolute; left: 120px; bottom: 190px; width: 560px; max-height: 620px; overflow: hidden; z-index: 30; border-radius: 30px; padding: 18px; box-sizing: border-box; background: var(--mbg); box-shadow: 0 0 0 1px var(--mrule), 0 30px 60px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 6px">
@@ -792,55 +793,6 @@ a{color:#141418}a:hover{color:#3a3a42}
           </sc-for>
         </div>
       </sc-if>
-
-      <span class="rise d5" style="position: absolute; left: 120px; top: 830px; font-size: 16px; color: var(--msub)">Scroll or &#8592; &#8594; to browse &#183; Enter plays &#183; Space flips the disc &#183; Esc goes back</span>
-
-      <div class="rise d4" style="position: absolute; left: 120px; right: 120px; bottom: 56px; height: 104px; display: flex; flex-direction: column; gap: 16px">
-        <span aria-hidden="true" style="position: relative; height: 3px; border-radius: 2px; background: var(--mrule)">
-          <span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ npPct }}%; border-radius: 2px; background: var(--mink); transition: width 1s linear"></span>
-        </span>
-        <div style="flex: 1 1 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center">
-          <span style="display: flex; align-items: center; gap: 18px; min-width: 0">
-            <span class="{{ miniCls }}" aria-hidden="true" style="position: relative; flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; background: {{ pdisc.art }}"><span style="position: absolute; left: 25px; top: 25px; width: 14px; height: 14px; border-radius: 50%; background: var(--mbg)"></span></span>
-            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
-              <span style="font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ mTitle }}</span>
-              <span style="font-size: 16px; color: var(--msub)">{{ mArtist }} &#183; <span style="font-variant-numeric: tabular-nums">{{ npTime }} / {{ mDur }}</span></span>
-            </span>
-            <sc-if value="{{ spCtl }}" hint-placeholder-val="{{ false }}">
-              <button type="button" class="mx" data-mnav="1" data-id="mu-like" aria-label="{{ likeAria }}" aria-pressed="{{ likePressed }}" onClick="{{ muLike }}" onPointerEnter="{{ hoverFocus }}" style="flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; color: {{ likeColor }}; display: flex; align-items: center; justify-content: center">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="{{ likeFill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
-              </button>
-              <button type="button" class="mx" data-mnav="1" data-id="mu-add" aria-label="Add this song to a playlist" onClick="{{ muAdd }}" onPointerEnter="{{ hoverFocus }}" style="flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; background: var(--mchip); display: flex; align-items: center; justify-content: center">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-              </button>
-            </sc-if>
-          </span>
-          <span style="display: flex; align-items: center; gap: 18px">
-            <button type="button" class="mx" data-mnav="1" data-id="mu-shuffle" aria-label="Shuffle" aria-pressed="{{ shufPressed }}" onClick="{{ muShuffle }}" onPointerEnter="{{ hoverFocus }}" style="width: 52px; height: 52px; border-radius: 50%; color: {{ shufColor }}; display: flex; align-items: center; justify-content: center">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-prev" aria-label="Previous" onClick="{{ muPrev }}" onPointerEnter="{{ hoverFocus }}" style="width: 62px; height: 62px; border-radius: 50%; background: var(--mchip); display: flex; align-items: center; justify-content: center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-play" aria-label="{{ playLabel }}" onClick="{{ muPlay }}" onPointerEnter="{{ hoverFocus }}" style="width: 80px; height: 80px; border-radius: 50%; background: var(--mink); color: var(--mbg); display: flex; align-items: center; justify-content: center">
-              <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
-              <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-next" aria-label="Next" onClick="{{ muNext }}" onPointerEnter="{{ hoverFocus }}" style="width: 62px; height: 62px; border-radius: 50%; background: var(--mchip); display: flex; align-items: center; justify-content: center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-repeat" aria-label="Repeat" aria-pressed="{{ repPressed }}" onClick="{{ muRepeat }}" onPointerEnter="{{ hoverFocus }}" style="width: 52px; height: 52px; border-radius: 50%; color: {{ repColor }}; display: flex; align-items: center; justify-content: center">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg>
-            </button>
-          </span>
-          <span data-wvol="1" style="justify-self: end; display: flex; align-items: center; gap: 14px">
-            <button type="button" class="mx" data-mnav="1" data-id="mu-vdown" aria-label="Volume down" onClick="{{ muVDown }}" onPointerEnter="{{ hoverFocus }}" style="width: 46px; height: 46px; border-radius: 50%; background: var(--mchip); font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center">&#8722;</button>
-            <span aria-hidden="true" style="position: relative; width: 200px; height: 4px; border-radius: 2px; background: var(--mrule)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ volPct }}%; border-radius: 2px; background: var(--mink); transition: width .3s ease"></span></span>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-vup" aria-label="Volume up" onClick="{{ muVUp }}" onPointerEnter="{{ hoverFocus }}" style="width: 46px; height: 46px; border-radius: 50%; background: var(--mchip); font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center">+</button>
-            <span style="width: 40px; font-size: 17px; color: var(--msub); font-variant-numeric: tabular-nums">{{ volText }}</span>
-          </span>
-        </div>
-      </div>
     </div>
   </sc-if>
 
@@ -949,6 +901,8 @@ class Component extends DCLogic {
       web: false, wb: { h: ['start'], i: 0 }, wbZoom: 100, wbPtr: false, wbEditing: false, wbAddr: '', wbCur: { x: 960, y: 560 }, wbLoading: false, wbMarks: ['wikipedia.org'], wbRecent: [],
       mode: null, forceNight: false, toast: '',
       np: { title: 'Hypnotized', artist: 'Fleetwood Mac', src: 'spotify' }, playing: true,
+      muLyrics: (() => { try { return localStorage.getItem('muLyrics') === '1'; } catch (e) { return false; } })(), muSaver: false, muSleep: 'off',
+      muLook: (() => { try { return localStorage.getItem('muLook') || 'auto'; } catch (e) { return 'auto'; } })(),
       page: 0, menu: null, music: false, idle: false, closing: null, ti: 2, shuffle: false, repeat: false, idleAfter: null,
       mtab: 'albums', muQ: '', pick: null, di: { albums: 3, playlists: 0, recent: 0, search: 0 }, pd: { tab: 'albums', i: 3 }, flight: null, flipped: null
     };
@@ -1024,7 +978,10 @@ class Component extends DCLogic {
     }
     if (this.state.idle && !this.state.lkDim && Date.now() - (this.lkLastTouch || 0) > 20000) this.setState({ lkDim: true });
     const ms = this.idleMs();
-    if (!this.state.idle && !this.state.closing && !this.state.web && ms && Date.now() - this.lastAct > ms) { this.enterIdle(); return; }
+    if (!this.state.idle && !this.state.closing && !this.state.web && ms && Date.now() - this.lastAct > ms) {
+      if (this.state.music) { if (!this.state.muSaver) this.setState({ muSaver: true, pick: null }); }
+      else { this.enterIdle(); return; }
+    }
     if (this.state.toast && Date.now() - this.toastAt > 3200) { this.setState({ toast: '' }); return; }
     const m = new Date().getMinutes();
     if (m !== this.lastMin) { this.lastMin = m; dirty = true; if (this.host()) this.wxRead(); }
@@ -1046,7 +1003,11 @@ class Component extends DCLogic {
     if (u.state === 'failed') return { value: 'Try again', fn: () => { this.say('Downloading TV Home ' + u.available + '…'); h.updateInstall(); } };
     if (u.state === 'downloading') return { value: 'Downloading…', fn: () => this.say('Downloading the update…') };
     if (u.state === 'needs-permission') return { value: 'Allow installs', fn: () => { this.say('Turn on “Allow from this source” for TV Home, then press Back'); h.updateAllow(); } };
-    return { value: 'Up to date', fn: () => this.say('TV Home ' + u.current + ' is the latest version') };
+    return { value: 'Up to date', fn: () => {
+      if (!h.updateCheck) { this.say('TV Home ' + u.current + ' is the latest version'); return; }
+      this.say('Checking for a new TV Home…'); h.updateCheck();
+      setTimeout(() => { this.updRead(); const v = this.upd; this.say(v && v.state === 'ready' ? 'TV Home ' + v.available + ' is ready: press Install' : 'TV Home ' + u.current + ' is the latest version'); this.forceUpdate(); }, 5000);
+    } };
   }
   pinIds() { return (this.pins || []).map((p, i) => 'site:' + i); }
   pinOf(id) { return id.indexOf('site:') === 0 ? (this.pins || [])[+id.slice(5)] : null; }
@@ -1187,7 +1148,8 @@ class Component extends DCLogic {
   playFocused() {
     const s = this.state, i = this.curDi();
     const fd = this.shelf(s.mtab)[i];
-    if (fd && fd.none) { if (s.mtab === 'search') this.focusEl('mu-search'); else if (this.spLive()) this.spLoad(); return; }
+    if (fd && fd.none) { if (s.mtab === 'search') this.focusEl('mu-search'); else if (s.mtab !== 'now' && this.spLive()) this.spLoad(); return; }
+    if (fd && fd.isNow) { this.togglePlay(); return; }
     if (s.pd.tab === s.mtab && s.pd.i === i && s.np) { this.togglePlay(); return; }
     this.playDiscAt(s.mtab, i, 0);
   }
@@ -1425,11 +1387,18 @@ class Component extends DCLogic {
   spInit() {
     const h = this.host();
     if (!h || !h.spotifyState) return;
-    this.sp = { state: h.spotifyState(), n: 0, cbs: {}, shelves: null, failed: false, queue: [], img: null, npDisc: null, polling: false, lastPoll: 0, seen: null, moved: 0, hits: {}, hitT: null, liked: {}, me: null, found: null, findT: null };
+    this.sp = { state: h.spotifyState(), n: 0, cbs: {}, shelves: null, failed: false, queue: [], img: null, npDisc: null, polling: false, lastPoll: 0, seen: null, moved: 0, hits: {}, hitT: null, liked: {}, me: null, found: null, findT: null, hist: [], cur: null, played: [] };
     window.spotifyResult = (id, st, body) => {
       const cb = this.sp.cbs[id]; delete this.sp.cbs[id];
+      if (!cb) return; // already given up on (see spWait)
       let j = null; try { j = body ? JSON.parse(body) : null; } catch (e) { j = null; }
       if (cb) cb({ st: st, j: j });
+    };
+    this.lyrN = 0; this.lyrCbs = {};
+    window.lyricsResult = (id, st, body) => {
+      const cb = this.lyrCbs[id]; delete this.lyrCbs[id];
+      let j = null; try { j = body ? JSON.parse(body) : null; } catch (e) { j = null; }
+      if (cb) cb(st, j);
     };
     window.spotifyChanged = () => {
       const was = this.sp.state;
@@ -1442,7 +1411,16 @@ class Component extends DCLogic {
   }
   spLive() { return !!(this.sp && this.sp.state === 'signed_in'); }
   spApi(method, path, body) {
-    return new Promise((res) => { const id = ++this.sp.n; this.sp.cbs[id] = res; this.host().spotifyApi(id, method, path, body ? JSON.stringify(body) : ''); });
+    return new Promise((res) => { const id = this.spWait(res, 30000); this.host().spotifyApi(id, method, path, body ? JSON.stringify(body) : ''); });
+  }
+  // A new call id whose answer goes to res. If no answer comes within ms, res
+  // gets status 0 instead, so a lost answer can never leave the music screen
+  // stuck on "Loading…" (spLoad and spPoll wait for every answer).
+  spWait(res, ms) {
+    const id = ++this.sp.n;
+    const t = setTimeout(() => { if (this.sp.cbs[id]) { delete this.sp.cbs[id]; res({ st: 0, j: null }); } }, ms);
+    this.sp.cbs[id] = (r) => { clearTimeout(t); res(r); };
+    return id;
   }
   spCmd(method, path) {
     return this.spApi(method, path).then((r) => { this.spProblem(r); setTimeout(() => this.spPoll(), 500); return r; });
@@ -1452,7 +1430,7 @@ class Component extends DCLogic {
     const msg = r.j && r.j.error && (r.j.error.message || r.j.error);
     if (r.st === 0) this.say('Can’t reach Spotify. Check the internet connection');
     else if (r.st === 403) this.say(/premium/i.test(String(msg)) ? 'Spotify Premium is needed to control playback' : 'Spotify refused that: ' + msg);
-    else if (r.st === 404) this.say('Open Spotify on the TV once, then try again');
+    else if (r.st === 404) this.say('Spotify on the TV isn’t ready. Open it, sign in with the same account, then try again');
     else if (r.st === 429) this.say('Spotify asked to slow down. Try again in a minute');
     else this.say('Spotify: ' + (msg || ('error ' + r.st)));
     return true;
@@ -1496,7 +1474,7 @@ class Component extends DCLogic {
   }
   spLoad() {
     if (!this.spLive() || this.sp.loading) return;
-    this.sp.loading = true; this.sp.failed = false;
+    this.sp.loading = true; this.sp.failed = false; this.sp.lastLoad = Date.now();
     if (!this.sp.shelves) this.forceUpdate();
     Promise.all([
       this.spApi('GET', '/me/albums?limit=20'),
@@ -1513,24 +1491,150 @@ class Component extends DCLogic {
       if (liked.length) playlists.unshift({ id: 'liked', uri: null, title: 'Liked Songs', artist: 'You', img: null, c: ['#7B6CF6', '#2E1F7A', '#E8A4F0', '#140F33'], ink: '#FFFFFF',
         kind: 'PLAYLIST', sub: ((r[2].j && r[2].j.total) || liked.length) + ' SONGS', tracks: liked, loaded: true,
         rows: [['Made by', 'You'], ['Songs', String((r[2].j && r[2].j.total) || liked.length)], ['Latest', liked[0][0]]] });
-      const seen = {}, recent = [], today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
-      ok(r[3]).forEach((x) => {
-        const al = x.track && x.track.album;
-        if (!al || seen[al.id] || recent.length >= 15) return;
-        seen[al.id] = 1;
-        const day = new Date(x.played_at).toDateString();
-        recent.push(this.spAlbum(al, 'PLAYED ' + (day === today ? 'TODAY' : day === yest ? 'YESTERDAY' : 'RECENTLY') + ' · ALBUM'));
-      });
+      const recent = this.spRecentDiscs(ok(r[3]));
+      const before = this.spPrevList().length;
+      this.sp.played = this.spPlayedTracks(ok(r[3]));
       const first = !this.sp.shelves;
       this.sp.shelves = { albums: albums, playlists: playlists, recent: recent };
-      if (first) this.setState({ di: { albums: 0, playlists: 0, recent: 0 }, mtab: albums.length ? 'albums' : (playlists.length ? 'playlists' : 'recent') });
+      if (!first) this.spKeepNow(before);
+      if (first) this.setState({ di: { albums: 0, playlists: 0, recent: 0, now: this.spPrevList().length }, mtab: this.sp.cur ? 'now' : (albums.length ? 'albums' : (playlists.length ? 'playlists' : 'recent')) });
       this.spMatch();
       this.forceUpdate();
     });
   }
+  // ---- Lyrics: LRCLIB through the TV app; synced rows follow the song.
+  spLyrics() {
+    const sp = this.sp, h = this.host();
+    if (!this.state.muLyrics || !sp.cur || !h || !h.lyrics) return;
+    if (sp.lyr && sp.lyr.uri === sp.cur.uri) return;
+    const cur = sp.cur, id = ++this.lyrN;
+    sp.lyr = { uri: cur.uri, status: 'loading', lines: [], plain: '' };
+    this.lyrCbs[id] = (st, j) => {
+      if (!sp.lyr || sp.lyr.uri !== cur.uri) return;
+      if (st === 200 && j && (j.syncedLyrics || j.plainLyrics)) {
+        const lines = [];
+        String(j.syncedLyrics || '').split('\n').forEach((row) => {
+          const m = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/.exec(row.trim());
+          if (m) lines.push({ t: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text: m[3] || '♪' });
+        });
+        sp.lyr = { uri: cur.uri, status: lines.length ? 'synced' : (j.instrumental ? 'none' : 'plain'), lines: lines, plain: j.plainLyrics || '' };
+      } else sp.lyr = { uri: cur.uri, status: st === 0 ? 'offline' : 'none', lines: [], plain: '' };
+      this.forceUpdate();
+    };
+    h.lyrics(id, cur.name, String(cur.artist || '').split(', ')[0], cur.album || '', cur.dur || 0);
+    this.forceUpdate();
+  }
+  lyricRows() {
+    const sp = this.sp, L = sp && sp.lyr;
+    if (!L || !sp.cur || L.uri !== sp.cur.uri || L.status === 'loading') return { note: 'Finding the words…', rows: [] };
+    if (L.status === 'offline') return { note: 'Can’t reach the lyrics service', rows: [] };
+    if (L.status === 'none') return { note: 'No lyrics for this song', rows: [] };
+    if (L.status === 'plain') return { note: 'Words only (not timed)', rows: L.plain.split('\n').filter((x) => x.trim()).slice(0, 7).map((x) => ({ text: x, cls: 'lyr' })) };
+    let at = -1;
+    L.lines.forEach((r, i) => { if (r.t <= this.pos + 0.4) at = i; });
+    const rows = [];
+    for (let i = at - 2; i <= at + 4; i++) {
+      if (i < 0 || i >= L.lines.length) { rows.push({ text: ' ', cls: 'lyr' }); continue; }
+      rows.push({ text: L.lines[i].text, cls: 'lyr' + (i === at ? ' lnow' : (i < at ? ' past' : '')) });
+    }
+    return { note: '', rows: rows };
+  }
+  // ---- Play next: a song, or the first 20 songs of an album or playlist.
+  spQueueAdd(d) {
+    if (!this.spLive() || !d || d.none || d.isNow) return;
+    const go = () => {
+      const uris = d.tracks.map((x) => x[3]).filter(Boolean).slice(0, 20);
+      if (!uris.length) { this.say('Nothing to add from ' + d.title); return; }
+      let p = Promise.resolve({ st: 204 });
+      uris.forEach((u) => { p = p.then((r) => (r && r.st >= 300 ? r : this.spApi('POST', '/me/player/queue?uri=' + encodeURIComponent(u)))); });
+      p.then((r) => { if (!this.spProblem(r)) { this.say(uris.length === 1 ? 'Playing next: ' + d.tracks[0][0] : 'Added ' + uris.length + ' songs from ' + d.title + ' to the queue'); setTimeout(() => this.spQueue(), 600); } });
+    };
+    if (d.tracks.length || !d.href) { go(); return; }
+    this.say('Getting the songs…');
+    this.spApi('GET', d.href).then((r) => {
+      if (r.st === 200 && r.j) d.tracks = (r.j.items || []).map((x) => this.spTrack(x.item || x.track || x)).filter((t) => t && t[3]);
+      go();
+    });
+  }
+  // ---- Speakers: move the music to another Spotify Connect device.
+  spSpeakers() {
+    if (!this.spLive()) return;
+    if (this.state.pick) { this.spClosePick(); return; }
+    this.setState({ pick: 'loading', pickTitle: 'FINDING SPEAKERS…' });
+    this.spApi('GET', '/me/player/devices').then((r) => {
+      if (this.spProblem(r)) { this.setState({ pick: null }); return; }
+      const ds = ((r.j && r.j.devices) || []).filter((x) => x && x.id && !x.is_restricted);
+      if (!ds.length) { this.say('No speakers found. Open Spotify on the phone or speaker first'); this.setState({ pick: null }); return; }
+      this.pending = 'mu-pick-0';
+      this.setState({ pickTitle: 'PLAY ON', pick: ds.slice(0, 9).map((x) => ({ id: x.id, name: x.name, img: null, sub: (x.is_active ? 'Playing here · ' : '') + String(x.type || '').toLowerCase(),
+        run: () => { this.spClosePick(); this.spApi('PUT', '/me/player', { device_ids: [x.id], play: true }).then((q) => { if (!this.spProblem(q)) { this.say('Playing on ' + x.name); setTimeout(() => this.spPoll(), 1200); } }); } })) });
+    });
+  }
+  muSleepNext() {
+    const o = ['off', 15, 30, 60, 'song'], v = o[(o.indexOf(this.state.muSleep) + 1) % o.length];
+    this.muSleepAt = typeof v === 'number' ? Date.now() + v * 60000 : 0;
+    this.setState({ muSleep: v });
+    this.say(v === 'off' ? 'Music sleep timer off' : v === 'song' ? 'Music stops at the end of this song' : 'Music stops in ' + v + ' min');
+  }
+  // Songs from Spotify's recently played (newest first) as plain tracks.
+  spPlayedTracks(items) {
+    return items.map((x) => x.track).filter((t) => t && t.uri).map((t) => ({ name: t.name, artist: this.spArtists(t.artists), uri: t.uri, dur: Math.round((t.duration_ms || 0) / 1000), img: t.album && this.spImg(t.album.images), album: (t.album && t.album.name) || '' }));
+  }
+  // What the Playing line shows before the current song, oldest first: this
+  // session's songs and Spotify's recently played, each song once.
+  spPrevList() {
+    const sp = this.sp, seen = {}, out = [];
+    if (sp.cur) seen[sp.cur.uri] = 1;
+    sp.hist.slice().reverse().concat(sp.played).forEach((t) => { if (!seen[t.uri] && out.length < 40) { seen[t.uri] = 1; out.push(t); } });
+    return out.reverse();
+  }
+  // The Playing line grew or shrank in front: keep the current song picked if it was.
+  spKeepNow(before) {
+    const s = this.state, n = this.spPrevList().length;
+    if (s.mtab === 'now' && (s.di.now === undefined || s.di.now === before) && n !== before) this.setState({ di: Object.assign({}, s.di, { now: n }) });
+  }
+  spRecentDiscs(items) {
+    const seen = {}, recent = [], today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
+    items.forEach((x) => {
+      const al = x.track && x.track.album;
+      if (!al || seen[al.id] || recent.length >= 15) return;
+      seen[al.id] = 1;
+      const day = new Date(x.played_at).toDateString();
+      recent.push(this.spAlbum(al, 'PLAYED ' + (day === today ? 'TODAY' : day === yest ? 'YESTERDAY' : 'RECENTLY') + ' · ALBUM'));
+    });
+    return recent;
+  }
+  // A new song started: Spotify adds the last one to recently played, so
+  // fetch that shelf again a little later (keeping the owner's place in it).
+  spRecentSoon() {
+    clearTimeout(this.sp.recentT);
+    this.sp.recentT = setTimeout(() => {
+      this.spApi('GET', '/me/player/recently-played?limit=50').then((r) => {
+        if (r.st !== 200 || !r.j || !this.sp.shelves) return;
+        const old = this.sp.shelves.recent, s = this.state, cur = old[(s.di && s.di.recent) || 0];
+        const recent = this.spRecentDiscs(r.j.items || []);
+        const before = this.spPrevList().length;
+        this.sp.played = this.spPlayedTracks(r.j.items || []);
+        this.spKeepNow(before);
+        this.sp.shelves.recent = recent;
+        if (cur) { const k = recent.findIndex((d) => d.id === cur.id); this.setState({ di: Object.assign({}, s.di, { recent: k < 0 ? 0 : k }) }); }
+        this.spMatch();
+        this.forceUpdate();
+      });
+    }, 4000);
+  }
   spShelf(tab) {
     const sp = this.sp;
-    if (tab === 'now') return [sp.npDisc || this.spNone('Nothing playing', 'SPOTIFY', 'Pick something to play')];
+    if (tab === 'now') {
+      if (!sp.cur) return [sp.npDisc || this.spNone('Nothing playing', 'SPOTIFY', 'Pick something in Albums, Playlists or Search')];
+      const mmss = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
+      const song = (t, kind, extra) => Object.assign({ id: 'song:' + kind + ':' + t.uri, uri: null, title: t.name, artist: t.artist, img: t.img, c: this.spColors(t.uri), ink: '#FFFFFF',
+        kind: kind, sub: String(t.artist || '').toUpperCase(), tracks: [[t.name, t.dur || 0, t.artist, t.uri]], loaded: true,
+        rows: [['Artist', t.artist || '—'], ['Album', t.album || '—'], ['Length', mmss(t.dur || 0)]] }, extra);
+      return this.spPrevList().map((t) => song(t, 'PLAYED', { playBody: { uris: [t.uri] } }))
+        .concat([song(sp.cur, 'NOW PLAYING', { isNow: true, rows: [['Artist', sp.cur.artist || '—'], ['Album', sp.cur.album || '—'], ['On', (sp.npDisc && sp.npDisc.rows[2][1]) || 'Spotify']] })])
+        .concat(sp.queue.map((t, k) => song(t, 'UP NEXT', { skip: k + 1 })));
+    }
     if (tab === 'search') {
       const r = sp.found;
       if (!r || !r.q) return [this.spNone('Search Spotify', 'SEARCH', 'Type a song, artist, album or playlist')];
@@ -1561,6 +1665,8 @@ class Component extends DCLogic {
   spPlayDisc(tab, i, k) {
     const d = this.shelf(tab)[i];
     if (!d || d.none) { this.spLoad(); return; }
+    if (d.isNow) { this.togglePlay(); return; }
+    if (d.skip) { this.spSkip(d.skip); return; }
     const t = d.tracks[k];
     let body;
     if (d.playBody) body = d.playBody;
@@ -1580,8 +1686,9 @@ class Component extends DCLogic {
   spPlay(body) {
     const h = this.host();
     this.say('Starting on Spotify…');
-    new Promise((res) => { const id = ++this.sp.n; this.sp.cbs[id] = res; h.spotifyPlay(id, JSON.stringify(body)); })
-      .then((r) => { if (this.spProblem(r)) this.setState({ playing: false }); else this.setState({ toast: '' }); setTimeout(() => this.spPoll(), 700); });
+    new Promise((res) => { const id = this.spWait(res, 90000); h.spotifyPlay(id, JSON.stringify(body)); })
+      .then((r) => { if (r.st === -1) return; // a newer press took over
+        if (this.spProblem(r)) this.setState({ playing: false }); else this.setState({ toast: '' }); setTimeout(() => this.spPoll(), 700); });
   }
   spSkip(n) {
     let p = Promise.resolve();
@@ -1687,7 +1794,7 @@ class Component extends DCLogic {
     const sp = this.sp;
     if (!sp.npUri) return;
     if (this.state.pick) { this.spClosePick(); return; }
-    this.setState({ pick: 'loading' });
+    this.setState({ pick: 'loading', pickTitle: null });
     const me = sp.me ? Promise.resolve(sp.me) : this.spApi('GET', '/me').then((r) => { sp.me = r.st === 200 && r.j ? r.j.id : null; return sp.me; });
     me.then((id) => this.spApi('GET', '/me/playlists?limit=50').then((r) => {
       if (this.spProblem(r)) { this.setState({ pick: null }); return; }
@@ -1697,7 +1804,7 @@ class Component extends DCLogic {
       this.setState({ pick: mine.slice(0, 9).map((p) => ({ id: p.id, name: p.name, img: this.spImg(p.images), sub: (((p.items || p.tracks || {}).total) || 0) + ' songs' })) });
     }));
   }
-  spClosePick() { this.pending = 'mu-add'; this.setState({ pick: null }); }
+  spClosePick() { this.pending = this.state.pickTitle ? 'mu-speaker' : 'mu-add'; this.setState({ pick: null, pickTitle: null }); }
   spAddTo(p) {
     const uri = this.sp.npUri, title = this.state.np ? this.state.np.title : 'Song';
     this.spClosePick();
@@ -1725,7 +1832,7 @@ class Component extends DCLogic {
     if (found) {
       const ti = Math.max(0, found.d.tracks.findIndex((t) => t[3] === uri));
       if (s.pd.tab !== found.tab || s.pd.i !== found.i || s.ti !== ti) this.setState({ pd: { tab: found.tab, i: found.i }, ti: ti });
-    } else if (s.pd.tab !== 'now') this.setState({ pd: { tab: 'now', i: 0 }, ti: 0 });
+    } else { const ci = this.spPrevList().length; if (s.pd.tab !== 'now' || s.pd.i !== ci) this.setState({ pd: { tab: 'now', i: ci }, ti: 0 }); }
   }
   spPoll() {
     if (!this.spLive() || this.sp.polling) return;
@@ -1734,7 +1841,7 @@ class Component extends DCLogic {
     this.spApi('GET', '/me/player').then((r) => {
       sp.polling = false;
       if (r.st === 204 || (r.st === 200 && (!r.j || !r.j.item))) {
-        sp.npUri = null; sp.queue = [];
+        sp.npUri = null; sp.queue = []; sp.cur = null;
         if (this.state.np) this.setState({ np: null, playing: false });
         return;
       }
@@ -1742,6 +1849,7 @@ class Component extends DCLogic {
       const it = r.j.item, artist = it.type === 'episode' ? (it.show && it.show.name) || 'Podcast' : this.spArtists(it.artists);
       const al = it.album || {};
       const changed = sp.npUri !== it.uri;
+      if (changed && sp.cur) { sp.hist = sp.hist.filter((h) => h.uri !== sp.cur.uri).concat([sp.cur]).slice(-20); }
       sp.npUri = it.uri; sp.ctx = r.j.context && r.j.context.uri; sp.npAlbum = al.id;
       sp.img = this.spImg(al.images || it.images) || sp.img;
       sp.npDisc = { id: al.id || it.id, uri: sp.ctx || null, title: al.name || it.name, artist: artist, img: sp.img, c: this.spColors(al.id || it.id), ink: '#FFFFFF',
@@ -1749,16 +1857,20 @@ class Component extends DCLogic {
         rows: [['Song', it.name], ['Artist', artist], ['On', (r.j.device && r.j.device.name) || 'Spotify']] };
       this.pos = Math.round((r.j.progress_ms || 0) / 1000); sp.seen = this.pos;
       this.dur = Math.max(1, Math.round(it.duration_ms / 1000));
+      sp.cur = { name: it.name, artist: artist, uri: it.uri, dur: this.dur, img: this.spImg(al.images || it.images), album: al.name || '' };
+      if (changed && this.state.mtab === 'now') this.setState({ di: Object.assign({}, this.state.di, { now: this.spPrevList().length }), flipped: null });
       this.setState({ np: { title: it.name, artist: artist, src: 'spotify' }, playing: !!r.j.is_playing, shuffle: !!r.j.shuffle_state, repeat: r.j.repeat_state !== 'off' });
       this.spMatch();
       if (changed || this.state.music) this.spQueue();
+      if (changed) this.spRecentSoon();
+      this.spLyrics();
       this.spLikeCheck(it.uri);
     });
   }
   spQueue() {
     this.spApi('GET', '/me/player/queue').then((r) => {
       if (r.st !== 200 || !r.j) return;
-      this.sp.queue = (r.j.queue || []).slice(0, 4).filter((t) => t && t.uri).map((t) => ({ name: t.name, artist: this.spArtists(t.artists) || (t.show && t.show.name) || '', uri: t.uri, dur: Math.round((t.duration_ms || 0) / 1000), img: t.album && this.spImg(t.album.images) }));
+      this.sp.queue = (r.j.queue || []).slice(0, 20).filter((t) => t && t.uri).map((t) => ({ name: t.name, artist: this.spArtists(t.artists) || (t.show && t.show.name) || '', uri: t.uri, dur: Math.round((t.duration_ms || 0) / 1000), img: t.album && this.spImg(t.album.images), album: (t.album && t.album.name) || (t.show && t.show.name) || '' }));
       if (this.state.music) this.forceUpdate();
     });
   }
@@ -1775,6 +1887,12 @@ class Component extends DCLogic {
       this.pos = Math.min(this.dur, this.pos + 1); sp.seen = this.pos; dirty = true;
       if (this.pos >= this.dur) sp.lastPoll = 0;
     }
+    // Music sleep timer: a set time, or the end of this song.
+    if (s.muSleep !== 'off' && s.playing && ((typeof s.muSleep === 'number' && Date.now() >= this.muSleepAt) || (s.muSleep === 'song' && this.pos >= this.dur - 1))) {
+      this.togglePlay(false); this.setState({ muSleep: 'off' }); this.say('Sleep timer: music paused');
+    }
+    // Music screen open but the shelves never came: try again every 20 s.
+    if (s.music && (!sp.shelves || sp.failed) && !sp.loading && Date.now() - (sp.lastLoad || 0) > 20000) this.spLoad();
     const every = s.music || s.idle ? 4000 : (s.playing ? 8000 : 20000);
     if (Date.now() - sp.lastPoll > every) this.spPoll();
     return dirty;
@@ -1796,8 +1914,9 @@ class Component extends DCLogic {
     const h = this.host();
     if (h && this.sp && this.sp.state === 'signed_out') { this.say('Sign in to Spotify once to see your music here'); h.spotifyLogin(); return; }
     if (h && !this.spLive()) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); return; }
-    if (this.spLive()) { this.spPoll(); if (!this.sp.shelves || this.sp.failed) this.spLoad(); }
-    this.setOrigin(); this.pending = 'mu-disc'; this.setState({ music: true, barOpen: false, grab: null, menu: null, closing: null }); }
+    let go = {};
+    if (this.spLive()) { this.spPoll(); if (!this.sp.shelves || this.sp.failed) this.spLoad(); if (this.sp.cur) go = { mtab: 'now', di: Object.assign({}, this.state.di, { now: this.spPrevList().length }), flipped: null }; }
+    this.setOrigin(); this.pending = 'mu-disc'; this.setState(Object.assign(go, { music: true, barOpen: false, grab: null, menu: null, closing: null })); }
   // For the TV app's frame-rate test: the music screen with the design's own sample shelf, playing.
   openMusicDemo() {
     this.pos = 40; this.dur = 288;
@@ -1819,6 +1938,7 @@ class Component extends DCLogic {
   wake() { if (!this.state.idle || this.state.closing) return; this.lastAct = Date.now(); this.closeOverlay('idle'); }
   onAct(e) {
     this.lastAct = Date.now();
+    if (this.state.muSaver) this.setState({ muSaver: false });
     if (e.type === 'pointerdown' && e.button === 3 && !this.state.idle) { e.preventDefault(); this.goBack(); return; }
     if (!this.state.idle) return;
     if (e.type === 'pointerdown' || (e.pointerType === 'mouse' && Date.now() - this.idleSince > 1500)) this.lkWake();
@@ -2120,6 +2240,7 @@ class Component extends DCLogic {
     if (id === 'q-wifi') { if (this.state.menu === 'wifi') this.closeMenu(); else this.openMenu('wifi'); return; }
     if (id.indexOf('q-') === 0) { if (s.menu === id.slice(2)) this.closeMenu(); else this.openMenu(id.slice(2)); return; }
     if (id === 'np') { this.openMusic(); return; }
+    if (id === 'np-pp') { this.togglePlay(); return; }
     if (id === 'stage' || id === 'c-full') { this.openFull(s.hero); return; }
     if (id === 'c-controls') { this.openBar('b-home'); return; }
     if (id === 'c-sound') { this.openBar('w-vol'); return; }
@@ -2217,6 +2338,8 @@ class Component extends DCLogic {
     const inRes = tgt && tgt.hasAttribute && tgt.hasAttribute('data-res');
     const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
     this.lastAct = Date.now();
+    // Music screensaver: the first key only brings the controls back.
+    if (s.muSaver) { e.preventDefault(); this.setState({ muSaver: false }); return; }
     if (s.idle) {
       if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack' || k === 'Home' || k === 'BrowserHome') { e.preventDefault(); this.wake(); return; }
       if (this.mediaKey(k)) { e.preventDefault(); this.lkWake(); return; }
@@ -2249,14 +2372,30 @@ class Component extends DCLogic {
         if (s.flipped) { this.setState({ flipped: null }); return; }
         this.closeOverlay('music'); return;
       }
+      // The song's progress bar: left and right jump 10 s back or forward.
+      // The jump is sent to Spotify once the presses stop (see spTick).
+      if (tgt && tgt.getAttribute && tgt.getAttribute('data-id') === 'mu-seek' && (k === 'ArrowLeft' || k === 'ArrowRight') && s.np) {
+        e.preventDefault();
+        this.pos = Math.max(0, Math.min(this.dur - 1, this.pos + (k === 'ArrowRight' ? 10 : -10)));
+        this.forceUpdate();
+        return;
+      }
       const onDisc = tgt && tgt.classList && tgt.classList.contains('dk');
       if (onDisc) {
         if (k === 'ArrowLeft' || k === 'ArrowRight') {
           e.preventDefault();
-          if (!this.shiftDisc(k === 'ArrowRight' ? 1 : -1)) { const n = this.nearest(dirs[k], '[data-mnav="1"]', tgt); if (n) n.focus({ preventScroll: true }); }
+          this.shiftDisc(k === 'ArrowRight' ? 1 : -1);
           return;
         }
-        if (k === 'Enter') { e.preventDefault(); this.playFocused(); return; }
+        if (k === 'Enter') {
+          // Short press plays; holding OK adds it to the queue (play next).
+          e.preventDefault();
+          if (e.repeat || this.okT) return;
+          const d = this.shelf(s.mtab)[this.curDi()];
+          if (!this.spLive() || !d || d.isNow || d.none || d.skip) { this.playFocused(); return; }
+          this.okT = setTimeout(() => { this.okT = null; this.okLong = true; this.spQueueAdd(d); }, 650);
+          return;
+        }
         if (k === ' ') { e.preventDefault(); this.flipDisc(); return; }
         if (k === 'Home' || k === 'End') { e.preventDefault(); this.goDisc(k === 'Home' ? 0 : this.shelf(s.mtab).length - 1); return; }
       }
@@ -2381,6 +2520,8 @@ class Component extends DCLogic {
     const hour = new Date().getHours();
     const ts = this.themeSetting();
     const night = s.forceNight || ts === 'night' || (ts === 'auto' && (hour >= 19 || hour < 7));
+    // The music screen's own look: auto follows the home screen's day/night.
+    const muDark = s.muLook === 'dark' || ((s.muLook || 'auto') === 'auto' && night);
     const blur = s.blur === null ? !!this.props.realBlur : s.blur;
     const pad = (n) => (n < 10 ? '0' : '') + n;
     const now = new Date();
@@ -2431,7 +2572,7 @@ class Component extends DCLogic {
     const np = s.np;
     const isYt = np && np.src === 'youtube';
     const npColor = isYt ? '#FF3B30' : '#1ED760';
-    const npOpen = s.focus === 'np';
+    const npOpen = s.focus === 'np' || s.focus === 'np-pp';
     const npW = npOpen ? 620 : 520;
 
     let bub = { title: '', value: '', hasBar: false, pct: 0, color: '#FFFFFF', sub: '', hint: '' };
@@ -2484,40 +2625,45 @@ class Component extends DCLogic {
     if (this.spLive() && s.music) this.spNeed(fdisc);
     const ikey = s.mtab + ':' + cdi;
     if (ikey !== this.infoKey) { this.infoKey = ikey; this.infoPar = !this.infoPar; }
-    const discs = shelfL.map((d, i) => {
-      const off = i - cdi, ad = Math.abs(off), act = off === 0;
-      let tf = 'translate3d(' + (off * 410) + 'px, ' + (off * -26) + 'px, ' + (-ad * 300) + 'px) scale(' + (act ? 1 : 0.8) + ')';
-      let op = off < 0 ? Math.max(0, 0.5 - (ad - 1) * 0.35) : Math.max(0, 1 - off * 0.2);
-      let delay = 0, dur = '0.95s, 0.6s';
-      if (s.flight === 'out') { tf += ' translate3d(-180px, 260px, -700px) rotateZ(-20deg)'; op = 0; delay = Math.max(0, off + 2) * 45; dur = '0.5s, 0.4s'; }
-      else if (s.flight === 'pre') { tf = 'translate3d(' + (off * 410 + 900) + 'px, -160px, ' + (-ad * 300 - 500) + 'px) scale(0.72) rotateZ(30deg)'; op = 0; dur = '0s, 0s'; }
-      else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 1) * 70; dur = '1.25s, 0.7s'; }
-      const playingThis = s.pd.tab === s.mtab && s.pd.i === i && !!s.np;
+    // The cover stack: the picked cover at the front, the ones after it
+    // climbing back along the diagonal, the one before it just in front and
+    // faded. Only the covers near the front are drawn, so a long shelf costs
+    // no more than a short one.
+    const discs = [];
+    shelfL.forEach((d, i) => {
+      const off = i - cdi, act = off === 0;
+      if (off < -9 || off > 18) return;
+      // Seen from above, with no perspective: one straight line of covers,
+      // every one the same size, running from the bottom left (already
+      // played, in front) to the top right (coming next, behind). The
+      // picked cover lifts out of the line. Flat 2D moves only.
+      const at = (k, lift) => 'translate(' + Math.round(k * 118 - lift * 0.5) + 'px, ' + Math.round(-k * 92 - lift) + 'px) skewY(10deg) scaleX(0.8)';
+      let tf = at(off, act ? 48 : 0);
+      let op = off < -7 || off > 16 ? 0 : (off > 13 ? 0.5 : 1);
+      let delay = 0, dur = '0.6s, 0.4s';
+      if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.max(0, off + 5) * 22; dur = '0.45s, 0.4s'; }
+      else if (s.flight === 'pre') { tf = at(off + 9, 0); op = 0; dur = '0s, 0s'; }
+      else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 5) * 35; dur = '0.8s, 0.5s'; }
+      const isNow = !!d.isNow || (s.pd.tab === s.mtab && s.pd.i === i && !!s.np);
       const names = d.tracks.map((x) => x[0]);
-      return {
+      discs.push({
         id: act ? 'mu-disc' : 'mu-dk-' + i, nav: act ? '1' : '0', tab: act ? '0' : '-1',
-        aria: d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : 'playlist') + (act ? '. Enter plays, Space flips' : ''),
-        tf: tf, op: op.toFixed(2), vis: op > 0.01 || s.flight ? 'visible' : (ad > 4 ? 'hidden; display: none' : 'hidden'), z: 100 - ad * 10, delay: delay, dur: dur,
-        art: this.discArt(d),
-        artCls: 'dk-art' + (playingThis ? ' spin' + (s.playing ? '' : ' paused') : ''),
+        aria: d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : (d.kind || 'playlist').toLowerCase()) + (act ? '. Enter plays, Space shows the songs' : ''),
+        tf: tf, op: op.toFixed(2), z: 100 - off, delay: delay, dur: dur, act: act,
+        capA: d.isNow ? 'Now playing' : d.title, capB: d.isNow ? d.title : (d.artist || ''),
+        art: this.discArt(d), noImg: !d.img, isNow: isNow, eqCls: 'eq' + (s.playing ? '' : ' paused'),
         flipCls: 'dk-flip' + (act && s.flipped === s.mtab + ':' + i ? ' flipped' : ''),
-        ink: d.ink, title: d.title, sub: d.sub, faceTitle: d.img ? '' : d.title, faceSub: d.img ? '' : d.sub,
-        listA: names.slice(0, 4), listB: names.slice(4, 8),
-        s0: this.scribble(1), s1: this.scribble(2), s2: this.scribble(3),
+        ink: d.ink, title: d.title, sub: d.sub,
+        backHead: d.kind === 'NOW PLAYING' || d.kind === 'UP NEXT' || d.kind === 'PLAYED' ? d.kind : 'SONGS',
+        listA: d.tracks.length > 1 ? names.slice(0, 12) : (d.rows || []).map((r) => r[0] + ': ' + r[1]),
         onClick: () => { if (act) this.playFocused(); else this.goDisc(i); },
-        onEnter: (e) => { if (act && e && e.pointerType === 'mouse') e.currentTarget.focus({ preventScroll: true }); },
-        onMove: (e) => {
-          if (!act || !e || e.pointerType !== 'mouse') return;
-          const el = e.currentTarget, r = el.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-          const t = el.querySelector('.dk-tilt'); if (t) t.style.transform = 'rotateY(' + (x * 24).toFixed(1) + 'deg) rotateX(' + (-y * 24).toFixed(1) + 'deg)';
-        },
-        onLeave: (e) => { const t = e && e.currentTarget && e.currentTarget.querySelector('.dk-tilt'); if (t) t.style.transform = ''; }
-      };
+        onEnter: (e) => { if (act && e && e.pointerType === 'mouse') e.currentTarget.focus({ preventScroll: true }); }
+      });
     });
     this.lastFlight = s.flight;
-    const fdPlaying = s.pd.tab === s.mtab && s.pd.i === cdi && !!s.np && s.playing;
+    const fdPlaying = (fdisc && fdisc.isNow) ? s.playing : (s.pd.tab === s.mtab && s.pd.i === cdi && !!s.np && s.playing);
     const tabsDef = [['albums', 'Albums'], ['playlists', 'Playlists'], ['recent', 'Recently played']];
+    if (this.spLive()) tabsDef.unshift(['now', 'Playing']);
     if (this.spLive()) tabsDef.push(['search', 'Search']);
     const npUri = this.spLive() ? this.sp.npUri : null, liked = !!(npUri && this.sp.liked[npUri]);
     const idleNight = hour >= 19 || hour < 7;
@@ -2534,6 +2680,7 @@ class Component extends DCLogic {
     return Object.assign({
       rootCls: 'st ' + (night ? 'night' : 'day') + (blur ? ' blur' : '') + (this.props.motion === 'Calm' ? ' calm' : ''),
       onKey: (e) => this.handleKey(e),
+      onKeyUp: (e) => { if (e.key === 'Enter' && this.okT) { clearTimeout(this.okT); this.okT = null; this.playFocused(); } this.okLong = false; },
       onAct: (e) => this.onAct(e),
       onWheel: (e) => this.onWheel(e),
       closeSettings: () => this.closeSettings(), openAllSet: () => this.openAllSet(),
@@ -2579,28 +2726,45 @@ class Component extends DCLogic {
       infoA: this.infoPar, infoB: !this.infoPar,
       infoCls: s.flight === 'out' ? 'leaving' : '',
       infoBtnCls: 'mv' + (s.flight ? ' leaving' : ''),
-      mtabs: tabsDef.map((t) => ({ id: 'mt-' + t[0], label: t[1], sel: s.mtab === t[0] ? 'true' : 'false', cls: 'mtab' + (s.mtab === t[0] ? ' on2' : ''), onClick: () => this.switchTab(t[0]) })),
-      mCount: s.mtab === 'search' ? (shelfL[0] && shelfL[0].none ? '' : shelfL.length + ' results') : shelfL.length + ' ' + (s.mtab === 'albums' ? 'albums' : (s.mtab === 'playlists' ? 'playlists' : 'recent')),
+      mtabs: tabsDef.map((t) => ({ id: 'mt-' + t[0], label: t[1], n: t[0] === 'search' ? '' : this.shelf(t[0]).filter((d) => !d.none).length, sel: s.mtab === t[0] ? 'true' : 'false', cls: 'plt' + (s.mtab === t[0] ? ' on2' : ''), onClick: () => this.switchTab(t[0]) })),
+      seekLabel: s.focus === 'mu-seek' || (document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-id') === 'mu-seek') ? '← → move 10 s · OK pauses' : (np ? np.title + ' · ' + np.artist : ''),
+      muLookLabel: { auto: 'Look: auto', light: 'Look: light', dark: 'Look: dark' }[s.muLook || 'auto'],
+      muLookAria: 'Music screen look: ' + (s.muLook || 'auto') + '. Auto follows the home screen, dark from 7 pm',
+      muLook: () => { const o = ['auto', 'light', 'dark'], v = o[(o.indexOf(s.muLook || 'auto') + 1) % 3]; this.setState({ muLook: v }); try { localStorage.setItem('muLook', v); } catch (e) { /* no storage */ } },
+      muLyrOn: !!s.muLyrics && this.spLive() && !!this.sp.cur,
+      lyr: (s.muLyrics && this.spLive() && this.sp.cur) ? this.lyricRows() : { note: '', rows: [] },
+      muLyrLabel: s.muLyrics ? 'Lyrics: on' : 'Lyrics: off',
+      muLyr: () => { const v = !this.state.muLyrics; this.setState({ muLyrics: v }); try { localStorage.setItem('muLyrics', v ? '1' : '0'); } catch (e) { /* no storage */ } if (v) setTimeout(() => this.spLyrics(), 0); },
+      muSpeaker: () => this.spSpeakers(),
+      muSleepLabel: s.muSleep === 'off' ? 'Sleep: off' : s.muSleep === 'song' ? 'Sleep: end of song' : 'Sleep: ' + Math.max(1, Math.ceil((this.muSleepAt - Date.now()) / 60000)) + ' min',
+      muSleep: () => this.muSleepNext(),
+      muQueue: () => this.spQueueAdd(fdisc),
+      seekFocus: () => setTimeout(() => this.forceUpdate(), 0),
+      seekAria: 'Position in the song, ' + mmss(this.pos) + ' of ' + mmss(this.dur) + '. Left and right move 10 seconds',
+      fdLine: (fdisc.rows || []).map((r) => r[1]).filter((v) => v && v !== '—' && v !== ' ').join(' · '),
+      muShufC: s.shuffle ? '#1DB954' : 'currentColor', muRepC: s.repeat ? '#1DB954' : 'currentColor',
+      mCount: s.mtab === 'now' ? (this.spLive() && this.sp.queue.length ? this.sp.queue.length + ' up next' : '') : s.mtab === 'search' ? (shelfL[0] && shelfL[0].none ? '' : shelfL.length + ' results') : shelfL.length + ' ' + (s.mtab === 'albums' ? 'albums' : (s.mtab === 'playlists' ? 'playlists' : 'recent')),
       spCtl: !!npUri && npUri.indexOf('spotify:track:') === 0,
       likeAria: liked ? 'Remove from Liked Songs' : 'Save to Liked Songs', likePressed: liked ? 'true' : 'false',
       likeColor: liked ? '#1ED760' : 'currentColor', likeFill: liked ? '#1ED760' : 'none',
       muLike: () => this.spLike(), muAdd: () => this.spOpenPick(),
       muSearchOn: this.spLive() && s.mtab === 'search', muQ: s.muQ || '',
       muQInput: (e) => { this.setState({ muQ: e.target.value }); this.spSearchSoon(e.target.value); },
-      muPickOn: !!s.pick, pickHead: s.pick === 'loading' ? 'LOADING YOUR PLAYLISTS…' : 'ADD “' + ((s.np && s.np.title) || '').toUpperCase() + '” TO',
-      pickList: Array.isArray(s.pick) ? s.pick.map((p, i) => ({ id: 'mu-pick-' + i, name: p.name, sub: p.sub, art: p.img ? 'center / cover url("' + p.img + '")' : this.grad(this.spColors(p.id)), onClick: () => this.spAddTo(p) })) : [],
+      muPickOn: !!s.pick, pickHead: s.pickTitle ? s.pickTitle : s.pick === 'loading' ? 'LOADING YOUR PLAYLISTS…' : 'ADD “' + ((s.np && s.np.title) || '').toUpperCase() + '” TO',
+      pickList: Array.isArray(s.pick) ? s.pick.map((p, i) => ({ id: 'mu-pick-' + i, name: p.name, sub: p.sub, art: p.img ? 'center / cover url("' + p.img + '")' : this.grad(this.spColors(p.id)), onClick: () => (p.run ? p.run() : this.spAddTo(p)) })) : [],
       muBack: () => this.closeOverlay('music'),
+      muOpenSpotify: () => { const h = this.host(); if (h) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); } else this.say('Opens the Spotify app on the TV'); },
       playDisc: () => this.playFocused(), flipDisc: () => this.flipDisc(),
-      playDiscLabel: fdPlaying ? 'Pause' : (fdisc.none ? 'Refresh' : fdisc.type === 'artist' ? 'Play artist' : fdisc.kind === 'SONG' ? 'Play song' : (fdisc.year ? 'Play album' : 'Play playlist')),
+      playDiscLabel: fdPlaying ? 'Pause' : (fdisc.isNow ? 'Play' : fdisc.skip ? 'Skip to this' : fdisc.kind === 'PLAYED' ? 'Play again' : fdisc.none ? (s.mtab === 'now' ? 'Nothing yet' : 'Refresh') : fdisc.type === 'artist' ? 'Play artist' : fdisc.kind === 'SONG' ? 'Play song' : (fdisc.year ? 'Play album' : 'Play playlist')),
       playDiscAria: (fdPlaying ? 'Pause ' : 'Play ') + fdisc.title,
       playDiscIcon: fdPlaying ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z',
-      flipLabel: s.flipped ? 'Front' : (fdisc.type === 'artist' ? 'Albums' : 'Tracks'), flipAria: s.flipped ? 'Show the front of the disc' : 'Flip the disc to see its tracks',
-      miniCls: 'dk-art spin' + (s.playing ? '' : ' paused'),
+      flipLabel: s.flipped ? 'Front' : (fdisc.type === 'artist' ? 'Albums' : 'Tracks'), flipAria: s.flipped ? 'Show the cover' : 'Turn the cover to see its songs',
+      miniCls: '',
       idleBtnCls: f('q-idle', 'ink mv'), idleBtnClick: ih.onClick, idleBtnFocus: ih.onFocus, idleBtnEnter: ih.onEnter,
       menuOpen: !!s.menu, closeMenu: () => this.closeMenu(),
       ox: this.origin.x, oy: this.origin.y,
       fullCls: 'sheet' + (s.closing === 'full' ? ' out' : ''),
-      isMusic: s.music, musicCls: 'sheet msh' + (s.closing === 'music' ? ' out' : ''),
+      isMusic: s.music, musicCls: 'sheet msh2' + (muDark ? ' mdark' : '') + (s.muSaver ? ' msaver' : '') + (s.closing === 'music' ? ' out' : ''),
       mc: { c0: tr.c[0], c1: tr.c[1], c2: tr.c[2], c3: tr.c[3], grad: this.grad(tr.c) },
       artCls: 'breathe' + (s.playing ? '' : ' paused'),
       mTitle: np ? np.title : tr.t, mArtist: np ? np.artist : tr.a, mDur: mmss(this.dur),
@@ -2647,12 +2811,15 @@ class Component extends DCLogic {
       usbSub: this.usbSub(),
       wifiScanTxt: !this.host() || Date.now() - (this.wifiScanAt || 0) < 6000 ? 'Scanning' : '',
       hasNp: !!np, npCls: f('np', 'mv'), npClick: nh.onClick, npFocus: nh.onFocus, npEnter: nh.onEnter,
+      ppCls: f('np-pp', 'mv np-pp'), ppAria: s.playing ? 'Pause' : 'Play', ppClick: H('np-pp').onClick, ppFocus: H('np-pp').onFocus, ppEnter: H('np-pp').onEnter,
+      // The pill grows 6% and lifts 3 px when focused (.f), so the button follows it.
+      ppX: Math.round(960 + (npW / 2 - 29) * (s.focus === 'np' ? 1.06 : 1) - 19), ppY: s.focus === 'np' ? 174 : (npOpen ? 178 : 173),
       npW: npW, npHalf: npW / 2, npH: npOpen ? 90 : 56, npOpen: npOpen,
       npTitle: np ? np.title : '', npArtist: np ? np.artist : '', npTime: mmss(this.pos), npColor: npColor, npBadgeFg: isYt ? '#FFFFFF' : '#0B0B0E',
       npPlaying: s.playing, npPaused: !s.playing, npPct: ((this.pos / this.dur) * 100).toFixed(1),
-      npHint: 'OK opens the player', eqCls: 'eq' + (s.playing ? '' : ' paused'),
+      npHint: s.focus === 'np-pp' ? (s.playing ? 'OK pauses' : 'OK plays') : 'OK opens the player · → ' + (s.playing ? 'pause' : 'play'), eqCls: 'eq' + (s.playing ? '' : ' paused'),
       npAria: np ? 'Now playing: ' + np.title + ' by ' + np.artist + ', ' + (s.playing ? 'playing' : 'paused') : '',
-      npArt: 'linear-gradient(140deg, #F25C3C 0%, #8E1E3C 55%, #1E1B4B 100%)',
+      npArt: this.spLive() && this.sp.img ? 'center / cover no-repeat url("' + this.sp.img + '"), #2A1A40' : (np && np.src === 'spotify' && this.disc() ? this.discArt(this.disc()) : 'linear-gradient(140deg, #F25C3C 0%, #8E1E3C 55%, #1E1B4B 100%)'),
       hero: { tone: this.toneOf(hero), kicker: hero.kicker, label: hero.label, title: hero.title, live: hero.live, b1: hero.b[0], b2: hero.b[1], b3: hero.b[2], b4: hero.b[3] },
       stageCls: 'mv' + (s.focus === 'stage' ? ' fs' : ''), stageClick: sh.onClick, stageFocus: sh.onFocus, stageEnter: sh.onEnter,
       stageAria: hero.name + ': ' + hero.title + '. Select for full screen',

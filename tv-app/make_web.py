@@ -59,7 +59,12 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
 .dk-art.spin{will-change:transform}
 .dk[data-mnav="0"] .dk-face{box-shadow:none}
 .dk[data-mnav="0"] .dk-face.back{display:none}
-/* If this TV still can't keep up, the page switches itself to these (see below). */
+/* On the TV the discs start lighter: they still spin, but without the
+   grooves, sheen and soft shadows, which cost the most to draw (the TV dipped
+   to ~30 fps whenever a disc was picked). */
+.dk-groove,.dk-sheen{display:none}
+.dk-face{box-shadow:none!important}
+/* If this TV still can't keep up, the page switches itself to these: no spin or ring either (see below). */
 .mu-lite .dk-art.spin{animation:none}
 .mu-lite .scrib{display:none!important}
 .mu-lite .dk-groove,.mu-lite .dk-sheen{display:none}
@@ -119,7 +124,7 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
   (function () {
     var box = document.createElement('div'); box.id = 'fps'; document.body.appendChild(box);
     var show = false, slow = 0, n = 0, t0 = 0, running = false;
-    function open() { return !!document.querySelector('.msh'); }
+    function open() { return !!document.querySelector('.msh, .msh2'); }
     function frame(t) {
       if (!open() && !show) { running = false; return; }
       if (!t0) { t0 = t; n = 0; }

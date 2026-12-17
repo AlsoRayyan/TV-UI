@@ -37,7 +37,10 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
 
     private WebView web;
-    private boolean ready;
+    /** Set once the page has loaded; read from worker threads, so volatile. */
+    private volatile boolean ready;
+    /** Calls into the page made before it finished loading, run once it has (only touched on the UI thread). */
+    private final java.util.ArrayList<String> early = new java.util.ArrayList<>();
     private static final int REQ_VOICE = 9, REQ_MIC = 8, REQ_LOCATION = 7;
     private SpeechRecognizer recognizer;
     private boolean listening;
@@ -71,6 +74,11 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 ready = true;
+                // Answers that came back while the page was still loading (Spotify,
+                // weather...) used to be dropped, which left the music screen on
+                // "Loading..." for good. Run them now.
+                for (String code : early) view.evaluateJavascript(code, null);
+                early.clear();
                 view.requestFocus(View.FOCUS_DOWN);
             }
         });
@@ -273,8 +281,11 @@ public class MainActivity extends Activity {
     /** Tells the launcher page that the update state changed (safe from any thread). */
     void updateChanged() { js("window.updateChanged && window.updateChanged()"); }
 
+    /** Runs code in the page (safe from any thread). Before the page has loaded it waits, rather than being lost. */
     void js(String code) {
-        if (!ready) return;
-        web.post(() -> web.evaluateJavascript(code, null));
+        web.post(() -> {
+            if (ready) web.evaluateJavascript(code, null);
+            else early.add(code);
+        });
     }
 }
