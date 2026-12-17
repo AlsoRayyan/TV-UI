@@ -97,6 +97,9 @@ a{color:#141418}a:hover{color:#3a3a42}
 .dk{position:absolute;left:-200px;top:-200px;width:400px;height:400px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.22,1,.36,1),ease;will-change:transform}
 .dk-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1)}
 .dk-flip.flipped{transform:rotateY(180deg)}
+.dk.grp::before,.dk.grp::after{content:'';position:absolute;inset:0;border-radius:2px;background:var(--mpill);border:2px solid var(--mpline);box-sizing:border-box;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.dk.grp::before{transform:translate3d(52px,-40px,-2px)}
+.dk.grp::after{transform:translate3d(26px,-20px,-1px)}
 .dk-face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2px}
 .dk-face.back{transform:rotateY(180deg);background:#FFFFFF;color:#16161A;text-align:left}
 .dk:focus{outline:none}
@@ -689,7 +692,7 @@ a{color:#141418}a:hover{color:#3a3a42}
       <div class="dk-stage" aria-hidden="false">
         <div class="dk-row">
           <sc-for list="{{ discs }}" as="d" hint-placeholder-count="12">
-            <button type="button" class="dk" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}">
+            <button type="button" class="{{ d.cls }}" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}">
               <sc-if value="{{ d.act }}" hint-placeholder-val="{{ false }}">
                 <span class="dk-cap"><b>{{ d.capA }}</b><span>{{ d.capB }}</span></span>
               </sc-if>
@@ -779,7 +782,7 @@ a{color:#141418}a:hover{color:#3a3a42}
         </button>
       </div>
 
-      <span class="mui rise d5" style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--msub)">&#8592; &#8594; move &#183; OK plays &#183; Back goes home</span>
+      <span class="mui rise d5" style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--msub)">{{ muHint }}</span>
 
       <sc-if value="{{ muPickOn }}" hint-placeholder-val="{{ false }}">
         <div role="dialog" aria-label="Add to playlist" style="position: absolute; left: 120px; bottom: 190px; width: 560px; max-height: 620px; overflow: hidden; z-index: 30; border-radius: 30px; padding: 18px; box-sizing: border-box; background: var(--mbg); box-shadow: 0 0 0 1px var(--mrule), 0 30px 60px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 6px">
@@ -1140,7 +1143,7 @@ class Component extends DCLogic {
     this.setState({ flight: 'out', flipped: null });
     setTimeout(() => {
       this.pending = 'mt-' + t;
-      this.setState({ mtab: t, flight: 'pre' });
+      this.setState({ mtab: t, flight: 'pre', muExp: null });
       setTimeout(() => this.setState({ flight: null }), 60);
     }, 420);
   }
@@ -1150,6 +1153,7 @@ class Component extends DCLogic {
     const fd = this.shelf(s.mtab)[i];
     if (fd && fd.none) { if (s.mtab === 'search') this.focusEl('mu-search'); else if (s.mtab !== 'now' && this.spLive()) this.spLoad(); return; }
     if (fd && fd.isNow) { this.togglePlay(); return; }
+    if (fd && fd.isGroup) { this.muExpand(); return; }
     if (s.pd.tab === s.mtab && s.pd.i === i && s.np) { this.togglePlay(); return; }
     this.playDiscAt(s.mtab, i, 0);
   }
@@ -1387,7 +1391,7 @@ class Component extends DCLogic {
   spInit() {
     const h = this.host();
     if (!h || !h.spotifyState) return;
-    this.sp = { state: h.spotifyState(), n: 0, cbs: {}, shelves: null, failed: false, queue: [], img: null, npDisc: null, polling: false, lastPoll: 0, seen: null, moved: 0, hits: {}, hitT: null, liked: {}, me: null, found: null, findT: null, hist: [], cur: null, played: [] };
+    this.sp = { state: h.spotifyState(), n: 0, cbs: {}, shelves: null, failed: false, queue: [], img: null, npDisc: null, polling: false, lastPoll: 0, seen: null, moved: 0, hits: {}, hitT: null, liked: {}, me: null, found: null, findT: null, hist: [], cur: null, played: [], added: {}, ctxDisc: null };
     window.spotifyResult = (id, st, body) => {
       const cb = this.sp.cbs[id]; delete this.sp.cbs[id];
       if (!cb) return; // already given up on (see spWait)
@@ -1541,10 +1545,11 @@ class Component extends DCLogic {
   }
   // ---- Play next: a song, or the first 20 songs of an album or playlist.
   spQueueAdd(d) {
-    if (!this.spLive() || !d || d.none || d.isNow) return;
+    if (!this.spLive() || !d || d.none || d.isNow || d.isGroup) return;
     const go = () => {
       const uris = d.tracks.map((x) => x[3]).filter(Boolean).slice(0, 20);
       if (!uris.length) { this.say('Nothing to add from ' + d.title); return; }
+      uris.forEach((u) => { this.sp.added[u] = 1; });
       let p = Promise.resolve({ st: 204 });
       uris.forEach((u) => { p = p.then((r) => (r && r.st >= 300 ? r : this.spApi('POST', '/me/player/queue?uri=' + encodeURIComponent(u)))); });
       p.then((r) => { if (!this.spProblem(r)) { this.say(uris.length === 1 ? 'Playing next: ' + d.tracks[0][0] : 'Added ' + uris.length + ' songs from ' + d.title + ' to the queue'); setTimeout(() => this.spQueue(), 600); } });
@@ -1623,6 +1628,54 @@ class Component extends DCLogic {
       });
     }, 4000);
   }
+  // What comes after the current song on the Playing line. Songs the owner
+  // queued stay as single covers; the rest of the album or playlist that is
+  // playing folds into one cover, which OK opens into its songs.
+  spCtxInfo() {
+    const sp = this.sp, c = sp.ctx || '';
+    if (!c) return null;
+    const d = sp.ctxDisc;
+    if (c.indexOf(':album:') > 0) return { kind: 'ALBUM', title: (d && d.title) || (sp.cur && sp.cur.album) || 'This album', img: (d && d.img) || (sp.cur && sp.cur.img) };
+    if (c.indexOf(':playlist:') > 0) return { kind: 'PLAYLIST', title: (d && d.title) || 'This playlist', img: d && d.img };
+    if (c.indexOf(':collection') > 0) return { kind: 'PLAYLIST', title: 'Liked Songs', img: d && d.img };
+    if (c.indexOf(':artist:') > 0) return { kind: 'ARTIST', title: (d && d.title) || (sp.cur && sp.cur.artist) || 'This artist', img: d && d.img };
+    return { kind: 'MIX', title: (d && d.title) || 'This mix', img: d && d.img };
+  }
+  spNextCards(song) {
+    const sp = this.sp, g = this.spCtxInfo(), q = sp.queue.map((t, k) => ({ t: t, k: k }));
+    if (!g) return q.map((x) => song(x.t, 'UP NEXT', { skip: x.k + 1 }));
+    const mine = q.filter((x) => sp.added[x.t.uri]), rest = q.filter((x) => !sp.added[x.t.uri]);
+    const out = mine.map((x) => song(x.t, 'UP NEXT', { skip: x.k + 1 }));
+    if (!rest.length) return out;
+    const n = rest.length;
+    if (this.state.muExp) return out.concat(rest.map((x, m) => song(x.t, 'NEXT FROM ' + g.kind, { skip: x.k + 1, grpM: m, grpN: n })));
+    const len = rest.reduce((a, x) => a + (x.t.dur || 0), 0);
+    out.push({ id: 'grp:' + sp.ctx, isGroup: true, grpN: n, uri: null, title: g.title, artist: n + ' more song' + (n === 1 ? '' : 's') + ' · OK opens',
+      img: g.img || rest[0].t.img, c: this.spColors(sp.ctx), ink: '#FFFFFF', kind: 'NEXT FROM ' + g.kind, sub: n + ' SONGS',
+      tracks: rest.map((x) => [x.t.name, x.t.dur || 0, x.t.artist, x.t.uri]), loaded: true,
+      rows: [['Next', 'Next up: ' + rest[0].t.name], ['Songs', n + ' songs'], ['Length', Math.round(len / 60) + ' min']] });
+    return out;
+  }
+  // Open the folded album into its songs, or fold them back.
+  muExpand() {
+    if (this.state.muExp) return;
+    this.pending = 'mu-disc';
+    this.setState({ muExp: 'pre', flipped: null });
+    clearTimeout(this.expT);
+    this.expT = setTimeout(() => requestAnimationFrame(() => this.setState({ muExp: 'on' })), 30);
+  }
+  muCollapse() {
+    const s = this.state;
+    if (s.muExp !== 'on') return;
+    const l = this.shelf('now'), gi = l.findIndex((d) => d.grpM === 0);
+    if (gi < 0) { this.setState({ muExp: null }); return; }
+    const n = l[gi].grpN, cur = s.di.now || 0;
+    const di = cur < gi ? cur : (cur < gi + n ? gi : cur - (n - 1));
+    this.pending = 'mu-disc';
+    this.setState({ muExp: 'closing', di: Object.assign({}, s.di, { now: di }), flipped: null });
+    clearTimeout(this.expT);
+    this.expT = setTimeout(() => { this.pending = 'mu-disc'; this.setState({ muExp: null, di: Object.assign({}, this.state.di, { now: gi }) }); }, 560);
+  }
   spShelf(tab) {
     const sp = this.sp;
     if (tab === 'now') {
@@ -1633,7 +1686,7 @@ class Component extends DCLogic {
         rows: [['Artist', t.artist || '—'], ['Album', t.album || '—'], ['Length', mmss(t.dur || 0)]] }, extra);
       return this.spPrevList().map((t) => song(t, 'PLAYED', { playBody: { uris: [t.uri] } }))
         .concat([song(sp.cur, 'NOW PLAYING', { isNow: true, rows: [['Artist', sp.cur.artist || '—'], ['Album', sp.cur.album || '—'], ['On', (sp.npDisc && sp.npDisc.rows[2][1]) || 'Spotify']] })])
-        .concat(sp.queue.map((t, k) => song(t, 'UP NEXT', { skip: k + 1 })));
+        .concat(this.spNextCards(song));
     }
     if (tab === 'search') {
       const r = sp.found;
@@ -1828,6 +1881,7 @@ class Component extends DCLogic {
       return hit;
     }));
     if (!found && sp.npAlbum) ['albums', 'recent'].some((tab) => sp.shelves[tab].some((d, i) => { if (d.id === sp.npAlbum) found = { tab: tab, i: i, d: d }; return !!found; }));
+    sp.ctxDisc = found && ctx && found.d.uri === ctx ? found.d : null;
     const s = this.state;
     if (found) {
       const ti = Math.max(0, found.d.tracks.findIndex((t) => t[3] === uri));
@@ -1850,7 +1904,9 @@ class Component extends DCLogic {
       const al = it.album || {};
       const changed = sp.npUri !== it.uri;
       if (changed && sp.cur) { sp.hist = sp.hist.filter((h) => h.uri !== sp.cur.uri).concat([sp.cur]).slice(-20); }
-      sp.npUri = it.uri; sp.ctx = r.j.context && r.j.context.uri; sp.npAlbum = al.id;
+      const ctxNow = r.j.context && r.j.context.uri;
+      if (ctxNow !== sp.ctx && this.state.muExp) this.setState({ muExp: null });
+      sp.npUri = it.uri; sp.ctx = ctxNow; sp.npAlbum = al.id;
       sp.img = this.spImg(al.images || it.images) || sp.img;
       sp.npDisc = { id: al.id || it.id, uri: sp.ctx || null, title: al.name || it.name, artist: artist, img: sp.img, c: this.spColors(al.id || it.id), ink: '#FFFFFF',
         kind: 'NOW PLAYING', sub: artist.toUpperCase(), tracks: [[it.name, Math.round(it.duration_ms / 1000), artist, it.uri]], loaded: true,
@@ -2370,6 +2426,7 @@ class Component extends DCLogic {
       if (k === 'Escape' || k === 'Backspace') {
         e.preventDefault();
         if (s.flipped) { this.setState({ flipped: null }); return; }
+        if (s.mtab === 'now' && s.muExp === 'on') { this.muCollapse(); return; }
         this.closeOverlay('music'); return;
       }
       // The song's progress bar: left and right jump 10 s back or forward.
@@ -2629,10 +2686,19 @@ class Component extends DCLogic {
     // climbing back along the diagonal, the one before it just in front and
     // faded. Only the covers near the front are drawn, so a long shelf costs
     // no more than a short one.
-    const discs = [];
+    const discs = [], keys = {};
+    const ex = s.mtab === 'now' ? s.muExp : null, exHalf = ex === 'pre' || ex === 'closing';
+    const g0 = exHalf ? shelfL.findIndex((d) => d.grpM === 0) : -1, gN = g0 >= 0 ? shelfL[g0].grpN : 0;
     shelfL.forEach((d, i) => {
-      const off = i - cdi, act = off === 0;
+      // While the album opens or folds, its songs sit on the album's spot
+      // and everything after them sits where it was before it opened.
+      const li = g0 < 0 ? i : (d.grpM !== undefined ? g0 : (i > g0 ? i - (gN - 1) : i));
+      const lc = g0 < 0 ? cdi : (cdi >= g0 + gN ? cdi - (gN - 1) : Math.min(cdi, g0));
+      const off = li - lc, act = i === cdi;
       if (off < -9 || off > 18) return;
+      let key = s.mtab + ':' + (d.id || i);
+      if (keys[key]) key += ':' + i;
+      keys[key] = 1;
       // Seen from above, with no perspective: one straight line of covers,
       // every one the same size, running from the bottom left (already
       // played, in front) to the top right (coming next, behind). The
@@ -2644,11 +2710,17 @@ class Component extends DCLogic {
       if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.max(0, off + 5) * 22; dur = '0.45s, 0.4s'; }
       else if (s.flight === 'pre') { tf = at(off + 9, 0); op = 0; dur = '0s, 0s'; }
       else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 5) * 35; dur = '0.8s, 0.5s'; }
+      if (d.grpM !== undefined && !s.flight) {
+        if (ex === 'pre') { if (d.grpM > 0) { op = 0; dur = '0s, 0s'; } }
+        else if (ex === 'closing') { if (d.grpM > 0) { op = 0; delay = (gN - 1 - d.grpM) * 14; dur = '0.45s, 0.35s'; } }
+        else if (this.lastExp === 'pre') { delay = d.grpM * 32; dur = '0.75s, 0.45s'; }
+      }
       const isNow = !!d.isNow || (s.pd.tab === s.mtab && s.pd.i === i && !!s.np);
       const names = d.tracks.map((x) => x[0]);
       discs.push({
+        _key: key, cls: d.isGroup ? 'dk grp' : 'dk',
         id: act ? 'mu-disc' : 'mu-dk-' + i, nav: act ? '1' : '0', tab: act ? '0' : '-1',
-        aria: d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : (d.kind || 'playlist').toLowerCase()) + (act ? '. Enter plays, Space shows the songs' : ''),
+        aria: d.isGroup ? d.title + ', ' + d.grpN + ' more songs. OK shows them, Back folds them away' : d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : (d.kind || 'playlist').toLowerCase()) + (act ? '. Enter plays, Space shows the songs' : ''),
         tf: tf, op: op.toFixed(2), z: 100 - off, delay: delay, dur: dur, act: act,
         capA: d.isNow ? 'Now playing' : d.title, capB: d.isNow ? d.title : (d.artist || ''),
         art: this.discArt(d), noImg: !d.img, isNow: isNow, eqCls: 'eq' + (s.playing ? '' : ' paused'),
@@ -2661,6 +2733,7 @@ class Component extends DCLogic {
       });
     });
     this.lastFlight = s.flight;
+    this.lastExp = ex;
     const fdPlaying = (fdisc && fdisc.isNow) ? s.playing : (s.pd.tab === s.mtab && s.pd.i === cdi && !!s.np && s.playing);
     const tabsDef = [['albums', 'Albums'], ['playlists', 'Playlists'], ['recent', 'Recently played']];
     if (this.spLive()) tabsDef.unshift(['now', 'Playing']);
@@ -2755,7 +2828,8 @@ class Component extends DCLogic {
       muBack: () => this.closeOverlay('music'),
       muOpenSpotify: () => { const h = this.host(); if (h) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); } else this.say('Opens the Spotify app on the TV'); },
       playDisc: () => this.playFocused(), flipDisc: () => this.flipDisc(),
-      playDiscLabel: fdPlaying ? 'Pause' : (fdisc.isNow ? 'Play' : fdisc.skip ? 'Skip to this' : fdisc.kind === 'PLAYED' ? 'Play again' : fdisc.none ? (s.mtab === 'now' ? 'Nothing yet' : 'Refresh') : fdisc.type === 'artist' ? 'Play artist' : fdisc.kind === 'SONG' ? 'Play song' : (fdisc.year ? 'Play album' : 'Play playlist')),
+      muHint: s.mtab === 'now' && s.muExp === 'on' ? '← → move · OK plays · Back folds the album' : (fdisc && fdisc.isGroup ? '← → move · OK opens the album · Back goes home' : '← → move · OK plays · Back goes home'),
+      playDiscLabel: fdPlaying ? 'Pause' : (fdisc.isNow ? 'Play' : fdisc.isGroup ? 'Show songs' : fdisc.skip ? 'Skip to this' : fdisc.kind === 'PLAYED' ? 'Play again' : fdisc.none ? (s.mtab === 'now' ? 'Nothing yet' : 'Refresh') : fdisc.type === 'artist' ? 'Play artist' : fdisc.kind === 'SONG' ? 'Play song' : (fdisc.year ? 'Play album' : 'Play playlist')),
       playDiscAria: (fdPlaying ? 'Pause ' : 'Play ') + fdisc.title,
       playDiscIcon: fdPlaying ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z',
       flipLabel: s.flipped ? 'Front' : (fdisc.type === 'artist' ? 'Albums' : 'Tracks'), flipAria: s.flipped ? 'Show the cover' : 'Turn the cover to see its songs',

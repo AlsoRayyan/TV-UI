@@ -76,7 +76,12 @@
       else if (n.t === 'if') { if (lookup(n.value, scope)) build(n.kids, scope, k, out); }
       else if (n.t === 'for') {
         var list = lookup(n.list, scope) || [];
-        for (var j = 0; j < list.length; j++) build(n.kids, child(scope, n.as, list[j]), k + '#' + j, out);
+        for (var j = 0; j < list.length; j++) {
+          // An item with a _key keeps its element when items before it come
+          // or go, so its CSS transitions run instead of jumping.
+          var it = list[j], ik = it && it._key != null ? '@' + it._key : j;
+          build(n.kids, child(scope, n.as, it), k + '#' + ik, out);
+        }
       } else {
         var props = {}, evs = {};
         for (var a = 0; a < n.attrs.length; a++) {
