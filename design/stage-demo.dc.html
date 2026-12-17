@@ -696,7 +696,7 @@ a{color:#141418}a:hover{color:#3a3a42}
       <div class="dk-stage" aria-hidden="false">
         <div class="dk-row">
           <sc-for list="{{ discs }}" as="d" hint-placeholder-count="12">
-            <button type="button" class="{{ d.cls }}" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}">
+            <button type="button" class="{{ d.cls }}" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}; transition-timing-function: {{ d.ease }}">
               <sc-if value="{{ d.act }}" hint-placeholder-val="{{ false }}">
                 <span class="dk-cap"><b>{{ d.capA }}</b><span>{{ d.capB }}</span></span>
               </sc-if>
@@ -1127,34 +1127,85 @@ class Component extends DCLogic {
     this.pos = 0; this.dur = t[1];
     this.setState({ pd: { tab: tab, i: i }, ti: k || 0, np: { title: t[0], artist: t[2] || d.artist, src: 'spotify' }, playing: true });
   }
-  curDi() { const s = this.state; return Math.max(0, Math.min(s.di[s.mtab] || 0, this.shelf(s.mtab).length - 1)); }
+  // An album opened in Albums, Playlists, Recently played or Search: its
+  // cover sits as a pile on the right and its songs fill the line.
+  alIn() { const a = this.state.alOpen; return !!(a && a.tab === this.state.mtab && (a.ph === 'pre' || a.ph === 'on' || a.ph === 'closing')); }
+  diKey() { return this.alIn() ? '_al' : this.state.mtab; }
+  view() { return this.alIn() ? this.alTracks() : this.shelf(this.state.mtab); }
+  alTracks() {
+    const s = this.state, a = s.alOpen, d = this.shelf(a.tab)[a.i];
+    if (!d) return [];
+    const n = d.tracks.length, mm = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
+    return d.tracks.map((t, k) => ({ id: 'trk:' + (d.id || a.i) + ':' + k, trk: true, title: t[0], artist: t[2] || d.artist, img: d.img, c: d.c, ink: d.ink,
+      kind: 'SONG ' + (k + 1) + ' OF ' + n, sub: String(t[2] || d.artist || '').toUpperCase(), tracks: [t], loaded: true, grpM: k, grpN: n,
+      isNowT: s.pd.tab === a.tab && s.pd.i === a.i && s.ti === k && !!s.np,
+      rows: [['Artist', t[2] || d.artist || '—'], ['Album', d.title], ['Length', mm(t[1] || 0)]],
+      run: () => this.playDiscAt(a.tab, a.i, k) }));
+  }
+  canOpen(d) { const s = this.state; return !!d && s.mtab !== 'now' && !d.none && !d.skip && !d.isNow && !d.trk && d.kind !== 'SONG' && d.type !== 'artist' && (d.tracks.length > 0 || !!d.href); }
+  alOpenAt(i) {
+    const s = this.state, d = this.shelf(s.mtab)[i];
+    if (!this.canOpen(d) || s.alOpen) return;
+    const go = () => {
+      if (!d.tracks.length) { this.say('No songs found in ' + d.title); return; }
+      clearTimeout(this.alT);
+      this.setState({ alOpen: { tab: s.mtab, i: i, ph: 'leave' }, flipped: null });
+      this.alT = setTimeout(() => {
+        this.pending = 'mu-disc';
+        this.setState({ alOpen: { tab: s.mtab, i: i, ph: 'pre' }, di: Object.assign({}, this.state.di, { _al: 0 }) });
+        this.alT = setTimeout(() => requestAnimationFrame(() => { const a = this.state.alOpen; if (a && a.ph === 'pre') this.setState({ alOpen: Object.assign({}, a, { ph: 'on' }) }); }), 30);
+      }, 200);
+    };
+    if (d.tracks.length || !this.spLive()) { go(); return; }
+    this.say('Getting the songs…');
+    this.spApi('GET', d.href).then((r) => {
+      if (r.st === 200 && r.j) { d.tracks = (r.j.items || []).map((x) => this.spTrack(x.item || x.track || x)).filter((t) => t && t[3]); d.loaded = true; }
+      go();
+    });
+  }
+  alClose() {
+    const a = this.state.alOpen;
+    if (!a || a.ph !== 'on') return;
+    const n = this.alTracks().length;
+    clearTimeout(this.alT);
+    this.setState({ alOpen: Object.assign({}, a, { ph: 'closing' }), flipped: null });
+    this.alT = setTimeout(() => {
+      this.pending = 'mu-disc';
+      this.setState({ alOpen: Object.assign({}, a, { ph: 'back' }), di: Object.assign({}, this.state.di, { [a.tab]: a.i }) });
+      this.alT = setTimeout(() => requestAnimationFrame(() => { this.pending = 'mu-disc'; this.setState({ alOpen: null }); }), 30);
+    }, 260 + Math.min(8, n - 1) * 20);
+  }
+  curDi() { const s = this.state, k = this.diKey(); return Math.max(0, Math.min(s.di[k] || 0, this.view().length - 1)); }
   shiftDisc(dir) {
-    const s = this.state, n = this.shelf(s.mtab).length, cur = this.curDi();
+    const s = this.state, n = this.view().length, cur = this.curDi();
+    const now = Date.now(); this.navGap = now - (this.navLast || 0); this.navLast = now;
     const nx = Math.max(0, Math.min(n - 1, cur + dir));
     if (nx === cur || s.flight) return false;
     const r = this.getRoot();
     if (r) r.querySelectorAll('.dk-tilt').forEach((el) => { el.style.transform = ''; });
     const a = document.activeElement;
     if (a && a.classList && a.classList.contains('dk')) this.pending = 'mu-disc';
-    const di = Object.assign({}, s.di); di[s.mtab] = nx;
+    const di = Object.assign({}, s.di); di[this.diKey()] = nx;
     this.setState({ di: di, flipped: null });
     return true;
   }
-  goDisc(i) { const s = this.state; if (s.flight) return; const di = Object.assign({}, s.di); di[s.mtab] = i; this.pending = 'mu-disc'; this.setState({ di: di, flipped: null }); }
+  goDisc(i) { const s = this.state; if (s.flight) return; const di = Object.assign({}, s.di); di[this.diKey()] = i; this.pending = 'mu-disc'; this.setState({ di: di, flipped: null }); }
   switchTab(t) {
     const s = this.state;
     if (t === s.mtab || s.flight) { this.pending = 'mt-' + t; this.forceUpdate(); return; }
     this.setState({ flight: 'out', flipped: null });
     setTimeout(() => {
       this.pending = 'mt-' + t;
-      this.setState({ mtab: t, flight: 'pre', muExp: null });
+      this.setState({ mtab: t, flight: 'pre', muExp: null, alOpen: null });
       setTimeout(() => this.setState({ flight: null }), 40);
     }, 260);
   }
   flipDisc() { const s = this.state, key = s.mtab + ':' + this.curDi(); this.setState({ flipped: s.flipped === key ? null : key }); }
   playFocused() {
     const s = this.state, i = this.curDi();
-    const fd = this.shelf(s.mtab)[i];
+    const fd = this.view()[i];
+    if (fd && fd.trk) { if (fd.isNowT) this.togglePlay(); else fd.run(); return; }
+    if (this.canOpen(fd)) { this.alOpenAt(i); return; }
     if (fd && fd.none) { if (s.mtab === 'search') this.focusEl('mu-search'); else if (s.mtab !== 'now' && this.spLive()) this.spLoad(); return; }
     if (fd && fd.isNow) { this.togglePlay(); return; }
     if (fd && fd.isGroup) { this.muExpand(); return; }
@@ -2433,6 +2484,7 @@ class Component extends DCLogic {
         e.preventDefault();
         if (s.flipped) { this.setState({ flipped: null }); return; }
         if (s.mtab === 'now' && s.muExp === 'on') { this.muCollapse(); return; }
+        if (s.alOpen) { this.alClose(); return; }
         this.closeOverlay('music'); return;
       }
       // The song's progress bar: left and right jump 10 s back or forward.
@@ -2454,13 +2506,13 @@ class Component extends DCLogic {
           // Short press plays; holding OK adds it to the queue (play next).
           e.preventDefault();
           if (e.repeat || this.okT) return;
-          const d = this.shelf(s.mtab)[this.curDi()];
-          if (!this.spLive() || !d || d.isNow || d.none || d.skip) { this.playFocused(); return; }
+          const d = this.view()[this.curDi()];
+          if (!this.spLive() || !d || d.isNow || d.none || d.skip || d.trk) { this.playFocused(); return; }
           this.okT = setTimeout(() => { this.okT = null; this.okLong = true; this.spQueueAdd(d); }, 650);
           return;
         }
         if (k === ' ') { e.preventDefault(); this.flipDisc(); return; }
-        if (k === 'Home' || k === 'End') { e.preventDefault(); this.goDisc(k === 'Home' ? 0 : this.shelf(s.mtab).length - 1); return; }
+        if (k === 'Home' || k === 'End') { e.preventDefault(); this.goDisc(k === 'Home' ? 0 : this.view().length - 1); return; }
       }
       if (dirs[k] && s.pick) {
         e.preventDefault();
@@ -2684,16 +2736,17 @@ class Component extends DCLogic {
       upNext.length = 0;
       this.sp.queue.slice(0, 4).forEach((t, k) => upNext.push({ id: 'mu-q-' + k, title: t.name, artist: t.artist, dur: mmss(t.dur), grad: t.img ? 'center / cover url("' + t.img + '")' : this.grad(tr.c), aria: 'Skip to ' + t.name + ' by ' + t.artist, onClick: () => this.spSkip(k + 1), onEnter: panelEnter }));
     }
-    const shelfL = this.shelf(s.mtab), cdi = Math.min(this.curDi(), shelfL.length - 1), fdisc = shelfL[cdi];
+    const shelfL = this.view(), cdi = Math.min(this.curDi(), shelfL.length - 1), fdisc = shelfL[cdi];
+    const ao = s.alOpen && s.alOpen.tab === s.mtab ? s.alOpen : null, aoIn = this.alIn(), aoOut = ao && !aoIn ? ao.ph : null;
     if (this.spLive() && s.music) this.spNeed(fdisc);
-    const ikey = s.mtab + ':' + cdi;
+    const ikey = this.diKey() + ':' + cdi;
     if (ikey !== this.infoKey) { this.infoKey = ikey; this.infoPar = !this.infoPar; }
     // The cover stack: the picked cover at the front, the ones after it
     // climbing back along the diagonal, the one before it just in front and
     // faded. Only the covers near the front are drawn, so a long shelf costs
     // no more than a short one.
     const discs = [], keys = {};
-    const ex = s.mtab === 'now' ? s.muExp : null, exHalf = ex === 'pre' || ex === 'closing';
+    const ex = s.mtab === 'now' ? s.muExp : (aoIn ? (ao.ph === 'on' ? 'on' : ao.ph) : null), exHalf = ex === 'pre' || ex === 'closing';
     const g0 = exHalf ? shelfL.findIndex((d) => d.grpM === 0) : -1, gN = g0 >= 0 ? shelfL[g0].grpN : 0;
     const gC = s.mtab === 'now' && !ex ? shelfL.findIndex((d) => d.isGroup) : -1;
     // The folded album sits apart from the line, as a pile on the right.
@@ -2701,11 +2754,12 @@ class Component extends DCLogic {
     // flying from the pile into the line.
     const side = (lift) => 'translate(' + Math.round(760 - lift * 0.5) + 'px, ' + Math.round(40 - lift) + 'px) skewY(10deg) scaleX(0.8)';
     const lc = g0 >= 0 ? g0 - 1 : (gC >= 0 && cdi >= gC ? gC - 1 : cdi);
+    const rapid = this.navGap < 260 && Date.now() - this.navLast < 60 ? Math.max(0.12, this.navGap * 1.25 / 1000).toFixed(2) : 0;
     shelfL.forEach((d, i) => {
-      const onSide = (gC >= 0 && i === gC) || (g0 >= 0 && d.grpM !== undefined);
+      const onSide = (gC >= 0 && i === gC) || (g0 >= 0 && d.grpM !== undefined) || (aoOut && i === ao.i);
       const li = g0 < 0 ? i : (i > g0 + gN - 1 ? i - gN : i);
       const off = onSide ? 0 : li - lc, act = i === cdi;
-      if (off < -9 || off > 18) return;
+      if (off < -7 || off > 11) return;
       let key = s.mtab + ':' + (d.id || i);
       if (keys[key]) key += ':' + i;
       keys[key] = 1;
@@ -2715,9 +2769,17 @@ class Component extends DCLogic {
       // picked cover lifts out of the line. Flat 2D moves only.
       const at = (k, lift) => 'translate(' + Math.round(k * 118 - lift * 0.5) + 'px, ' + Math.round(-k * 92 - lift) + 'px) skewY(10deg) scaleX(0.8)';
       let tf = onSide ? side(act ? 36 : 0) : at(off, act ? 48 : 0);
-      let op = onSide ? 1 : (off < -7 || off > 16 ? 0 : (off > 13 ? 0.5 : 1));
+      let op = onSide ? 1 : (off < -6 || off > 10 ? 0 : 1);
       // Moving along the line happens many times a minute, so it is quick.
-      let delay = 0, dur = '0.3s, 0.2s';
+      // While a key is held (presses under ~260 ms apart) each step runs
+      // linearly for just over the gap, so the line glides instead of
+      // starting and stopping on every press.
+      let delay = 0, dur = '0.3s, 0.2s', ease = 'cubic-bezier(.23,1,.32,1), ease';
+      if (rapid) { dur = rapid + 's, 0.15s'; ease = 'linear, ease'; }
+      if (aoOut === 'leave' && !onSide) { op = 0; dur = '0.18s, 0.18s'; delay = 0; }
+      else if (aoOut === 'back' && !onSide) { op = 0; dur = '0s, 0s'; }
+      else if (aoOut === 'back' && onSide) { dur = '0s, 0s'; }
+      else if (!ao && this.lastAl === 'back') { delay = Math.min(6, Math.abs(off)) * 30; dur = '0.35s, 0.25s'; }
       if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.min(8, Math.max(0, off + 5)) * 20; dur = '0.22s, 0.18s'; }
       else if (s.flight === 'pre') { tf = at(off + 9, 0); op = 0; dur = '0s, 0s'; }
       else if (this.lastFlight === 'pre') { delay = Math.min(8, Math.max(0, off + 5)) * 40; dur = '0.4s, 0.25s'; }
@@ -2726,13 +2788,13 @@ class Component extends DCLogic {
         else if (ex === 'closing') { if (d.grpM > 0) op = 0; delay = Math.min(8, gN - 1 - d.grpM) * 20; dur = '0.25s, 0.2s'; }
         else if (this.lastExp === 'pre') { delay = Math.min(10, d.grpM) * 40; dur = '0.45s, 0.25s'; }
       }
-      const isNow = !!d.isNow || (s.pd.tab === s.mtab && s.pd.i === i && !!s.np);
+      const isNow = d.trk ? d.isNowT : (!!d.isNow || (!aoIn && s.pd.tab === s.mtab && s.pd.i === i && !!s.np));
       const names = d.tracks.map((x) => x[0]);
       discs.push({
         _key: key, cls: d.isGroup ? 'dk grp' : 'dk',
         id: act ? 'mu-disc' : 'mu-dk-' + i, nav: act ? '1' : '0', tab: act ? '0' : '-1',
         aria: d.isGroup ? d.title + ', ' + d.grpN + ' more songs. OK shows them, Back folds them away' : d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : (d.kind || 'playlist').toLowerCase()) + (act ? '. Enter plays, Space shows the songs' : ''),
-        tf: tf, op: op.toFixed(2), z: 100 - off, delay: delay, dur: dur, act: act,
+        tf: tf, op: op.toFixed(2), z: onSide ? 60 : 100 - off, delay: delay, dur: dur, ease: ease, act: act,
         capA: d.isNow ? 'Now playing' : d.title, capB: d.isNow ? d.title : (d.artist || ''),
         art: this.discArt(d), noImg: !d.img, isNow: isNow, eqCls: 'eq' + (s.playing ? '' : ' paused'),
         flipCls: 'dk-flip' + (act && s.flipped === s.mtab + ':' + i ? ' flipped' : ''),
@@ -2743,9 +2805,17 @@ class Component extends DCLogic {
         onEnter: (e) => { if (act && e && e.pointerType === 'mouse') e.currentTarget.focus({ preventScroll: true }); }
       });
     });
+    if (aoIn) {
+      const d = this.shelf(ao.tab)[ao.i];
+      if (d) discs.push({ _key: s.mtab + ':' + (d.id || ao.i), cls: 'dk grp', id: 'mu-dk-al', nav: '0', tab: '-1', aria: d.title,
+        tf: 'translate(760px, 40px) skewY(10deg) scaleX(0.8)', op: '1', z: 60, delay: 0, dur: '0.3s, 0.2s', ease: 'cubic-bezier(.23,1,.32,1), ease', act: true,
+        capA: d.title, capB: (d.artist || '') + ' · Back folds it', art: this.discArt(d), noImg: !d.img, isNow: false, eqCls: 'eq', flipCls: 'dk-flip',
+        ink: d.ink, title: d.title, sub: d.sub, backHead: 'SONGS', listA: [], onClick: () => this.alClose(), onEnter: () => {} });
+    }
     this.lastFlight = s.flight;
     this.lastExp = ex;
-    const fdPlaying = (fdisc && fdisc.isNow) ? s.playing : (s.pd.tab === s.mtab && s.pd.i === cdi && !!s.np && s.playing);
+    this.lastAl = ao ? ao.ph : null;
+    const fdPlaying = (fdisc && fdisc.trk) ? (fdisc.isNowT && s.playing) : (fdisc && fdisc.isNow) ? s.playing : (s.pd.tab === s.mtab && s.pd.i === cdi && !!s.np && s.playing);
     const tabsDef = [['albums', 'Albums'], ['playlists', 'Playlists'], ['recent', 'Recently played']];
     if (this.spLive()) tabsDef.unshift(['now', 'Playing']);
     if (this.spLive()) tabsDef.push(['search', 'Search']);
@@ -2838,9 +2908,9 @@ class Component extends DCLogic {
       pickList: Array.isArray(s.pick) ? s.pick.map((p, i) => ({ id: 'mu-pick-' + i, name: p.name, sub: p.sub, art: p.img ? 'center / cover url("' + p.img + '")' : this.grad(this.spColors(p.id)), onClick: () => (p.run ? p.run() : this.spAddTo(p)) })) : [],
       muBack: () => this.closeOverlay('music'),
       muOpenSpotify: () => { const h = this.host(); if (h) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); } else this.say('Opens the Spotify app on the TV'); },
-      playDisc: () => this.playFocused(), flipDisc: () => this.flipDisc(),
-      muHint: s.mtab === 'now' && s.muExp === 'on' ? '← → move · OK plays · Back folds the album' : (fdisc && fdisc.isGroup ? '← → move · OK opens the album · Back goes home' : '← → move · OK plays · Back goes home'),
-      playDiscLabel: fdPlaying ? 'Pause' : (fdisc.isNow ? 'Play' : fdisc.isGroup ? 'Show songs' : fdisc.skip ? 'Skip to this' : fdisc.kind === 'PLAYED' ? 'Play again' : fdisc.none ? (s.mtab === 'now' ? 'Nothing yet' : 'Refresh') : fdisc.type === 'artist' ? 'Play artist' : fdisc.kind === 'SONG' ? 'Play song' : (fdisc.year ? 'Play album' : 'Play playlist')),
+      playDisc: () => { const st = this.state, i = this.curDi(), fd = this.view()[i]; if (this.canOpen(fd)) { if (st.pd.tab === st.mtab && st.pd.i === i && st.np) this.togglePlay(); else this.playDiscAt(st.mtab, i, 0); } else this.playFocused(); }, flipDisc: () => this.flipDisc(),
+      muHint: (s.mtab === 'now' && s.muExp === 'on') || aoIn ? '← → move · OK plays · Back folds the album' : this.canOpen(fdisc) ? '← → move · OK opens · Back goes home' : (fdisc && fdisc.isGroup ? '← → move · OK opens the album · Back goes home' : '← → move · OK plays · Back goes home'),
+      playDiscLabel: fdPlaying ? 'Pause' : (fdisc.isNow ? 'Play' : fdisc.trk ? 'Play song' : fdisc.isGroup ? 'Show songs' : fdisc.skip ? 'Skip to this' : fdisc.kind === 'PLAYED' ? 'Play again' : fdisc.none ? (s.mtab === 'now' ? 'Nothing yet' : 'Refresh') : fdisc.type === 'artist' ? 'Play artist' : fdisc.kind === 'SONG' ? 'Play song' : (fdisc.year ? 'Play album' : 'Play playlist')),
       playDiscAria: (fdPlaying ? 'Pause ' : 'Play ') + fdisc.title,
       playDiscIcon: fdPlaying ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z',
       flipLabel: s.flipped ? 'Front' : (fdisc.type === 'artist' ? 'Albums' : 'Tracks'), flipAria: s.flipped ? 'Show the cover' : 'Turn the cover to see its songs',
