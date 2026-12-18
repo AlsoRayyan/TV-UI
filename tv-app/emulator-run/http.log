@@ -1,0 +1,106 @@
+127.0.0.1 - - [14/Dec/2026 18:31:14] "GET /trap.html HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 18:31:15] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:15] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:28] "GET /link.html HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 18:31:28] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:28] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:33] "GET /other.html HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 18:31:33] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:33] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:41] "GET /video.html HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 18:31:42] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:42] "GET /clip.mp4 HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:42] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:42] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:43] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:43] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:44] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:44] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:45] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:45] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:46] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:46] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:47] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:47] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:48] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:48] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:49] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:49] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:50] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:50] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:51] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:51] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:52] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:52] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:53] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:53] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:54] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:54] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:55] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:55] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:56] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:56] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:57] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:57] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:58] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:58] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:31:59] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:31:59] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:00] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:00] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:01] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:01] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:02] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:02] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:03] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:03] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:04] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:04] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:05] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:05] "GET /log?paused=true&t=10&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:07] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:07] "GET /log?paused=true&t=10&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:09] "GET /iframe.html HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 18:32:09] "GET /video.html?frame HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 18:32:09] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:09] "GET /clip.mp4 HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:09] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:09] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:10] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:10] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:11] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:11] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:12] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:12] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:13] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:13] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:14] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:14] "GET /log?paused=true&t=0&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:15] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:15] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:16] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:16] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:17] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:17] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:18] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:18] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:19] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:19] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:20] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:20] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:21] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:21] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:22] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:22] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:23] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:23] "GET /log?paused=true&t=0&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:24] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:24] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:25] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:25] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:26] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:26] "GET /log?paused=true&t=10&fs=true HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:27] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:27] "GET /log?paused=true&t=10&fs=false HTTP/1.1" 404 -
+127.0.0.1 - - [14/Dec/2026 18:32:29] code 404, message File not found
+127.0.0.1 - - [14/Dec/2026 18:32:29] "GET /log?paused=true&t=10&fs=false HTTP/1.1" 404 -
