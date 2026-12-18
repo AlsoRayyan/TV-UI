@@ -1,0 +1,17 @@
+--------- beginning of system
+--------- beginning of main
+12-18 15:24:34.067  2274  2504 I PlayerTest: user agent: Mozilla/5.0 (Linux; Android 11; AOSP TV on x86 Build/RTU1.221129.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/90.0.4430.91 Mobile Safari/537.36
+12-18 15:24:34.067  2274  2274 I PlayerTest: page: user agent: Mozilla/5.0 (Linux; Android 11; AOSP TV on x86 Build/RTU1.221129.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/90.0.4430.91 Mobile Safari/537.36
+12-18 15:24:34.068  2274  2504 I PlayerTest: step: Copy protection (Widevine) in TV Home
+12-18 15:24:34.068  2274  2274 I PlayerTest: page: step: Copy protection (Widevine) in TV Home
+12-18 15:24:34.134  2274  2274 I PlayerTest: granting protected media (DRM) to https://appassets.androidplatform.net/
+12-18 15:24:34.144  2274  2504 I PlayerTest:   ok: Widevine works (software level only).
+12-18 15:24:34.144  2274  2274 I PlayerTest: page:   ok: Widevine works (software level only).
+12-18 15:24:34.144  2274  2504 I PlayerTest: step: Spotify sign-in with in-app player permission
+12-18 15:24:34.144  2274  2274 I PlayerTest: page: step: Spotify sign-in with in-app player permission
+12-18 15:24:34.146  2274  2504 I PlayerTest:   FAILED: The in-app player needs one more permission. Press OK to sign in to Spotify again, then the test starts over.
+12-18 15:24:34.146  2274  2274 I PlayerTest: page:   FAILED: The in-app player needs one more permission. Press OK to sign in to Spotify again, then the test starts over.
+12-18 15:24:34.146  2274  2504 I PlayerTest: RESULT FAIL: Press OK to sign in again
+12-18 15:24:34.147  2274  2274 I PlayerTest: page: RESULT FAIL: Press OK to sign in again
+12-18 15:24:34.147  2274  2504 I PlayerTest: stopped: sign in
+12-18 15:24:34.147  2274  2274 I PlayerTest: page: stopped: sign in

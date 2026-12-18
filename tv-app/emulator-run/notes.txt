@@ -3,27 +3,27 @@ Serving...
 All files should be loaded. Notifying the device.
 Performing Incremental Install
 Success
-Install command complete in 959 ms
+Install command complete in 1580 ms
 Starting: Intent { cmp=com.tvui.home/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.tvui.home/.MainActivity
-TotalTime: 1542
-WaitTime: 1548
+TotalTime: 1108
+WaitTime: 1110
 Complete
-01-home.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-02-down1.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-03-down2.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-04-down3.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-05-ok-on-focused.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-06-typed-hello.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-07-enter-after-typing.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-08-back.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-09-back-again.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-10-left.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-11-ok-on-app.png | mInputShown=false | mResumedActivity: ActivityRecord{410d1cb u0 com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.MainActivity t7}
-12-back-from-app.png | mInputShown=false | mResumedActivity: ActivityRecord{410d1cb u0 com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.MainActivity t7}
-13-home-again.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
+01-home.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+02-down1.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+03-down2.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+04-down3.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+05-ok-on-focused.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+06-typed-hello.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+07-enter-after-typing.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+08-back.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+09-back-again.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+10-left.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+11-ok-on-app.png | mInputShown=false | mResumedActivity: ActivityRecord{6ed5fb3 u0 com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.MainActivity t7}
+12-back-from-app.png | mInputShown=false | mResumedActivity: ActivityRecord{6ed5fb3 u0 com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.MainActivity t7}
+13-home-again.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
 launchable apps on the emulator:
         packageName=com.android.tv.settings
         packageName=com.android.vending
@@ -38,75 +38,76 @@ tv inputs:
   mHardwareInputIdMap: deviceId -> inputId
   mHdmiInputIdMap: id -> inputId
   mInputMap: inputId -> inputInfo
-14-home-key-no-helper.png | mInputShown=false | mResumedActivity: ActivityRecord{b9408d9 u0 com.google.android.tvlauncher/.MainActivity t4}
-15-helper-on.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-16-opened-tv-settings.png | mInputShown=false | mResumedActivity: ActivityRecord{812b6f9 u0 com.android.tv.settings/.MainSettings t8}
-17-home-key-with-helper.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-18-spotify-sign-in.png | mInputShown=false | mResumedActivity: ActivityRecord{4d50a9f u0 com.tvui.home/.BrowserActivity t5}
-19-back-from-sign-in.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-20-home-weather.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
+14-home-key-no-helper.png | mInputShown=false | mResumedActivity: ActivityRecord{4ad6b20 u0 com.google.android.tvlauncher/.MainActivity t4}
+15-helper-on.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+16-opened-tv-settings.png | mInputShown=false | mResumedActivity: ActivityRecord{7cd0fa3 u0 com.android.tv.settings/.MainSettings t8}
+17-home-key-with-helper.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+18-spotify-sign-in.png | mInputShown=false | mResumedActivity: ActivityRecord{37cb396 u0 com.tvui.home/.BrowserActivity t5}
+19-back-from-sign-in.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+20-home-weather.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
 weather prefs: 
-21-wifi-menu-first.png | mInputShown=false | mResumedActivity: ActivityRecord{79cb0be u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t5}
-22-wifi-after-ok.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-23-wifi-menu-location-on.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-wifi:  rec[10]: time=12-14 18:26:12.478 processed=ConnectModeState org=DisconnectedState dest=<null> what=SUPPLICANT_STATE_CHANGE_EVENT screen=on 0 0 SSID: AndroidWifi BSSID: 02:15:b2:00:01:00 nid: 0 state: AUTHENTICATING
- rec[11]: time=12-14 18:26:12.497 processed=ConnectModeState org=DisconnectedState d
-24-usb-folder.png | mInputShown=false | mResumedActivity: ActivityRecord{1e75a1b u0 com.tvui.home/.MediaActivity t5}
-25-usb-open-folder.png | mInputShown=false | mResumedActivity: ActivityRecord{1e75a1b u0 com.tvui.home/.MediaActivity t5}
-26-usb-photo.png | mInputShown=false | mResumedActivity: ActivityRecord{1e75a1b u0 com.tvui.home/.MediaActivity t5}
-27-usb-back.png | mInputShown=false | mResumedActivity: ActivityRecord{1e75a1b u0 com.tvui.home/.MediaActivity t5}
-28-photos-list.png | mInputShown=false | mResumedActivity: ActivityRecord{3469e97 u0 com.tvui.home/.MediaActivity t5}
-29-usb-no-drive.png | mInputShown=false | mResumedActivity: ActivityRecord{2b40c34 u0 com.tvui.home/.MediaActivity t5}
-30-voice.png | mInputShown=false | mResumedActivity: ActivityRecord{257068c u0 com.google.android.katniss/com.google.android.apps.tvsearch.voice.voiceinput.VoiceInputActivity t5}
-31-picture-settings.png | mInputShown=false | mResumedActivity: ActivityRecord{f8eb900 u0 com.android.tv.settings/.MainSettings t8}
+21-wifi-menu-first.png | mInputShown=false | mResumedActivity: ActivityRecord{26ee0a7 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t5}
+22-wifi-after-ok.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+23-wifi-menu-location-on.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+wifi:  rec[10]: time=12-18 15:20:41.970 processed=ConnectModeState org=DisconnectedState dest=<null> what=SUPPLICANT_STATE_CHANGE_EVENT screen=on 0 0 SSID: AndroidWifi BSSID: 02:15:b2:00:01:00 nid: 0 state: AUTHENTICATING
+ rec[11]: time=12-18 15:20:41.985 processed=ConnectModeState org=DisconnectedState d
+24-usb-folder.png | mInputShown=false | mResumedActivity: ActivityRecord{c3433c u0 com.tvui.home/.MediaActivity t5}
+25-usb-open-folder.png | mInputShown=false | mResumedActivity: ActivityRecord{c3433c u0 com.tvui.home/.MediaActivity t5}
+26-usb-photo.png | mInputShown=false | mResumedActivity: ActivityRecord{c3433c u0 com.tvui.home/.MediaActivity t5}
+27-usb-back.png | mInputShown=false | mResumedActivity: ActivityRecord{c3433c u0 com.tvui.home/.MediaActivity t5}
+28-photos-list.png | mInputShown=false | mResumedActivity: ActivityRecord{f611735 u0 com.tvui.home/.MediaActivity t5}
+29-usb-no-drive.png | mInputShown=false | mResumedActivity: ActivityRecord{5a2b79a u0 com.tvui.home/.MediaActivity t5}
+30-voice.png | mInputShown=false | mResumedActivity: ActivityRecord{4e441ba u0 com.google.android.katniss/com.google.android.apps.tvsearch.voice.voiceinput.VoiceInputActivity t5}
+31-picture-settings.png | mInputShown=false | mResumedActivity: ActivityRecord{1c365fa u0 com.android.tv.settings/.MainSettings t8}
 after sleep:   mWakefulness=Asleep
 after wake:   mWakefulness=Awake
-32-after-sleep-wake.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
+32-after-sleep-wake.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
 frames: home screen, arrows
-Total frames rendered: 59
-Janky frames: 59 (100.00%)
-50th percentile: 250ms
-90th percentile: 400ms
-95th percentile: 450ms
-99th percentile: 550ms
+Total frames rendered: 11
+Janky frames: 8 (72.73%)
+50th percentile: 28ms
+90th percentile: 77ms
+95th percentile: 85ms
+99th percentile: 85ms
 frames: music screen, browsing discs
-Total frames rendered: 90
-Janky frames: 90 (100.00%)
-50th percentile: 950ms
-90th percentile: 1100ms
-95th percentile: 1250ms
-99th percentile: 1400ms
-33-music-demo.png | mInputShown=false | mResumedActivity: ActivityRecord{1fc4033 u0 com.tvui.home/.MainActivity t5}
-34-browser-trap.png | mInputShown=false | mResumedActivity: ActivityRecord{721c82c u0 com.tvui.home/.BrowserActivity t5}
-35-browser-trap-after-ok.png | mInputShown=false | mResumedActivity: ActivityRecord{721c82c u0 com.tvui.home/.BrowserActivity t5}
+Total frames rendered: 93
+Janky frames: 93 (100.00%)
+50th percentile: 40ms
+90th percentile: 48ms
+95th percentile: 57ms
+99th percentile: 89ms
+33-music-demo.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+34-player-test.png | mInputShown=false | mResumedActivity: ActivityRecord{dcbc5b4 u0 com.tvui.home/.PlayerTestActivity t5}
+35-browser-trap.png | mInputShown=false | mResumedActivity: ActivityRecord{f025f3f u0 com.tvui.home/.BrowserActivity t5}
+36-browser-trap-after-ok.png | mInputShown=false | mResumedActivity: ActivityRecord{f025f3f u0 com.tvui.home/.BrowserActivity t5}
 popup blocking: ad requests=0 (want 0)
-36-browser-link.png | mInputShown=false | mResumedActivity: ActivityRecord{27787b9 u0 com.tvui.home/.BrowserActivity t5}
-37-browser-link-after-ok.png | mInputShown=false | mResumedActivity: ActivityRecord{27787b9 u0 com.tvui.home/.BrowserActivity t5}
+37-browser-link.png | mInputShown=false | mResumedActivity: ActivityRecord{f452f60 u0 com.tvui.home/.BrowserActivity t5}
+38-browser-link-after-ok.png | mInputShown=false | mResumedActivity: ActivityRecord{f452f60 u0 com.tvui.home/.BrowserActivity t5}
 real link: other.html requests=1 (want 1)
-38-video-fullscreen.png | mInputShown=false | mResumedActivity: ActivityRecord{b4256cc u0 com.tvui.home/.BrowserActivity t5}
+39-video-fullscreen.png | mInputShown=false | mResumedActivity: ActivityRecord{393e8b9 u0 com.tvui.home/.BrowserActivity t5}
 video before OK: paused=true&t=0&fs=true
 video after OK (want paused=true): paused=true&t=0&fs=true
 video after Right (want t +10): paused=true&t=10&fs=true
 video after Play/Pause (want paused=false): paused=true&t=10&fs=true
-39-video-after-keys.png | mInputShown=false | mResumedActivity: ActivityRecord{b4256cc u0 com.tvui.home/.BrowserActivity t5}
-40-iframe-fullscreen.png | mInputShown=false | mResumedActivity: ActivityRecord{1ab2baa u0 com.tvui.home/.BrowserActivity t5}
+40-video-after-keys.png | mInputShown=false | mResumedActivity: ActivityRecord{393e8b9 u0 com.tvui.home/.BrowserActivity t5}
+41-iframe-fullscreen.png | mInputShown=false | mResumedActivity: ActivityRecord{7205c92 u0 com.tvui.home/.BrowserActivity t5}
 iframe video before OK: paused=true&t=0&fs=true
 iframe video after OK (want paused=true): paused=true&t=0&fs=true
 iframe video after Right (want t +10): paused=true&t=10&fs=true
 installed:     versionName=0.0.1
 update state: 
-41-update-installer.png | mInputShown=false | mResumedActivity: ActivityRecord{3630e05 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity t9}
-42-update-installer-right.png | mInputShown=false | mResumedActivity: ActivityRecord{3630e05 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity t9}
-after install:     versionName=0.6.0
-43-after-update.png | mInputShown=false | mResumedActivity: ActivityRecord{bf8556 u0 com.tvui.home/.MainActivity t10}
-44-after-reboot.png | mInputShown=false | mResumedActivity: ActivityRecord{97ca008 u0 com.tvui.home/.MainActivity t12}
-Total frames rendered: 18
-Janky frames: 17 (94.44%)
-50th percentile: 200ms
-90th percentile: 4950ms
-95th percentile: 4950ms
-99th percentile: 4950ms
-50th gpu percentile: 19ms
+42-update-installer.png | mInputShown=false | mResumedActivity: ActivityRecord{28d603e u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity t9}
+43-update-installer-right.png | mInputShown=false | mResumedActivity: ActivityRecord{28d603e u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity t9}
+after install:     versionName=0.0.1
+44-after-update.png | mInputShown=false | mResumedActivity: ActivityRecord{f8ca2a u0 com.tvui.home/.MainActivity t5}
+45-after-reboot.png | mInputShown=false | mResumedActivity: ActivityRecord{4077133 u0 com.tvui.home/.MainActivity t9}
+Total frames rendered: 15
+Janky frames: 11 (73.33%)
+50th percentile: 109ms
+90th percentile: 3200ms
+95th percentile: 3700ms
+99th percentile: 3700ms
+50th gpu percentile: 14ms
 90th gpu percentile: 4950ms
 95th gpu percentile: 4950ms
 99th gpu percentile: 4950ms
