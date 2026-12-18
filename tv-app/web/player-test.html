@@ -93,7 +93,8 @@
     if (st === 'ready') { s.ok(); return Promise.resolve(); }
     if (st === 'off') { s.bad('This build has no Spotify Client ID.'); return Promise.reject('off'); }
     signInNeeded = true;
-    s.bad('The in-app player needs one more permission. Press OK to sign in to Spotify again, then the test starts over.');
+    s.bad(st === 'signed_out' ? 'You aren\'t signed in to Spotify in TV Home. Press OK to sign in, then the test starts over.'
+      : 'The in-app player needs one more permission. Press OK to sign in to Spotify again, then the test starts over.');
     done(false, 'Press OK to sign in again');
     return Promise.reject('sign in');
   }
