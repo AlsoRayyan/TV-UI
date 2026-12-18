@@ -1134,10 +1134,16 @@ class Component extends DCLogic {
   // main line, which stays where it was. Back folds them into the cover.
   brIn() { const b = this.state.br; return !!(b && b.tab === this.state.mtab); }
   diKey() { return this.brIn() ? '_br' : this.state.mtab; }
-  view() { return this.brIn() ? this.brItems() : this.shelf(this.state.mtab); }
+  view() {
+    if (this.brIn()) { const b = this.brItems(); if (b.length) return b; this.state.br = null; clearTimeout(this.brT); }
+    return this.shelf(this.state.mtab);
+  }
   brItems() {
     const s = this.state, b = s.br, d = this.shelf(b.tab)[b.i];
-    if (!d) return [];
+    let d2 = d;
+    if (d && b.id && d.id !== b.id) { const k = this.shelf(b.tab).findIndex((x) => x && x.id === b.id); d2 = k >= 0 ? this.shelf(b.tab)[k] : null; if (k >= 0) b.i = k; }
+    if (!d2 || !d2.tracks.length) return [];
+    if (d2 !== d) return this.brItems();
     const n = d.tracks.length, mm = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
     return d.tracks.map((t, k) => ({ id: 'trk:' + (d.id || b.i) + ':' + k, trk: true, title: t[0], artist: t[2] || d.artist, img: d.isGroup ? (d.imgs && d.imgs[k]) || d.img : d.img, c: d.c, ink: d.ink,
       kind: 'SONG ' + (k + 1) + ' OF ' + n, sub: String(t[2] || d.artist || '').toUpperCase(), tracks: [t], loaded: true,
@@ -1153,7 +1159,7 @@ class Component extends DCLogic {
       if (!d.tracks.length) { this.say('No songs found in ' + d.title); return; }
       clearTimeout(this.brT);
       this.pending = 'mu-disc';
-      this.setState({ br: { tab: s.mtab, i: i, ph: 'pre' }, di: Object.assign({}, this.state.di, { _br: 0 }), flipped: null });
+      this.setState({ br: { tab: s.mtab, i: i, id: d.id, ph: 'pre' }, di: Object.assign({}, this.state.di, { _br: 0 }), flipped: null });
       this.brT = setTimeout(() => requestAnimationFrame(() => { const b = this.state.br; if (b && b.ph === 'pre') { this.pending = 'mu-disc'; this.setState({ br: Object.assign({}, b, { ph: 'on' }) }); } }), 30);
     };
     if (d.tracks.length || !this.spLive() || !d.href) { go(); return; }
@@ -1669,7 +1675,8 @@ class Component extends DCLogic {
       this.spApi('GET', '/me/player/recently-played?limit=50').then((r) => {
         if (r.st !== 200 || !r.j || !this.sp.shelves) return;
         const old = this.sp.shelves.recent, s = this.state, cur = old[(s.di && s.di.recent) || 0];
-        const recent = this.spRecentDiscs(r.j.items || []);
+        const keep = {}; old.forEach((d) => { if (d && d.id) keep[d.id] = d; });
+        const recent = this.spRecentDiscs(r.j.items || []).map((d) => keep[d.id] || d);
         const before = this.spPrevList().length;
         this.sp.played = this.spPlayedTracks(r.j.items || []);
         this.spKeepNow(before);
@@ -2769,9 +2776,9 @@ class Component extends DCLogic {
       const n = shelfL.length, half = br.ph === 'pre' || br.ph === 'closing';
       shelfL.forEach((d, m) => {
         const off = m - cdi, act = m === cdi && !half;
-        if (off < -4 || off > 10) return;
+        if (off < -4 || off > 7) return;
         let tf = half ? at(0, 48) : at(off, act ? 36 : 0, 500, 70);
-        let op = half ? 0 : (off < -3 || off > 9 ? 0 : 1);
+        let op = half ? 0 : (off < -3 || off > 6 ? 0 : 1);
         let delay = 0, dur = '0.3s, 0.2s', ease = EASE;
         if (br.ph === 'pre') dur = '0s, 0s';
         else if (br.ph === 'closing') { delay = Math.min(8, Math.max(0, n - 1 - m)) * 20; dur = '0.25s, 0.2s'; }

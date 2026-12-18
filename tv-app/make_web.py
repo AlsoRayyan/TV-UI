@@ -148,10 +148,21 @@ html,body{margin:0;height:100%%;background:#000;overflow:hidden}
   })();
   window.launcher = dcLite.mount(Component, stage, document.getElementById('tpl').textContent, %(props)s);
   window.launcherBack = function () { window.launcher.goBack(); };
+  // If the focused cover disappears, keys land on the page itself and the
+  // screen seems frozen: hand them to the launcher and put focus back.
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t !== document.body && t !== document.documentElement) return;
+    var l = window.launcher, root = document.querySelector('[data-st-root]');
+    if (!l || !root) return;
+    var back = document.querySelector('[data-id="mu-disc"]') || document.querySelector('[data-id="stage"]') || root;
+    back.focus({ preventScroll: true });
+    l.handleKey({ key: e.key, keyCode: e.keyCode, repeat: e.repeat, target: back, preventDefault: function () { e.preventDefault(); }, stopPropagation: function () {} });
+  });
   window.launcherHome = function () {
     var l = window.launcher;
     l.pending = 'stage';
-    l.setState({ full: null, music: false, settings: false, allset: false, web: false, menu: null, idle: false, closing: null, barOpen: false, grab: null, focus: 'stage' });
+    l.setState({ br: null, muSaver: false, pick: null, flipped: null, full: null, music: false, settings: false, allset: false, web: false, menu: null, idle: false, closing: null, barOpen: false, grab: null, focus: 'stage' });
   };
   setTimeout(function () { var el = document.querySelector('[data-id="stage"]') || document.querySelector('[data-st-root]'); if (el) el.focus({ preventScroll: true }); }, 50);
 })();
