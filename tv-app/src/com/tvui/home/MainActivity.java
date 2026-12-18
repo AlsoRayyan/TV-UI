@@ -102,6 +102,7 @@ public class MainActivity extends Activity {
         if ("voice".equals(open)) listen();
         if ("picture".equals(open)) js("window.AiwaHost.openSettings('Picture')");
         if ("sleepnow".equals(open)) SleepTimer.sleepNow(this);
+        if ("playertest".equals(open)) startActivity(new Intent(this, PlayerTestActivity.class));
         if ("web".equals(open)) new Host(this).openBrowser(intent.getStringExtra("url"));
         if ("update".equals(open)) Updater.check(this, true, this::updateChanged);
         if ("update-install".equals(open)) Updater.install(this, this::updateChanged);

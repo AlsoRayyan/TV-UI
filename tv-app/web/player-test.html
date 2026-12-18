@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>In-app player test</title>
+<style>
+  html, body { margin: 0; background: #f2f0eb; color: #1c1c1a; font-family: system-ui, sans-serif; }
+  body { padding: 64px 96px; font-size: 26px; line-height: 1.4; }
+  h1 { font-size: 44px; margin: 0 0 8px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { color: #6b6964; margin-bottom: 36px; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  li { display: grid; grid-template-columns: 56px 1fr; align-items: start; }
+  .mark { font-weight: 700; }
+  .wait .mark { color: #9a978f; }
+  .ok .mark { color: #2f7d4a; }
+  .bad .mark { color: #b3392f; }
+  .note { color: #6b6964; font-size: 21px; }
+  #verdict { margin-top: 40px; padding: 28px 32px; border-radius: 6px; background: #e6e3dc; font-size: 30px; font-weight: 600; }
+  #verdict.ok { background: #d9eadb; }
+  #verdict.bad { background: #f1d9d6; }
+  #now { margin-top: 24px; display: flex; gap: 24px; align-items: center; }
+  #now img { width: 120px; height: 120px; border-radius: 4px; object-fit: cover; background: #ddd; }
+  #keys { position: fixed; right: 96px; bottom: 48px; color: #6b6964; font-size: 20px; }
+</style>
+</head>
+<body>
+<h1>In-app player test</h1>
+<div class="sub">Can Spotify play inside TV Home, with no Spotify app? <span id="dev"></span></div>
+<ol id="steps"></ol>
+<div id="now" hidden><img id="art" alt=""><div><div id="title"></div><div class="note" id="pos"></div></div></div>
+<div id="verdict">Testing…</div>
+<div id="keys">OK: pause / play &nbsp;·&nbsp; Back: close the test</div>
+<script>
+(function () {
+  var H = window.TestHost;
+  var stepsEl = document.getElementById('steps');
+  var verdict = document.getElementById('verdict');
+  var player = null, signInNeeded = false, heard = false;
+
+  function log(s) { try { H && H.log(s); } catch (e) {} console.log(s); }
+  function step(text) {
+    var li = document.createElement('li');
+    li.className = 'wait';
+    li.innerHTML = '<span class="mark">…</span><span><span class="t"></span><div class="note"></div></span>';
+    li.querySelector('.t').textContent = text;
+    stepsEl.appendChild(li);
+    log('step: ' + text);
+    return {
+      ok: function (note) { li.className = 'ok'; li.querySelector('.mark').textContent = '✓'; if (note) li.querySelector('.note').textContent = note; log('  ok: ' + (note || '')); },
+      bad: function (note) { li.className = 'bad'; li.querySelector('.mark').textContent = '✕'; if (note) li.querySelector('.note').textContent = note; log('  FAILED: ' + (note || '')); },
+      note: function (note) { li.querySelector('.note').textContent = note; log('  ' + note); }
+    };
+  }
+  function done(good, text) {
+    verdict.className = good ? 'ok' : 'bad';
+    verdict.textContent = text;
+    log('RESULT ' + (good ? 'PASS' : 'FAIL') + ': ' + text);
+  }
+  function api(method, path, body) {
+    var tok = H.token();
+    return fetch('https://api.spotify.com/v1' + path, {
+      method: method,
+      headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  }
+
+  if (H) { try { document.getElementById('dev').textContent = '(' + H.device() + ')'; } catch (e) {} }
+  log('user agent: ' + navigator.userAgent);
+
+  // 1. Widevine in this web view.
+  function checkDrm() {
+    var s = step('Copy protection (Widevine) in TV Home');
+    if (!navigator.requestMediaKeySystemAccess) { s.bad('This web view has no copy protection support at all.'); return Promise.reject('no EME'); }
+    function tryLevel(robustness) {
+      return navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{
+        initDataTypes: ['cenc'],
+        audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"', robustness: robustness }]
+      }]).then(function () { return true; }, function () { return false; });
+    }
+    return Promise.all([tryLevel('SW_SECURE_CRYPTO'), tryLevel('HW_SECURE_ALL')]).then(function (r) {
+      if (!r[0] && !r[1]) { s.bad('Widevine was refused. Spotify can only play through the Spotify app on this TV.'); throw 'no widevine'; }
+      s.ok('Widevine works (' + (r[1] ? 'hardware level available' : 'software level only') + ').');
+    });
+  }
+
+  // 2. Signed in, with permission for the in-app player.
+  function checkSignIn() {
+    var s = step('Spotify sign-in with in-app player permission');
+    var st = H ? H.state() : 'off';
+    if (st === 'ready') { s.ok(); return Promise.resolve(); }
+    if (st === 'off') { s.bad('This build has no Spotify Client ID.'); return Promise.reject('off'); }
+    signInNeeded = true;
+    s.bad('The in-app player needs one more permission. Press OK to sign in to Spotify again, then the test starts over.');
+    done(false, 'Press OK to sign in again');
+    return Promise.reject('sign in');
+  }
+
+  // 3. Spotify's player script.
+  function loadSdk() {
+    var s = step('Load Spotify\'s in-app player');
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { s.bad('Spotify\'s player script didn\'t load in 20 seconds.'); reject('sdk timeout'); }, 20000);
+      window.onSpotifyWebPlaybackSDKReady = function () { clearTimeout(t); s.ok(); resolve(); };
+      var sc = document.createElement('script');
+      sc.src = 'https://sdk.scdn.co/spotify-player.js';
+      sc.onerror = function () { clearTimeout(t); s.bad('Couldn\'t download Spotify\'s player script.'); reject('sdk error'); };
+      document.head.appendChild(sc);
+    });
+  }
+
+  // 4. TV Home becomes a Spotify speaker.
+  function connect() {
+    var s = step('TV Home shows up as a Spotify speaker');
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { s.bad('Spotify didn\'t answer in 25 seconds.'); reject('ready timeout'); }, 25000);
+      player = new Spotify.Player({
+        name: 'TV Home',
+        getOAuthToken: function (cb) { cb(H.token()); },
+        volume: 0.8
+      });
+      function fail(kind) {
+        return function (e) { clearTimeout(t); s.bad(kind + ': ' + (e && e.message)); reject(kind); };
+      }
+      player.addListener('initialization_error', fail('This web view can\'t run the player'));
+      player.addListener('authentication_error', fail('Spotify refused the sign-in'));
+      player.addListener('account_error', fail('Spotify says the account can\'t use the in-app player (Premium needed)'));
+      player.addListener('playback_error', function (e) { log('playback_error: ' + (e && e.message)); if (!heard) done(false, 'Spotify couldn\'t play: ' + (e && e.message)); });
+      player.addListener('not_ready', function (e) { log('not_ready ' + (e && e.device_id)); });
+      player.addListener('autoplay_failed', function () { log('autoplay_failed'); });
+      player.addListener('ready', function (e) { clearTimeout(t); s.ok('Speaker id ' + e.device_id.slice(0, 8) + '…'); resolve(e.device_id); });
+      player.addListener('player_state_changed', showState);
+      if (player.activateElement) player.activateElement();
+      player.connect().then(function (ok) { if (!ok) { clearTimeout(t); s.bad('connect() said no.'); reject('connect'); } });
+    });
+  }
+
+  // 5. Play your most recent song on it.
+  function play(deviceId) {
+    var s = step('Play a song inside TV Home');
+    return api('GET', '/me/player/recently-played?limit=1').then(function (r) { return r.json(); }).then(function (j) {
+      var it = j && j.items && j.items[0] && j.items[0].track;
+      var body = it ? { uris: [it.uri] } : undefined;
+      s.note(it ? 'Your last song: ' + it.name : 'Playing whatever Spotify picks');
+      return api('PUT', '/me/player/play?device_id=' + encodeURIComponent(deviceId), body);
+    }).then(function (r) {
+      if (r.status >= 300) return r.text().then(function (b) { s.bad('Spotify said ' + r.status + ': ' + b.slice(0, 160)); throw 'play ' + r.status; });
+      s.ok('Spotify accepted. Waiting for the music to move…');
+      verdict.className = '';
+      verdict.textContent = 'Starting the song…';
+      setTimeout(function () { if (!heard) done(false, 'The song didn\'t start within 15 seconds. The TV\'s copy protection is probably refusing Spotify\'s audio.'); }, 15000);
+    });
+  }
+
+  var lastPos = null;
+  function showState(st) {
+    if (!st) return;
+    var tr = st.track_window && st.track_window.current_track;
+    if (tr) {
+      document.getElementById('now').hidden = false;
+      document.getElementById('title').textContent = tr.name + ' · ' + tr.artists.map(function (a) { return a.name; }).join(', ');
+      var img = tr.album && tr.album.images && tr.album.images[0];
+      if (img) document.getElementById('art').src = img.url;
+    }
+    document.getElementById('pos').textContent = (st.paused ? 'Paused at ' : 'Playing, ') + Math.floor(st.position / 1000) + ' s';
+    if (!st.paused && lastPos !== null && st.position > lastPos + 500 && !heard) {
+      heard = true;
+      done(true, 'It works: the song is playing inside TV Home. Can you hear it? Tell Claude yes or no.');
+    }
+    lastPos = st.position;
+  }
+  // The player only reports on changes, so ask it every 2 seconds while testing.
+  setInterval(function () { if (player) player.getCurrentState().then(showState); }, 2000);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.keyCode !== 23 && e.keyCode !== 13) return;
+    e.preventDefault();
+    if (signInNeeded) { H.signIn(); return; }
+    if (player) player.togglePlay();
+  });
+
+  checkDrm().then(checkSignIn).then(loadSdk).then(connect).then(play).catch(function (why) {
+    log('stopped: ' + why);
+    if (!signInNeeded && verdict.className === '') done(false, 'The test stopped at the step marked ✕.');
+  });
+})();
+</script>
+</body>
+</html>

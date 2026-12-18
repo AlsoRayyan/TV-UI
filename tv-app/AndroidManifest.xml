@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tvui.home"
-    android:versionCode="22"
-    android:versionName="0.7.6">
+    android:versionCode="23"
+    android:versionName="0.7.7">
 
     <!-- Target Android 9 (API 28) on purpose: it is the last level at which Android
          lets an app join a Wi-Fi network itself (WifiManager.addNetwork) and read
@@ -108,6 +108,13 @@
             android:name=".SleepActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
+
+        <!-- Test: can Spotify play inside TV Home (Web Playback SDK, needs Widevine)? -->
+        <activity
+            android:name=".PlayerTestActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:screenOrientation="landscape" />
 
         <receiver android:name=".SleepTimer" android:exported="false" />

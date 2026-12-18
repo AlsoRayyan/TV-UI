@@ -30,7 +30,9 @@ final class Spotify {
     static final String REDIRECT = "http://127.0.0.1:8888/callback";
     private static final String SCOPES = "user-read-playback-state user-modify-playback-state user-read-currently-playing "
             + "user-read-recently-played user-library-read playlist-read-private playlist-read-collaborative "
-            + "user-library-modify playlist-modify-public playlist-modify-private";
+            + "user-library-modify playlist-modify-public playlist-modify-private "
+            // Playing inside TV Home with Spotify's Web Playback SDK.
+            + "streaming user-read-email user-read-private";
     /** Asked for later than the first release: an older sign-in lacks it and has to sign in again. */
     private static final String NEWEST_SCOPE = "playlist-modify-private";
     private static final String API = "https://api.spotify.com/v1";
@@ -53,6 +55,12 @@ final class Spotify {
         String granted = p.getString("scope", null);
         if (granted == null || !(" " + granted + " ").contains(" " + NEWEST_SCOPE + " ")) return "signed_out";
         return "signed_in";
+    }
+
+    /** True if the saved sign-in allows Spotify's in-app player (the "streaming" scope). */
+    static boolean canStream(Context c) {
+        String granted = prefs(c).getString("scope", null);
+        return granted != null && (" " + granted + " ").contains(" streaming ");
     }
 
     static void signOut(Context c) { prefs(c).edit().clear().apply(); }

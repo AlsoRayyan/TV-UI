@@ -171,6 +171,10 @@ public class Host {
         start(i);
     }
 
+    /** Opens the test of Spotify's in-app player (PlayerTestActivity). */
+    @JavascriptInterface
+    public void playerTest() { start(new Intent(act, PlayerTestActivity.class)); }
+
     /** TV Home's own updates: {current, available, state, error}. */
     @JavascriptInterface
     public String updateState() { return Updater.state(act); }

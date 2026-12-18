@@ -111,6 +111,10 @@ for i in 1 2 3 4; do key KEYCODE_DPAD_RIGHT; sleep 1.5; done; key KEYCODE_SPACE;
 for i in 1 2 3 4; do key KEYCODE_DPAD_LEFT; sleep 1.5; done; sleep 4
 frames "music screen, browsing discs"
 shot music-demo 1
+# Spotify in-app player test: not signed in here, but the copy protection (Widevine) step runs.
+go --es open playertest; shot player-test 8
+adb logcat -d -s PlayerTest > "$OUT/player-test-log.txt" 2>/dev/null
+key KEYCODE_BACK; sleep 1
 key KEYCODE_BACK; sleep 2
 
 # ---- 0.6: browser pop-up blocking, remote on a full-screen video, self-update.

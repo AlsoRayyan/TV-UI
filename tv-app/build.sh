@@ -13,6 +13,7 @@ mkdir -p build/gen build/obj build/dex
 
 python3 make_web.py          # the launcher page, from design/stage-demo.dc.html
 python3 make_icons.py
+mkdir -p assets && cp web/player-test.html assets/player-test.html   # Spotify in-app player test
 # The browser's ad blocker: a public list of ad, pop-up and tracking servers
 # (StevenBlack/hosts). Without the internet the app still builds, just with no list.
 if curl -fsSL --max-time 60 https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts -o build/hosts.txt; then

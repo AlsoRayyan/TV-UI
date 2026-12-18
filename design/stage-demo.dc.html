@@ -732,6 +732,7 @@ a{color:#141418}a:hover{color:#3a3a42}
         <button type="button" class="pl sm" data-mnav="1" data-id="mu-lyrics" aria-label="{{ muLyrLabel }}. OK turns the words of the song on or off" onClick="{{ muLyr }}" onPointerEnter="{{ hoverFocus }}" style="width: 116px">{{ muLyrLabel }}</button>
         <button type="button" class="pl sm" data-mnav="1" data-id="mu-speaker" aria-label="Choose where the music plays" onClick="{{ muSpeaker }}" onPointerEnter="{{ hoverFocus }}" style="width: 92px">Speaker</button>
         <button type="button" class="pl sm" data-mnav="1" data-id="mu-sleep" aria-label="Music sleep timer" onClick="{{ muSleep }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">{{ muSleepLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-ptest" aria-label="Test playing Spotify inside TV Home, with no Spotify app" onClick="{{ muPlayerTest }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">Player test</button>
       </div>
       <div class="mui rise d1" style="position: absolute; z-index: 5; right: 36px; top: 32px; display: flex; align-items: flex-start; gap: 14px">
         <span style="margin-top: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--msub); font-variant-numeric: tabular-nums">{{ clock }}</span>
@@ -2881,6 +2882,7 @@ class Component extends DCLogic {
       muPickOn: !!s.pick, pickHead: s.pickTitle ? s.pickTitle : s.pick === 'loading' ? 'LOADING YOUR PLAYLISTS…' : 'ADD “' + ((s.np && s.np.title) || '').toUpperCase() + '” TO',
       pickList: Array.isArray(s.pick) ? s.pick.map((p, i) => ({ id: 'mu-pick-' + i, name: p.name, sub: p.sub, art: p.img ? 'center / cover url("' + p.img + '")' : this.grad(this.spColors(p.id)), onClick: () => (p.run ? p.run() : this.spAddTo(p)) })) : [],
       muBack: () => this.closeOverlay('music'),
+      muPlayerTest: () => { const h = this.host(); if (h && h.playerTest) h.playerTest(); else this.say('Opens the in-app player test on the TV'); },
       muOpenSpotify: () => { const h = this.host(); if (h) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); } else this.say('Opens the Spotify app on the TV'); },
       playDisc: () => { const st = this.state, i = this.curDi(), fd = this.view()[i]; if (fd && fd.isGroup) { this.spSkip(fd.skips[0]); return; } if (this.canOpen(fd)) { if (st.pd.tab === st.mtab && st.pd.i === i && st.np) this.togglePlay(); else this.playDiscAt(st.mtab, i, 0); } else this.playFocused(); }, flipDisc: () => this.flipDisc(),
       muHint: br ? '← → move · OK plays · Back folds the album' : this.canOpen(fdisc) ? '← → move · OK opens · Back goes home' : (fdisc && fdisc.isGroup ? '← → move · OK opens the album · Back goes home' : '← → move · OK plays · Back goes home'),
