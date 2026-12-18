@@ -92,26 +92,48 @@ a{color:#141418}a:hover{color:#3a3a42}
 .shift{transition:transform 4s ease-in-out}
 .msh{--mbg:#EFEEEB;--mink:#111114;--msub:#6E6E76;--mrule:rgba(17,17,20,0.14);--mchip:rgba(17,17,20,0.06)}
 .night .msh{--mbg:#0E0E11;--mink:#F2F2F5;--msub:#9A9AA4;--mrule:rgba(255,255,255,0.14);--mchip:rgba(255,255,255,0.08)}
-.dk-stage{position:absolute;inset:0;perspective:2400px;perspective-origin:1060px 500px;pointer-events:none}
-.dk-row{position:absolute;left:1060px;top:520px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(16deg) rotateY(-30deg)}
-.dk{position:absolute;left:-290px;top:-290px;width:580px;height:580px;border-radius:50%;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.2,1.18,.32,1),ease;will-change:transform}
-.dk-hov,.dk-tilt,.dk-flip{position:absolute;inset:0;border-radius:50%;transform-style:preserve-3d}
-.dk-hov{transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
-.dk[data-mnav="0"]:hover .dk-hov{transform:translateY(-18px) scale(1.04)}
-.dk-tilt{transition:transform .5s cubic-bezier(.2,.9,.3,1)}
-.dk-flip{transition:transform 1.05s cubic-bezier(.3,1.25,.4,1)}
+.dk-stage{position:absolute;inset:0;z-index:1;pointer-events:none}
+.dk-row{position:absolute;left:780px;top:600px;width:0;height:0}
+.dk{position:absolute;left:-200px;top:-200px;width:400px;height:400px;transform-style:preserve-3d;pointer-events:auto;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.23,1,.32,1),ease;will-change:transform}
+.dk-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.77,0,.175,1)}
 .dk-flip.flipped{transform:rotateY(180deg)}
-.dk-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 40px 80px rgba(20,20,30,0.22),0 6px 18px rgba(20,20,30,0.12);transition:box-shadow .3s ease}
-.dk-face.back{transform:rotateY(180deg);background:conic-gradient(from 40deg,#E4E7EC,#F4DCE8,#DDF1EE,#F2EFD4,#E1E4F3,#E4E7EC);color:#16161A}
-.dk:focus .dk-face{box-shadow:0 0 0 6px var(--mink),0 50px 100px rgba(20,20,30,0.3)}
-.dk-art{position:absolute;inset:0;border-radius:50%}
-.dk-art.spin{animation:dkspin 14s linear infinite}
-.dk-art.spin.paused{animation-play-state:paused}
-@keyframes dkspin{to{transform:rotate(360deg)}}
-.dk-groove{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,0.07) 0 1px,rgba(0,0,0,0) 1px 5px)}
-.dk-sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 200deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,0.34) 40deg,rgba(255,255,255,0) 90deg,rgba(255,255,255,0) 180deg,rgba(255,255,255,0.22) 230deg,rgba(255,255,255,0) 280deg)}
-.dk-hub{position:absolute;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,0.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.6)}
-.dk-hole{position:absolute;left:43%;top:43%;width:14%;height:14%;border-radius:50%;background:var(--mbg);box-shadow:inset 0 2px 6px rgba(0,0,0,0.25)}
+.dk.grp::before,.dk.grp::after{content:'';position:absolute;inset:0;border-radius:2px;background:var(--mpill);border:2px solid var(--mpline);box-sizing:border-box;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.msh2 .rise{animation-duration:.45s}
+@media (prefers-reduced-motion: reduce){.dk{transition-property:opacity!important}.msaver .dk-row{animation:none}.dk-flip{transition-duration:.01s}.msh2 .rise{animation-name:mfade}}
+@keyframes mfade{from{opacity:0}}
+.dk.grp::before{transform:translate3d(52px,-40px,-2px)}
+.dk.grp::after{transform:translate3d(26px,-20px,-1px)}
+.dk-face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2px}
+.dk-face.back{transform:rotateY(180deg);background:#FFFFFF;color:#16161A;text-align:left}
+.dk:focus{outline:none}
+.dk:focus .dk-face{box-shadow:0 0 0 4px var(--mink)}
+.dk-cap{position:absolute;left:0;bottom:100%;margin-bottom:14px;display:flex;gap:10px;align-items:baseline;white-space:nowrap;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--mink);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.dk-cap b{font-weight:700}
+.dk-cap span{font-weight:500;color:var(--msub)}
+.msh2{--mbg:#F3F3F1;--mink:#111114;--msub:#7A7A82;--mrule:rgba(17,17,20,0.16);--mchip:rgba(17,17,20,0.06);--mpill:#E6E6E3;--mpon:#FFFFFF;--mpline:rgba(17,17,20,0.12)}
+.msh2.mdark{--mbg:#0D0D0F;--mink:#F2F2F5;--msub:#8C8C96;--mrule:rgba(255,255,255,0.18);--mchip:rgba(255,255,255,0.07);--mpill:#1D1D21;--mpon:#2C2C32;--mpline:rgba(255,255,255,0.16)}
+.st .pl{height:44px;padding:0 16px;border-radius:10px;background:var(--mpill);color:var(--mink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;box-sizing:border-box;transition:background .2s ease,color .2s ease}
+.st .pl:focus,.st .pl:hover{background:var(--mink);color:var(--mbg);outline:none}
+.st .pl.dark{background:var(--mink);color:var(--mbg)}
+.st .pl.pnl:hover{background:var(--mpill);color:var(--mink)}
+.st .pl.seek{justify-content:flex-start}
+.st .pl.sm{height:34px;padding:0 10px;border-radius:8px;font-size:11px;letter-spacing:.06em}
+.mui{transition:opacity .2s ease}
+.msaver .mui{transition:opacity 1.2s ease}
+.msaver .mui{opacity:0!important;pointer-events:none}
+.msaver .dk-row{animation:mudrift 60s ease-in-out infinite alternate}
+@keyframes mudrift{to{transform:translate(-472px,368px)}}
+.lyr{font-size:22px;font-weight:600;line-height:1.25;color:var(--msub);opacity:.75;transition:color .3s ease,opacity .3s ease}
+.lyr.past{opacity:.4}
+.lyr.lnow{color:var(--mink);opacity:1;font-size:30px;font-weight:700}
+.st .pl.seek:focus .seekfill,.st .pl.seek:hover .seekfill{background:var(--mbg)!important}
+.seekdot{position:absolute;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--mbg);display:none}
+.pl.seek:focus .seekdot{display:block}
+.st .pl.dark:focus,.st .pl.dark:hover{box-shadow:0 0 0 3px rgba(17,17,20,0.25)}
+.st .plt{height:36px;padding:0 14px;border-radius:9px;background:var(--mpill);color:var(--msub);font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;transition:background .2s ease,color .2s ease}
+.st .plt sup{margin-left:4px;font-size:9px}
+.st .plt.on2{color:var(--mink);background:var(--mpon);box-shadow:0 0 0 1px var(--mpline)}
+.st .plt:focus,.st .plt:hover{background:var(--mink);color:var(--mbg);outline:none}
 .scrib{position:absolute;left:-46px;top:-46px;width:672px;height:672px;overflow:visible;pointer-events:none;display:none;color:var(--mink)}
 .dk:hover .scrib,.dk:focus .scrib{display:block}
 .scrib path{fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:scribDraw .62s cubic-bezier(.4,0,.2,1) forwards,boil .3s steps(1) infinite}
@@ -161,11 +183,19 @@ a{color:#141418}a:hover{color:#3a3a42}
 .asc{color:rgba(242,242,245,0.7);transition:background .25s ease,color .25s ease}
 .asc.on{background:#F2F2F5;color:#111114}
 .asc:focus,.asc:hover{box-shadow:0 0 0 3px #F2F2F5}
+.wbb{transition:box-shadow .2s ease,background .2s ease,transform .25s cubic-bezier(.2,.9,.25,1.2)}
+.wbb:focus,.wbb:hover{box-shadow:0 0 0 3px #F2F2F5;background:rgba(255,255,255,0.16) !important}
+.wbb.on{background:#F2F2F5 !important;color:#111114}
+.wbl{transition:box-shadow .2s ease,transform .25s cubic-bezier(.2,.9,.25,1.2)}
+.wbl:focus,.wbl:hover{box-shadow:0 0 0 4px #2B6CF0;transform:scale(1.015)}
+.wbload{animation:wbload .7s cubic-bezier(.3,.7,.4,1) both}
+@keyframes wbload{from{width:0;opacity:1}80%{width:100%;opacity:1}to{width:100%;opacity:0}}
+.wbcur{transition:left .12s ease,top .12s ease}
 .calm *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 @media (prefers-reduced-motion: reduce){.mv,.bar,.dock,.slider,.res,.bgfade{transition:none}.eq span,.pop,.toast,.drift{animation:none}}
 </style>
 </helmet>
-<div class="{{ rootCls }}" data-st-root="1" tabIndex="0" onKeyDown="{{ onKey }}" onPointerMove="{{ onAct }}" onPointerDown="{{ onAct }}" onWheel="{{ onWheel }}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; color: var(--ink); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<div class="{{ rootCls }}" data-st-root="1" tabIndex="0" onKeyDown="{{ onKey }}" onKeyUp="{{ onKeyUp }}" onPointerMove="{{ onAct }}" onPointerDown="{{ onAct }}" onWheel="{{ onWheel }}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; overflow: clip; color: var(--ink); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
 
   <div class="bgfade" aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, var(--bgA) 0%, var(--bgB) 46%, var(--bgC) 74%, var(--bgD) 100%)"></div>
   <div aria-hidden="true" style="position: absolute; left: -10%; right: -10%; top: 70%; height: 40%; background: radial-gradient(60% 50% at 50% 0%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%)"></div>
@@ -210,7 +240,7 @@ a{color:#141418}a:hover{color:#3a3a42}
         <div class="drop" role="listbox" aria-label="Wi-Fi networks" style="position: absolute; left: -138px; top: 76px; width: 400px; border-radius: 28px; background: rgba(14,14,18,0.95); color: #FFFFFF; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; z-index: 15; box-shadow: 0 30px 70px rgba(0,0,0,0.4)">
           <span style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 6px">
             <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: #9C9CA8">WI-FI NETWORKS</span>
-            <span class="pulse" style="font-size: 13px; color: #9C9CA8">Scanning</span>
+            <span class="pulse" style="font-size: 13px; color: #9C9CA8">{{ wifiScanTxt }}</span>
           </span>
           <sc-for list="{{ wifiNets }}" as="w" hint-placeholder-count="5">
             <button type="button" class="opt" data-menu="1" data-id="{{ w.id }}" role="option" aria-selected="{{ w.sel }}" aria-label="{{ w.aria }}" onClick="{{ w.onClick }}" onPointerEnter="{{ w.onEnter }}" style="animation-delay: {{ w.delay }}ms; height: 66px; border-radius: 20px; padding: 0 16px; display: flex; align-items: center; gap: 14px; text-align: left">
@@ -254,10 +284,7 @@ a{color:#141418}a:hover{color:#3a3a42}
         <span style="font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px">{{ npTitle }}</span>
         <span style="flex: 1 1 auto; font-size: 16px; color: #C4C4CE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ npArtist }}</span>
         <span style="font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums">{{ npTime }}</span>
-        <span aria-hidden="true" style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: {{ npColor }}; color: {{ npBadgeFg }}; display: flex; align-items: center; justify-content: center">
-          <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
-          <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></sc-if>
-        </span>
+        <span aria-hidden="true" style="flex: 0 0 auto; width: 38px; height: 38px"></span>
       </span>
       <sc-if value="{{ npOpen }}" hint-placeholder-val="{{ false }}">
         <span style="display: flex; align-items: center; gap: 12px; width: 100%; padding-right: 14px; box-sizing: border-box">
@@ -265,6 +292,10 @@ a{color:#141418}a:hover{color:#3a3a42}
           <span style="font-size: 14px; color: #C4C4CE">{{ npHint }}</span>
         </span>
       </sc-if>
+    </button>
+    <button type="button" class="{{ ppCls }}" data-id="np-pp" data-nav="1" aria-label="{{ ppAria }}" onClick="{{ ppClick }}" onFocus="{{ ppFocus }}" onPointerEnter="{{ ppEnter }}" style="position: absolute; left: {{ ppX }}px; top: {{ ppY }}px; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: {{ npColor }}; color: {{ npBadgeFg }}; display: flex; align-items: center; justify-content: center; z-index: 7; transition: left .32s cubic-bezier(.2,.9,.25,1.15), top .32s cubic-bezier(.2,.9,.25,1.15)">
+      <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+      <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></sc-if>
     </button>
   </sc-if>
 
@@ -383,7 +414,7 @@ a{color:#141418}a:hover{color:#3a3a42}
     </span>
     <span style="display: flex; flex-direction: column">
       <span style="font-size: 18px; font-weight: 700">USB drive</span>
-      <span style="font-size: 15px; color: var(--sub)">3 files</span>
+      <span style="font-size: 15px; color: var(--sub)">{{ usbSub }}</span>
     </span>
   </button>
 
@@ -533,6 +564,115 @@ a{color:#141418}a:hover{color:#3a3a42}
     </div>
   </sc-if>
 
+  <sc-if value="{{ isWeb }}" hint-placeholder-val="{{ false }}">
+    <div class="{{ webCls }}" role="dialog" aria-modal="true" aria-label="Web browser" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; z-index: 21; background: #0E0E11; color: #F2F2F5; overflow: hidden">
+      <nav class="rise d1" aria-label="Browser controls" style="position: absolute; left: 80px; right: 110px; top: 40px; height: 72px; display: flex; align-items: center; gap: 12px">
+        <button type="button" class="wbb" data-bnav="1" data-id="wb-home" aria-label="Back to Home" onClick="{{ wbHome }}" onPointerEnter="{{ menuEnter }}" style="height: 60px; padding: 0 22px 0 16px; border-radius: 30px; background: rgba(255,255,255,0.08); display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>Home</button>
+        <sc-for list="{{ wbNavBtns }}" as="b" hint-placeholder-count="3">
+          <button type="button" class="wbb" data-bnav="1" data-id="{{ b.id }}" aria-label="{{ b.label }}" aria-disabled="{{ b.off }}" onClick="{{ b.onClick }}" onPointerEnter="{{ menuEnter }}" style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; opacity: {{ b.op }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg></button>
+        </sc-for>
+        <sc-if value="{{ wbEditing }}" hint-placeholder-val="{{ false }}">
+          <input type="text" data-bnav="1" data-id="wb-input" aria-label="Web address or search" placeholder="Search or type a website" value="{{ wbAddr }}" onChange="{{ wbOnAddr }}" style="flex: 1 1 auto; min-width: 0; height: 60px; border-radius: 30px; border: 0; outline: none; box-shadow: 0 0 0 3px #2B6CF0; background: #F2F2F5; color: #111114; padding: 0 26px; font: inherit; font-size: 20px; font-weight: 500">
+        </sc-if>
+        <sc-if value="{{ wbNotEditing }}" hint-placeholder-val="{{ true }}">
+          <button type="button" class="wbb" data-bnav="1" data-id="wb-addr" aria-label="{{ wbAddrAria }}" onClick="{{ wbEdit }}" onPointerEnter="{{ menuEnter }}" style="flex: 1 1 auto; min-width: 0; height: 60px; border-radius: 30px; background: rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; padding: 0 24px; text-align: left; font-size: 20px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; opacity: 0.7"><path d="{{ wbAddrIcon }}"></path></svg>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{ wbAddrColor }}">{{ wbAddrText }}</span>
+          </button>
+        </sc-if>
+        <span style="display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 6px; border-radius: 30px; background: rgba(255,255,255,0.05)">
+          <button type="button" class="wbb" data-bnav="1" data-id="wb-zo" aria-label="Zoom out" onClick="{{ wbZoomOut }}" onPointerEnter="{{ menuEnter }}" style="width: 48px; height: 48px; border-radius: 50%; background: transparent; font-size: 26px; font-weight: 600; line-height: 1">−</button>
+          <span aria-live="polite" style="min-width: 62px; text-align: center; font-size: 17px; font-weight: 600">{{ wbZoomText }}</span>
+          <button type="button" class="wbb" data-bnav="1" data-id="wb-zi" aria-label="Zoom in" onClick="{{ wbZoomIn }}" onPointerEnter="{{ menuEnter }}" style="width: 48px; height: 48px; border-radius: 50%; background: transparent; font-size: 26px; font-weight: 600; line-height: 1">+</button>
+        </span>
+        <button type="button" class="{{ wbPtrCls }}" data-bnav="1" data-id="wb-ptr" aria-pressed="{{ wbPtrOn }}" aria-label="Pointer: move a cursor with the arrows" onClick="{{ wbTogglePtr }}" onPointerEnter="{{ menuEnter }}" style="height: 60px; padding: 0 20px; border-radius: 30px; background: rgba(255,255,255,0.08); display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"></path></svg>Pointer</button>
+        <button type="button" class="{{ wbStarCls }}" data-bnav="1" data-id="wb-star" aria-pressed="{{ wbStarOn }}" aria-label="{{ wbStarAria }}" onClick="{{ wbToggleStar }}" onPointerEnter="{{ menuEnter }}" style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; opacity: {{ wbStarOp }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="{{ wbStarFill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg></button>
+      </nav>
+
+      <section class="rise d2" aria-label="{{ wbPageAria }}" style="position: absolute; left: 80px; right: 110px; top: 132px; bottom: 84px; border-radius: 28px; background: #F6F6F8; color: #17171C; overflow: hidden">
+        <sc-if value="{{ wbLoading }}" hint-placeholder-val="{{ false }}">
+          <span class="wbload" aria-hidden="true" style="position: absolute; left: 0; top: 0; height: 5px; background: #2B6CF0; z-index: 2"></span>
+        </sc-if>
+        <div style="position: absolute; left: 0; top: 0; width: {{ wbInnerW }}; height: {{ wbInnerW }}; transform: scale({{ wbScale }}); transform-origin: 0 0">
+
+          <sc-if value="{{ wbIsStart }}" hint-placeholder-val="{{ true }}">
+            <div style="padding: 54px 64px; display: flex; flex-direction: column; gap: 30px">
+              <span style="font-size: 34px; font-weight: 800">New tab</span>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px">
+                <sc-for list="{{ wbTiles }}" as="t" hint-placeholder-count="6">
+                  <button type="button" class="wbl" data-bnav="1" data-id="{{ t.id }}" aria-label="{{ t.aria }}" onClick="{{ t.onClick }}" onPointerEnter="{{ menuEnter }}" style="height: 128px; border-radius: 22px; background: #FFFFFF; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 18px; text-align: left; color: #17171C">
+                    <span aria-hidden="true" style="flex: 0 0 auto; width: 64px; height: 64px; border-radius: 18px; background: {{ t.bg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800">{{ t.mark }}</span>
+                    <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                      <span style="font-size: 21px; font-weight: 700">{{ t.name }}</span>
+                      <span style="font-size: 15px; color: #6A6A75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.sub }}</span>
+                    </span>
+                  </button>
+                </sc-for>
+              </div>
+              <sc-if value="{{ wbHasRecent }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <span style="font-size: 20px; font-weight: 700; color: #4A4A55">Recent</span>
+                  <div style="display: flex; gap: 14px; flex-wrap: wrap">
+                    <sc-for list="{{ wbRecent }}" as="r" hint-placeholder-count="3">
+                      <button type="button" class="wbl" data-bnav="1" data-id="{{ r.id }}" onClick="{{ r.onClick }}" onPointerEnter="{{ menuEnter }}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: #E9E9EE; color: #17171C; font-size: 17px; font-weight: 600">{{ r.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <span style="font-size: 16px; color: #8A8A95">Design preview: on the TV, real web pages load here in the launcher's built-in browser.</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ wbIsSearch }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 48px 64px; display: flex; flex-direction: column; gap: 16px; max-width: 1180px">
+              <span style="font-size: 18px; color: #6A6A75">Web results for</span>
+              <span style="font-size: 36px; font-weight: 800; margin-bottom: 8px">{{ wbQuery }}</span>
+              <sc-for list="{{ wbResults }}" as="r" hint-placeholder-count="5">
+                <button type="button" class="wbl" data-bnav="1" data-id="{{ r.id }}" onClick="{{ r.onClick }}" onPointerEnter="{{ menuEnter }}" style="border-radius: 20px; background: #FFFFFF; padding: 18px 26px; display: flex; flex-direction: column; gap: 6px; text-align: left; color: #17171C">
+                  <span style="font-size: 15px; color: #1F7A4A">{{ r.url }}</span>
+                  <span style="font-size: 23px; font-weight: 700; color: #1F4FC2">{{ r.title }}</span>
+                  <span style="font-size: 16px; color: #55555F">{{ r.snippet }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ wbIsSite }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column">
+              <div style="height: 76px; padding: 0 64px; display: flex; align-items: center; gap: 16px; background: {{ wbSite.bar }}; color: #FFFFFF">
+                <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800">{{ wbSite.mark }}</span>
+                <span style="font-size: 22px; font-weight: 700">{{ wbSite.name }}</span>
+              </div>
+              <div style="padding: 44px 64px; display: grid; grid-template-columns: 1fr 380px; gap: 48px">
+                <div style="display: flex; flex-direction: column; gap: 18px">
+                  <span style="font-size: 44px; font-weight: 800; line-height: 1.1">{{ wbSite.title }}</span>
+                  <div aria-hidden="true" style="height: 260px; border-radius: 22px; background: {{ wbSite.hero }}"></div>
+                  <sc-for list="{{ wbSite.lines }}" as="l" hint-placeholder-count="4">
+                    <span aria-hidden="true" style="height: 16px; border-radius: 8px; background: #DCDCE2; width: {{ l.w }}"></span>
+                  </sc-for>
+                  <span style="font-size: 16px; color: #8A8A95; margin-top: 6px">{{ wbSite.note }}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <span style="font-size: 18px; font-weight: 700; color: #4A4A55">On this site</span>
+                  <sc-for list="{{ wbSite.links }}" as="k" hint-placeholder-count="4">
+                    <button type="button" class="wbl" data-bnav="1" data-id="{{ k.id }}" onClick="{{ k.onClick }}" onPointerEnter="{{ menuEnter }}" style="height: 66px; border-radius: 18px; background: #FFFFFF; padding: 0 22px; text-align: left; font-size: 19px; font-weight: 600; color: #1F4FC2">{{ k.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+        </div>
+      </section>
+
+      <span class="rise d3" style="position: absolute; left: 80px; right: 110px; bottom: 30px; text-align: center; font-size: 17px; color: rgba(242,242,245,0.6)">{{ wbHint }}</span>
+
+      <sc-if value="{{ wbPtrOn }}" hint-placeholder-val="{{ false }}">
+        <span class="wbcur" aria-hidden="true" style="position: absolute; left: {{ wbCurX }}px; top: {{ wbCurY }}px; z-index: 5; pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45))"><svg width="40" height="40" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#111114" stroke-width="1.4" stroke-linejoin="round"><path d="M5 3l14 8-6 1.5L10 19z"></path></svg></span>
+      </sc-if>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ isFull }}" hint-placeholder-val="{{ false }}">
     <div class="{{ fullCls }}" role="dialog" aria-modal="true" aria-label="{{ full.title }}" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; background: #0A0A0D; color: #FFFFFF; z-index: 20; overflow: hidden">
       <div aria-hidden="true" style="position: absolute; inset: 0; background: {{ full.tone }}"></div>
@@ -551,103 +691,31 @@ a{color:#141418}a:hover{color:#3a3a42}
   </sc-if>
 
   <sc-if value="{{ isMusic }}" hint-placeholder-val="{{ false }}">
-    <div class="{{ musicCls }}" role="dialog" aria-modal="true" aria-label="Music, playing from Spotify" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; z-index: 20; background: var(--mbg); color: var(--mink); overflow: hidden; transition: background .6s ease">
-      <div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(120,120,130,0.16) 1px, transparent 1.4px); background-size: 28px 28px; opacity: 0.6"></div>
-      <div aria-hidden="true" style="position: absolute; left: 640px; top: 120px; width: 1000px; height: 800px; border-radius: 50%; background: {{ mc.c0 }}; filter: blur(140px); opacity: 0.16; transition: background 1.2s ease"></div>
-
-      <div class="rise d1" style="position: absolute; left: 120px; right: 120px; top: 56px; height: 64px; display: flex; align-items: center; justify-content: space-between">
-        <button type="button" class="mx" data-mnav="1" data-id="mu-back" aria-label="Back to Home" onClick="{{ muBack }}" onPointerEnter="{{ hoverFocus }}" style="height: 56px; padding: 0 24px 0 18px; border-radius: 28px; background: var(--mchip); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Home
-        </button>
-        <div role="tablist" aria-label="Library" style="display: flex; align-items: center; gap: 34px">
-          <sc-for list="{{ mtabs }}" as="t" hint-placeholder-count="3">
-            <button type="button" role="tab" aria-selected="{{ t.sel }}" class="{{ t.cls }}" data-mnav="1" data-id="{{ t.id }}" onClick="{{ t.onClick }}" onPointerEnter="{{ hoverFocus }}">{{ t.label }}<span class="mtabU" aria-hidden="true"></span></button>
-          </sc-for>
-        </div>
-        <span style="display: flex; align-items: center; gap: 26px; font-size: 19px; color: var(--msub)">
-          <span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #1ED760"></span>Spotify</span>
-          <span style="font-variant-numeric: tabular-nums">{{ mCount }}</span>
-          <span style="font-size: 26px; font-weight: 600; color: var(--mink); font-variant-numeric: tabular-nums">{{ clock }}</span>
-        </span>
-      </div>
-
-      <sc-if value="{{ infoA }}" hint-placeholder-val="{{ true }}">
-        <div class="{{ infoCls }}" style="position: absolute; left: 120px; top: 250px; width: 470px; display: flex; flex-direction: column">
-          <span class="mk"><span class="mkI k1" style="font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span></span>
-          <span class="mk" style="margin-top: 14px"><span class="mkI k2" style="font-family: 'Instrument Serif', Georgia, serif; font-size: 96px; line-height: 0.98; letter-spacing: -0.01em">{{ fd.title }}</span></span>
-          <div style="margin-top: 40px; display: flex; flex-direction: column">
-            <sc-for list="{{ fd.rows }}" as="r" hint-placeholder-count="3">
-              <div style="display: flex; flex-direction: column; padding-bottom: 18px">
-                <span class="rule"></span>
-                <span style="margin-top: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 20px">
-                  <span class="mk"><span class="mkI k3" style="font-size: 15px; color: var(--msub)">{{ r.label }}</span></span>
-                  <span class="mk"><span class="mkI k4" style="font-size: 24px; font-weight: 500; text-align: right">{{ r.value }}</span></span>
-                </span>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-      <sc-if value="{{ infoB }}" hint-placeholder-val="{{ false }}">
-        <div class="{{ infoCls }}" style="position: absolute; left: 120px; top: 250px; width: 470px; display: flex; flex-direction: column">
-          <span class="mk"><span class="mkI k1" style="font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span></span>
-          <span class="mk" style="margin-top: 14px"><span class="mkI k2" style="font-family: 'Instrument Serif', Georgia, serif; font-size: 96px; line-height: 0.98; letter-spacing: -0.01em">{{ fd.title }}</span></span>
-          <div style="margin-top: 40px; display: flex; flex-direction: column">
-            <sc-for list="{{ fd.rows }}" as="r" hint-placeholder-count="3">
-              <div style="display: flex; flex-direction: column; padding-bottom: 18px">
-                <span class="rule"></span>
-                <span style="margin-top: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 20px">
-                  <span class="mk"><span class="mkI k3" style="font-size: 15px; color: var(--msub)">{{ r.label }}</span></span>
-                  <span class="mk"><span class="mkI k4" style="font-size: 24px; font-weight: 500; text-align: right">{{ r.value }}</span></span>
-                </span>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-
-      <div class="{{ infoBtnCls }}" style="position: absolute; left: 120px; top: 720px; display: flex; gap: 14px">
-        <button type="button" class="mx" data-mnav="1" data-id="mu-playdisc" aria-label="{{ playDiscAria }}" onClick="{{ playDisc }}" onPointerEnter="{{ hoverFocus }}" style="height: 60px; padding: 0 28px 0 22px; border-radius: 30px; background: var(--mink); color: var(--mbg); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ playDiscIcon }}"></path></svg>{{ playDiscLabel }}
-        </button>
-        <button type="button" class="mx" data-mnav="1" data-id="mu-flip" aria-label="{{ flipAria }}" onClick="{{ flipDisc }}" onPointerEnter="{{ hoverFocus }}" style="height: 60px; padding: 0 26px; border-radius: 30px; background: var(--mchip); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"></path></svg>{{ flipLabel }}
-        </button>
-      </div>
+    <div class="{{ musicCls }}" role="dialog" aria-modal="true" aria-label="Music, playing from Spotify" style="transform-origin: {{ ox }}px {{ oy }}px; position: absolute; inset: 0; z-index: 20; background: var(--mbg); color: var(--mink); overflow: hidden">
 
       <div class="dk-stage" aria-hidden="false">
         <div class="dk-row">
-          <sc-for list="{{ discs }}" as="d" hint-placeholder-count="6">
-            <button type="button" class="dk" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerMove="{{ d.onMove }}" onPointerLeave="{{ d.onLeave }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; visibility: {{ d.vis }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}">
-              <span class="dk-hov">
-                <svg class="scrib" viewBox="0 0 672 672" aria-hidden="true"><path pathLength="1" d="{{ d.s0 }}"></path><path pathLength="1" d="{{ d.s1 }}"></path><path pathLength="1" d="{{ d.s2 }}"></path></svg>
-                <span class="dk-tilt">
-                  <span class="{{ d.flipCls }}">
-                    <span class="dk-face">
-                      <span class="{{ d.artCls }}" style="background: {{ d.art }}">
-                        <span class="dk-groove"></span>
-                        <span style="position: absolute; left: 0; right: 0; top: 64%; display: flex; flex-direction: column; align-items: center; gap: 6px; color: {{ d.ink }}">
-                          <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 44px; line-height: 1; text-align: center; padding: 0 90px">{{ d.title }}</span>
-                          <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.16em">{{ d.sub }}</span>
-                        </span>
-                      </span>
-                      <span class="dk-sheen"></span>
-                      <span class="dk-hub"></span>
-                      <span class="dk-hole"></span>
+          <sc-for list="{{ discs }}" as="d" hint-placeholder-count="12">
+            <button type="button" class="{{ d.cls }}" data-id="{{ d.id }}" data-mnav="{{ d.nav }}" tabIndex="{{ d.tab }}" aria-label="{{ d.aria }}" onClick="{{ d.onClick }}" onPointerEnter="{{ d.onEnter }}" style="transform: {{ d.tf }}; opacity: {{ d.op }}; z-index: {{ d.z }}; transition-delay: {{ d.delay }}ms; transition-duration: {{ d.dur }}; transition-timing-function: {{ d.ease }}">
+              <sc-if value="{{ d.act }}" hint-placeholder-val="{{ false }}">
+                <span class="dk-cap"><b>{{ d.capA }}</b><span>{{ d.capB }}</span></span>
+              </sc-if>
+              <span class="{{ d.flipCls }}">
+                <span class="dk-face" style="background: {{ d.art }}">
+                  <sc-if value="{{ d.noImg }}" hint-placeholder-val="{{ false }}">
+                    <span style="position: absolute; left: 26px; right: 26px; bottom: 24px; display: flex; flex-direction: column; gap: 6px; color: {{ d.ink }}; text-align: left">
+                      <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 40px; line-height: 1">{{ d.title }}</span>
+                      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em">{{ d.sub }}</span>
                     </span>
-                    <span class="dk-face back">
-                      <span class="dk-groove" style="opacity: 0.5"></span>
-                      <span style="position: absolute; left: 92px; top: 120px; width: 150px; display: flex; flex-direction: column; gap: 9px; font-size: 15px; line-height: 1.15">
-                        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; opacity: 0.6">TRACKS</span>
-                        <sc-for list="{{ d.listA }}" as="x" hint-placeholder-count="4"><span>{{ x }}</span></sc-for>
-                      </span>
-                      <span style="position: absolute; left: 350px; top: 150px; width: 150px; display: flex; flex-direction: column; gap: 9px; font-size: 15px; line-height: 1.15">
-                        <sc-for list="{{ d.listB }}" as="x" hint-placeholder-count="4"><span>{{ x }}</span></sc-for>
-                      </span>
-                      <span style="position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-size: 30px">{{ d.title }}</span>
-                      <span class="dk-hub" style="background: rgba(255,255,255,0.5)"></span>
-                      <span class="dk-hole"></span>
-                    </span>
+                  </sc-if>
+                  <sc-if value="{{ d.isNow }}" hint-placeholder-val="{{ false }}">
+                    <span aria-hidden="true" style="position: absolute; left: 16px; top: 16px; height: 30px; padding: 0 10px; border-radius: 8px; background: #F2F2F0; display: flex; align-items: center; gap: 8px; color: #111114; font-size: 11px; font-weight: 700; letter-spacing: 0.12em"><span class="{{ d.eqCls }}" style="height: 12px; gap: 3px"><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span><span style="background: #111114; width: 3px"></span></span>NOW</span>
+                  </sc-if>
+                </span>
+                <span class="dk-face back">
+                  <span style="position: absolute; left: 30px; right: 30px; top: 28px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.2">
+                    <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.16em; opacity: 0.55">{{ d.backHead }}</span>
+                    <sc-for list="{{ d.listA }}" as="x" hint-placeholder-count="4"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ x }}</span></sc-for>
                   </span>
                 </span>
               </span>
@@ -656,46 +724,83 @@ a{color:#141418}a:hover{color:#3a3a42}
         </div>
       </div>
 
-      <span class="rise d5" style="position: absolute; left: 120px; top: 830px; font-size: 16px; color: var(--msub)">Scroll or &#8592; &#8594; to browse &#183; Enter plays &#183; Space flips the disc &#183; Esc goes back</span>
-
-      <div class="rise d4" style="position: absolute; left: 120px; right: 120px; bottom: 56px; height: 104px; display: flex; flex-direction: column; gap: 16px">
-        <span aria-hidden="true" style="position: relative; height: 3px; border-radius: 2px; background: var(--mrule)">
-          <span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ npPct }}%; border-radius: 2px; background: var(--mink); transition: width 1s linear"></span>
-        </span>
-        <div style="flex: 1 1 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center">
-          <span style="display: flex; align-items: center; gap: 18px; min-width: 0">
-            <span class="{{ miniCls }}" aria-hidden="true" style="position: relative; flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; background: {{ pdisc.art }}"><span style="position: absolute; left: 25px; top: 25px; width: 14px; height: 14px; border-radius: 50%; background: var(--mbg)"></span></span>
-            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
-              <span style="font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ mTitle }}</span>
-              <span style="font-size: 16px; color: var(--msub)">{{ mArtist }} &#183; <span style="font-variant-numeric: tabular-nums">{{ npTime }} / {{ mDur }}</span></span>
-            </span>
-          </span>
-          <span style="display: flex; align-items: center; gap: 18px">
-            <button type="button" class="mx" data-mnav="1" data-id="mu-shuffle" aria-label="Shuffle" aria-pressed="{{ shufPressed }}" onClick="{{ muShuffle }}" onPointerEnter="{{ hoverFocus }}" style="width: 52px; height: 52px; border-radius: 50%; color: {{ shufColor }}; display: flex; align-items: center; justify-content: center">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-prev" aria-label="Previous" onClick="{{ muPrev }}" onPointerEnter="{{ hoverFocus }}" style="width: 62px; height: 62px; border-radius: 50%; background: var(--mchip); display: flex; align-items: center; justify-content: center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-play" aria-label="{{ playLabel }}" onClick="{{ muPlay }}" onPointerEnter="{{ hoverFocus }}" style="width: 80px; height: 80px; border-radius: 50%; background: var(--mink); color: var(--mbg); display: flex; align-items: center; justify-content: center">
-              <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
-              <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-next" aria-label="Next" onClick="{{ muNext }}" onPointerEnter="{{ hoverFocus }}" style="width: 62px; height: 62px; border-radius: 50%; background: var(--mchip); display: flex; align-items: center; justify-content: center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg>
-            </button>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-repeat" aria-label="Repeat" aria-pressed="{{ repPressed }}" onClick="{{ muRepeat }}" onPointerEnter="{{ hoverFocus }}" style="width: 52px; height: 52px; border-radius: 50%; color: {{ repColor }}; display: flex; align-items: center; justify-content: center">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg>
-            </button>
-          </span>
-          <span data-wvol="1" style="justify-self: end; display: flex; align-items: center; gap: 14px">
-            <button type="button" class="mx" data-mnav="1" data-id="mu-vdown" aria-label="Volume down" onClick="{{ muVDown }}" onPointerEnter="{{ hoverFocus }}" style="width: 46px; height: 46px; border-radius: 50%; background: var(--mchip); font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center">&#8722;</button>
-            <span aria-hidden="true" style="position: relative; width: 200px; height: 4px; border-radius: 2px; background: var(--mrule)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ volPct }}%; border-radius: 2px; background: var(--mink); transition: width .3s ease"></span></span>
-            <button type="button" class="mx" data-mnav="1" data-id="mu-vup" aria-label="Volume up" onClick="{{ muVUp }}" onPointerEnter="{{ hoverFocus }}" style="width: 46px; height: 46px; border-radius: 50%; background: var(--mchip); font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center">+</button>
-            <span style="width: 40px; font-size: 17px; color: var(--msub); font-variant-numeric: tabular-nums">{{ volText }}</span>
-          </span>
-        </div>
+      <div class="mui rise d1" style="position: absolute; z-index: 5; left: 36px; top: 28px; display: flex; gap: 5px">
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-back" aria-label="Back to Home" onClick="{{ muBack }}" onPointerEnter="{{ hoverFocus }}" style="width: 200px">&#8592;&#160; Home &#8801; Music</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-spotify" aria-label="Open the Spotify app" onClick="{{ muOpenSpotify }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">Open Spotify</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-flip" aria-label="{{ flipAria }}" onClick="{{ flipDisc }}" onPointerEnter="{{ hoverFocus }}" style="width: 110px">{{ flipLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-look" aria-label="{{ muLookAria }}" onClick="{{ muLook }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">{{ muLookLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-lyrics" aria-label="{{ muLyrLabel }}. OK turns the words of the song on or off" onClick="{{ muLyr }}" onPointerEnter="{{ hoverFocus }}" style="width: 116px">{{ muLyrLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-speaker" aria-label="Choose where the music plays" onClick="{{ muSpeaker }}" onPointerEnter="{{ hoverFocus }}" style="width: 92px">Speaker</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-sleep" aria-label="Music sleep timer" onClick="{{ muSleep }}" onPointerEnter="{{ hoverFocus }}" style="width: 150px">{{ muSleepLabel }}</button>
+        <button type="button" class="pl sm" data-mnav="1" data-id="mu-ptest" aria-label="Test playing Spotify inside TV Home, with no Spotify app" onClick="{{ muPlayerTest }}" onPointerEnter="{{ hoverFocus }}" style="width: 120px">Player test</button>
       </div>
+      <div class="mui rise d1" style="position: absolute; z-index: 5; right: 36px; top: 32px; display: flex; align-items: flex-start; gap: 14px">
+        <span style="margin-top: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--msub); font-variant-numeric: tabular-nums">{{ clock }}</span>
+        <span aria-hidden="true" style="width: 84px; height: 84px; border-radius: 4px; background: {{ pdisc.art }}"></span>
+      </div>
+
+      <sc-if value="{{ muLyrOn }}" hint-placeholder-val="{{ false }}">
+        <div aria-live="polite" style="position: absolute; z-index: 5; left: 36px; top: 100px; width: 520px; display: flex; flex-direction: column; gap: 6px">
+          <sc-if value="{{ lyr.note }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--msub)">{{ lyr.note }}</span></sc-if>
+          <sc-for list="{{ lyr.rows }}" as="r" hint-placeholder-count="5"><span class="{{ r.cls }}">{{ r.text }}</span></sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ muSearchOn }}" hint-placeholder-val="{{ false }}">
+        <label style="position: absolute; z-index: 5; left: 36px; top: 84px; width: 572px; height: 44px; border-radius: 10px; background: var(--mchip); display: flex; align-items: center; gap: 10px; padding: 0 16px; box-sizing: border-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--msub)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input type="text" data-mnav="1" data-id="mu-search" aria-label="Search Spotify" placeholder="SONGS, ARTISTS, ALBUMS, PLAYLISTS" value="{{ muQ }}" onInput="{{ muQInput }}" onPointerEnter="{{ hoverFocus }}" autocomplete="off" spellcheck="false" style="flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--mink); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.04em">
+        </label>
+      </sc-if>
+
+      <div role="tablist" aria-label="Library" class="mui rise d3" style="position: absolute; z-index: 5; right: 36px; bottom: 36px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+        <sc-for list="{{ mtabs }}" as="t" hint-placeholder-count="5">
+          <button type="button" role="tab" aria-selected="{{ t.sel }}" class="{{ t.cls }}" data-mnav="1" data-id="{{ t.id }}" onClick="{{ t.onClick }}" onPointerEnter="{{ hoverFocus }}">{{ t.label }}<sup>{{ t.n }}</sup></button>
+        </sc-for>
+      </div>
+
+      <div class="mui rise d4" style="position: absolute; z-index: 5; left: 36px; bottom: 36px; display: flex; flex-direction: column; gap: 6px; width: 620px">
+        <div class="pl pnl" style="height: 40px; justify-content: flex-start; gap: 10px; text-transform: none; letter-spacing: 0">
+          <span style="flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ fd.kind }}</span>
+          <span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ fd.title }} <span style="color: var(--msub); font-weight: 500">&#183; {{ fdLine }}</span></span>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <button type="button" class="pl dark" data-mnav="1" data-id="mu-playdisc" aria-label="{{ playDiscAria }}" onClick="{{ playDisc }}" onPointerEnter="{{ hoverFocus }}" style="flex: 1 1 auto">{{ playDiscLabel }}</button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-queue" aria-label="Play this next (or hold OK on a cover)" onClick="{{ muQueue }}" onPointerEnter="{{ hoverFocus }}" style="width: 86px; padding: 0">+ Next</button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-prev" aria-label="Previous" onClick="{{ muPrev }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-play" aria-label="{{ playLabel }}" onClick="{{ muPlay }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0">
+            <sc-if value="{{ npPlaying }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+            <sc-if value="{{ npPaused }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
+          </button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-next" aria-label="Next" onClick="{{ muNext }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-shuffle" aria-label="Shuffle" aria-pressed="{{ shufPressed }}" onClick="{{ muShuffle }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ muShufC }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+          <button type="button" class="pl" data-mnav="1" data-id="mu-repeat" aria-label="Repeat" aria-pressed="{{ repPressed }}" onClick="{{ muRepeat }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ muRepC }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg></button>
+          <sc-if value="{{ spCtl }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="pl" data-mnav="1" data-id="mu-like" aria-label="{{ likeAria }}" aria-pressed="{{ likePressed }}" onClick="{{ muLike }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0; color: {{ likeColor }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="{{ likeFill }}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+            <button type="button" class="pl" data-mnav="1" data-id="mu-add" aria-label="Add this song to a playlist" onClick="{{ muAdd }}" onPointerEnter="{{ hoverFocus }}" style="width: 48px; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </sc-if>
+        </div>
+        <button type="button" class="pl seek" data-mnav="1" data-id="mu-seek" aria-label="{{ seekAria }}" onClick="{{ muPlay }}" onFocus="{{ seekFocus }}" onBlur="{{ seekFocus }}" onPointerEnter="{{ hoverFocus }}" style="height: 40px; gap: 12px; text-transform: none; letter-spacing: 0">
+          <span style="flex: 0 1 auto; min-width: 0; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ seekLabel }}</span>
+          <span aria-hidden="true" style="position: relative; flex: 1 1 auto; height: 2px; background: var(--mrule)"><span class="seekfill" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ npPct }}%; background: var(--mink)"></span><span class="seekdot" style="left: {{ npPct }}%"></span></span>
+          <span style="flex: 0 0 auto; font-variant-numeric: tabular-nums; opacity: 0.7">{{ npTime }} / {{ mDur }}</span>
+        </button>
+      </div>
+
+      <span class="mui rise d5" style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--msub)">{{ muHint }}</span>
+
+      <sc-if value="{{ muPickOn }}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-label="Add to playlist" style="position: absolute; left: 120px; bottom: 190px; width: 560px; max-height: 620px; overflow: hidden; z-index: 30; border-radius: 30px; padding: 18px; box-sizing: border-box; background: var(--mbg); box-shadow: 0 0 0 1px var(--mrule), 0 30px 60px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 6px">
+          <span style="padding: 6px 12px 10px; font-size: 15px; font-weight: 700; letter-spacing: 0.14em; color: var(--msub)">{{ pickHead }}</span>
+          <sc-for list="{{ pickList }}" as="p" hint-placeholder-count="4">
+            <button type="button" class="mx" data-mnav="1" data-pick="1" data-id="{{ p.id }}" onClick="{{ p.onClick }}" onPointerEnter="{{ hoverFocus }}" style="height: 60px; padding: 0 16px; border-radius: 18px; display: flex; align-items: center; gap: 14px; text-align: left; font-size: 20px; font-weight: 600">
+              <span aria-hidden="true" style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 8px; background: {{ p.art }}"></span>
+              <span style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.name }}</span>
+              <span style="flex: 0 0 auto; font-size: 15px; font-weight: 500; color: var(--msub)">{{ p.sub }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
     </div>
   </sc-if>
 
@@ -756,7 +861,8 @@ a{color:#141418}a:hover{color:#3a3a42}
             <span style="font-size: 17px; color: rgba(242,242,245,0.55)">{{ lkOut }}</span>
             <span style="margin-top: 26px; height: 1px; background: rgba(255,255,255,0.1)"></span>
             <span style="margin-top: 22px; font-size: 15px; font-weight: 700; letter-spacing: 0.16em; color: rgba(242,242,245,0.6)">WEATHER</span>
-            <span class="lkfont" style="margin-top: 6px; font-size: 44px; line-height: 1">--&#176;</span>
+            <span class="lkfont" style="margin-top: 6px; font-size: 44px; line-height: 1">{{ wxTemp }}</span>
+            <span style="margin-top: 6px; font-size: 17px; color: rgba(242,242,245,0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ wxSub }}</span>
           </div>
         </div>
 
@@ -800,10 +906,13 @@ class Component extends DCLogic {
       focus: 'stage', hero: 'hdmi1', section: 'apps', barOpen: false, grab: null,
       q: '', scope: 'all', full: null, settings: false, theme: null, blur: null,
       vol: 35, muted: false, quick: { input: 0, sound: 0, picture: 0, sleep: 0, wifi: 0 }, wifiAsk: null, wifiPw: '', lkDim: true, allset: false, asCat: 0, powerOn: 'last',
+      web: false, wb: { h: ['start'], i: 0 }, wbZoom: 100, wbPtr: false, wbEditing: false, wbAddr: '', wbCur: { x: 960, y: 560 }, wbLoading: false, wbMarks: ['wikipedia.org'], wbRecent: [],
       mode: null, forceNight: false, toast: '',
       np: { title: 'Hypnotized', artist: 'Fleetwood Mac', src: 'spotify' }, playing: true,
+      muLyrics: (() => { try { return localStorage.getItem('muLyrics') === '1'; } catch (e) { return false; } })(), muSaver: false, muSleep: 'off',
+      muLook: (() => { try { return localStorage.getItem('muLook') || 'auto'; } catch (e) { return 'auto'; } })(),
       page: 0, menu: null, music: false, idle: false, closing: null, ti: 2, shuffle: false, repeat: false, idleAfter: null,
-      mtab: 'albums', di: { albums: 3, playlists: 0, recent: 0 }, pd: { tab: 'albums', i: 3 }, flight: null, flipped: null
+      mtab: 'albums', muQ: '', pick: null, di: { albums: 3, playlists: 0, recent: 0, search: 0 }, pd: { tab: 'albums', i: 3 }, flight: null, flipped: null
     };
     this.pos = 51;
     this.dur = 288;
@@ -819,10 +928,22 @@ class Component extends DCLogic {
     this.infoKey = ''; this.infoPar = false;
   }
   componentDidMount() {
+    // On the TV, start with nothing playing: the demo song isn't real there.
+    // Start from the TV's own volume and mute, and change them only when the person does.
+    if (this.host()) {
+      const h = this.host(), v = Number(h.getVolume()), m = !!(h.isMuted && h.isMuted());
+      const vol = v >= 0 ? v : this.state.vol;
+      this.hostVol = vol; this.hostMuted = m;
+      this.setState({ np: null, playing: false, vol: vol, muted: m });
+      this.spInit();
+      this.hostInit();
+    }
     this.timer = setInterval(() => this.tick(), 1000);
   }
   componentWillUnmount() { clearInterval(this.timer); }
   componentDidUpdate() {
+    if (this.host()) { const s = this.state; if (s.vol !== this.hostVol || s.muted !== this.hostMuted) { this.hostVol = s.vol; this.hostMuted = s.muted; this.host().setVolume(s.vol, !!s.muted); } }
+    if (this.host() && this.hostSleep !== undefined && this.state.quick.sleep !== this.hostSleep) this.sleepToHost();
     const root = this.getRoot();
     if (!root) return;
     if (this.pending) {
@@ -858,22 +979,49 @@ class Component extends DCLogic {
   focusEl(id) { const r = this.getRoot(); const el = r && r.querySelector('[data-id="' + id + '"]'); if (el) el.focus({ preventScroll: true }); }
   tick() {
     let dirty = false;
-    if (this.state.playing && this.state.np) {
+    if (this.spLive()) { if (this.spTick()) dirty = true; }
+    else if (this.state.playing && this.state.np) {
       this.pos += 1; dirty = true;
       if (this.pos >= this.dur) { this.nextTrack(); return; }
     }
     if (this.state.idle && !this.state.lkDim && Date.now() - (this.lkLastTouch || 0) > 20000) this.setState({ lkDim: true });
     const ms = this.idleMs();
-    if (!this.state.idle && !this.state.closing && ms && Date.now() - this.lastAct > ms) { this.enterIdle(); return; }
+    if (!this.state.idle && !this.state.closing && !this.state.web && ms && Date.now() - this.lastAct > ms) {
+      if (this.state.music) { if (!this.state.muSaver) this.setState({ muSaver: true, pick: null }); }
+      else { this.enterIdle(); return; }
+    }
     if (this.state.toast && Date.now() - this.toastAt > 3200) { this.setState({ toast: '' }); return; }
     const m = new Date().getMinutes();
-    if (m !== this.lastMin) { this.lastMin = m; dirty = true; }
+    if (m !== this.lastMin) { this.lastMin = m; dirty = true; if (this.host()) this.wxRead(); }
     if (dirty) this.forceUpdate();
   }
   say(t) { this.toastAt = Date.now(); this.setState({ toast: t }); }
 
   // ------------------------------------------------------------ catalogue
+  // Websites pinned to Home from the TV's browser (AiwaHost.pins()); none in the preview.
+  pinsRead() { const h = this.host(); try { this.pins = h && h.pins ? JSON.parse(h.pins()) : []; } catch (e) { this.pins = []; } }
+  // TV Home's own updates (AiwaHost.updateState()); the preview is always up to date.
+  updRead() { const h = this.host(); try { this.upd = h && h.updateState ? JSON.parse(h.updateState()) : null; } catch (e) { this.upd = null; } }
+  lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* no storage */ } }
+  updRow() {
+    const u = this.upd, h = this.host();
+    if (!u || !h) return { value: 'Up to date', fn: () => this.say('TV Home updates itself from GitHub on the TV') };
+    if (u.state === 'ready') return { value: 'Install ' + u.available, fn: () => { this.say('Downloading TV Home ' + u.available + '…'); h.updateInstall(); } };
+    if (u.state === 'failed') return { value: 'Try again', fn: () => { this.say('Downloading TV Home ' + u.available + '…'); h.updateInstall(); } };
+    if (u.state === 'downloading') return { value: 'Downloading…', fn: () => this.say('Downloading the update…') };
+    if (u.state === 'needs-permission') return { value: 'Allow installs', fn: () => { this.say('Turn on “Allow from this source” for TV Home, then press Back'); h.updateAllow(); } };
+    return { value: 'Up to date', fn: () => {
+      if (!h.updateCheck) { this.say('TV Home ' + u.current + ' is the latest version'); return; }
+      this.say('Checking for a new TV Home…'); h.updateCheck();
+      setTimeout(() => { this.updRead(); const v = this.upd; this.say(v && v.state === 'ready' ? 'TV Home ' + v.available + ' is ready: press Install' : 'TV Home ' + u.current + ' is the latest version'); this.forceUpdate(); }, 5000);
+    } };
+  }
+  pinIds() { return (this.pins || []).map((p, i) => 'site:' + i); }
+  pinOf(id) { return id.indexOf('site:') === 0 ? (this.pins || [])[+id.slice(5)] : null; }
   item(id) {
+    const pin = this.pinOf(id);
+    if (pin) { const dom = pin.url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0]; return { name: pin.title, kind: 'site', kicker: 'WEBSITE', label: dom.toUpperCase(), title: pin.title, live: false, sub: 'Website', bg: 'linear-gradient(160deg, #6B4BD6 0%, #22164F 100%)', b: ['#6B4BD6', '#A48CF0', '#22164F', '#C9BBFF'] }; }
     const C = {
       hdmi1: { name: 'HDMI 1', kind: 'input', kicker: 'HDMI 1', label: 'SET-TOP BOX', title: 'Pick up where you left off', live: true, sub: 'Set-top box', bg: 'linear-gradient(160deg, #3F5684 0%, #18213A 100%)', b: ['#C2362C', '#2A55B8', '#EDE6DA', '#E2702E'] },
       hdmi2: { name: 'HDMI 2', kind: 'input', kicker: 'HDMI 2', label: 'NOTHING CONNECTED', title: 'Plug in a console or laptop', live: false, sub: 'Empty', bg: 'linear-gradient(160deg, #5A5C6E 0%, #26272F 100%)', b: ['#3A3C48', '#4A4C5A', '#33343E', '#2A2B33'] },
@@ -887,18 +1035,21 @@ class Component extends DCLogic {
       plex: { name: 'Plex', kind: 'app', kicker: 'PLEX', label: 'YOUR LIBRARY', title: 'Your own films and shows', live: false, sub: 'Your library', bg: 'linear-gradient(160deg, #C98A0B 0%, #3A2806 100%)', b: ['#C98A0B', '#3A2806', '#F2B14C', '#5A3E0A'] },
       mubi: { name: 'MUBI', kind: 'app', kicker: 'MUBI', label: 'FILM OF THE DAY', title: 'A hand-picked film, every day', live: false, sub: 'Film of the day', bg: 'linear-gradient(160deg, #4A4A56 0%, #141418 100%)', b: ['#4A4A56', '#141418', '#8A8A96', '#24242C'] },
       dazn: { name: 'DAZN', kind: 'app', kicker: 'DAZN', label: 'LIVE SPORT', title: 'Live and upcoming sport', live: false, sub: 'Live sport', bg: 'linear-gradient(160deg, #5C6214 0%, #16180A 100%)', b: ['#5C6214', '#16180A', '#C8D22A', '#2A2C0E'] },
+      browser: { name: 'Browser', kind: 'app', kicker: 'BROWSER', label: 'THE WEB', title: 'Any website, with the remote', live: false, sub: 'Websites', bg: 'linear-gradient(160deg, #2B6CF0 0%, #0F2456 100%)', b: ['#2B6CF0', '#6EA8FF', '#0F2456', '#9AD0FF'] },
       disney: { name: 'Disney+', kind: 'app', kicker: 'DISNEY+', label: 'CONTINUE WATCHING', title: 'Your film is waiting', live: false, sub: 'Continue watching', bg: 'linear-gradient(160deg, #2B5FB8 0%, #101F4A 100%)', b: ['#2B5FB8', '#6EA8FF', '#101F4A', '#8E6AD8'] },
       usb: { name: 'USB drive', kind: 'media', kicker: 'USB DRIVE', label: '3 FILES', title: 'Photos and videos from your drive', live: false, sub: '3 files', bg: 'linear-gradient(160deg, #3D5560 0%, #172328 100%)', b: ['#3D5560', '#6A8A96', '#22343A', '#9AB8C2'] },
       videos: { name: 'Videos', kind: 'media', kicker: 'MEDIA', label: 'VIDEOS', title: 'Every video on your drives', live: false, sub: 'All drives', bg: 'linear-gradient(160deg, #76202E 0%, #2A0A10 100%)', b: ['#76202E', '#A33A48', '#3A0E16', '#D0606E'] },
       photos: { name: 'Photos', kind: 'media', kicker: 'MEDIA', label: 'PHOTOS', title: 'Your photos, big', live: false, sub: 'All drives', bg: 'linear-gradient(160deg, #2C6A5A 0%, #0F2A24 100%)', b: ['#2C6A5A', '#6AB89A', '#0F2A24', '#C8E0A8'] },
       music: { name: 'Music', kind: 'media', kicker: 'MEDIA', label: 'MUSIC', title: 'Songs from your drives', live: false, sub: 'All drives', bg: 'linear-gradient(160deg, #5E4A96 0%, #221A38 100%)', b: ['#5E4A96', '#9A84D8', '#221A38', '#E08AB8'] }
     };
-    return C[id] || C.hdmi1;
+    const it = C[id] || C.hdmi1;
+    if (id === 'usb' && this.host() && this.usb) { const n = this.usbSub(); return Object.assign({}, it, { label: n.toUpperCase(), sub: n, title: this.usb.drives.length ? 'Photos, videos and music from your drive' : 'Plug a USB drive into the TV' }); }
+    return it;
   }
   sectionAll(sec) {
     if (sec === 'inputs') return ['hdmi1', 'livetv', 'av', 'hdmi2', 'hdmi3'];
     if (sec === 'media') return ['usb', 'videos', 'photos', 'music'];
-    return ['netflix', 'youtube', 'spotify', 'disney', 'prime', 'plex', 'mubi', 'dazn'];
+    return this.pinIds().concat(['netflix', 'youtube', 'browser', 'spotify', 'disney', 'prime', 'plex', 'mubi', 'dazn']);
   }
   pageCount(sec) { return Math.ceil(this.sectionAll(sec).length / 4); }
   sectionItems(sec, page) { const p = page === undefined ? (this.state.page || 0) : page; return this.sectionAll(sec).slice(p * 4, p * 4 + 4); }
@@ -910,7 +1061,7 @@ class Component extends DCLogic {
     this.pending = 'card-' + first;
     this.setState({ page: p, hero: first });
   }
-  allIds() { return ['hdmi1', 'hdmi2', 'hdmi3', 'av', 'livetv', 'netflix', 'youtube', 'spotify', 'disney', 'prime', 'plex', 'mubi', 'dazn', 'usb', 'videos', 'photos', 'music']; }
+  allIds() { return ['hdmi1', 'hdmi2', 'hdmi3', 'av', 'livetv', 'netflix', 'youtube', 'spotify', 'disney', 'browser', 'prime', 'plex', 'mubi', 'dazn', 'usb', 'videos', 'photos', 'music'].concat(this.pinIds()); }
   modeList() {
     return [
       { id: 'm-movie', name: 'Movie night', bg: '#5F946B', fg: '#FFFFFF' },
@@ -929,6 +1080,7 @@ class Component extends DCLogic {
     ];
   }
   shelf(tab) {
+    if (this.spLive()) return this.spShelf(tab);
     const fm = 'Fleetwood Mac';
     const A = [
       { title: 'Rumours', artist: fm, year: '1977', c: ['#E7B07A', '#8C4A2F', '#2A1A14', '#F6D6A8'], ink: '#FFF6EA', tracks: [['Second Hand News', 163], ['Dreams', 257], ['Never Going Back Again', 134], ["Don't Stop", 193], ['Go Your Own Way', 218], ['Songbird', 200], ['The Chain', 270], ['You Make Loving Fun', 211]] },
@@ -966,43 +1118,100 @@ class Component extends DCLogic {
     this.scr[seed] = d;
     return d;
   }
-  discArt(d) { return 'radial-gradient(60% 50% at 70% 26%, ' + d.c[3] + ' 0%, rgba(0,0,0,0) 70%), linear-gradient(150deg, ' + d.c[0] + ' 0%, ' + d.c[1] + ' 58%, ' + d.c[2] + ' 100%)'; }
+  discArt(d) { if (d.img) return 'center / cover no-repeat url("' + d.img + '"), ' + d.c[1]; return 'radial-gradient(60% 50% at 70% 26%, ' + d.c[3] + ' 0%, rgba(0,0,0,0) 70%), linear-gradient(150deg, ' + d.c[0] + ' 0%, ' + d.c[1] + ' 58%, ' + d.c[2] + ' 100%)'; }
   mins(t) { const sec = t.reduce((a, x) => a + x[1], 0); return Math.round(sec / 60) + ' min'; }
-  disc(ref) { const r = ref || this.state.pd; const l = this.shelf(r.tab); return l[Math.min(r.i, l.length - 1)]; }
-  tracks() { const d = this.disc(); return d.tracks.map((x) => ({ t: x[0], a: x[2] || d.artist, d: x[1], c: d.c })); }
+  disc(ref) { const r = ref || this.state.pd; const l = this.shelf(r.tab); return l[Math.max(0, Math.min(r.i, l.length - 1))]; }
+  tracks() { const d = this.disc(); const l = d.tracks.length ? d.tracks : [[d.title, 0, d.artist]]; return l.map((x) => ({ t: x[0], a: x[2] || d.artist, d: x[1], c: d.c, uri: x[3] })); }
   playDiscAt(tab, i, k) {
+    if (this.spLive()) { this.spPlayDisc(tab, i, k || 0); return; }
     const d = this.shelf(tab)[i], t = d.tracks[k || 0];
     this.pos = 0; this.dur = t[1];
     this.setState({ pd: { tab: tab, i: i }, ti: k || 0, np: { title: t[0], artist: t[2] || d.artist, src: 'spotify' }, playing: true });
   }
-  curDi() { const s = this.state; return s.di[s.mtab] || 0; }
+  // An album opened in Albums, Playlists, Recently played or Search: its
+  // cover sits as a pile on the right and its songs fill the line.
+  // An album, playlist or the folded rest of what is playing can open into
+  // its songs: they fan out to the right as a row of their own, beside the
+  // main line, which stays where it was. Back folds them into the cover.
+  brIn() { const b = this.state.br; return !!(b && b.tab === this.state.mtab); }
+  diKey() { return this.brIn() ? '_br' : this.state.mtab; }
+  view() {
+    if (this.brIn()) { const b = this.brItems(); if (b.length) return b; this.state.br = null; clearTimeout(this.brT); }
+    return this.shelf(this.state.mtab);
+  }
+  brItems() {
+    const s = this.state, b = s.br, d = this.shelf(b.tab)[b.i];
+    let d2 = d;
+    if (d && b.id && d.id !== b.id) { const k = this.shelf(b.tab).findIndex((x) => x && x.id === b.id); d2 = k >= 0 ? this.shelf(b.tab)[k] : null; if (k >= 0) b.i = k; }
+    if (!d2 || !d2.tracks.length) return [];
+    if (d2 !== d) return this.brItems();
+    const n = d.tracks.length, mm = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
+    return d.tracks.map((t, k) => ({ id: 'trk:' + (d.id || b.i) + ':' + k, trk: true, title: t[0], artist: t[2] || d.artist, img: d.isGroup ? (d.imgs && d.imgs[k]) || d.img : d.img, c: d.c, ink: d.ink,
+      kind: 'SONG ' + (k + 1) + ' OF ' + n, sub: String(t[2] || d.artist || '').toUpperCase(), tracks: [t], loaded: true,
+      isNowT: !d.isGroup && s.pd.tab === b.tab && s.pd.i === b.i && s.ti === k && !!s.np,
+      rows: [['Artist', t[2] || d.artist || '—'], ['From', d.title], ['Length', mm(t[1] || 0)]],
+      run: d.isGroup ? () => this.spSkip(d.skips[k]) : () => this.playDiscAt(b.tab, b.i, k) }));
+  }
+  canOpen(d) { const s = this.state; return !!d && (d.isGroup || (s.mtab !== 'now' && !d.none && !d.skip && !d.isNow && !d.trk && d.kind !== 'SONG' && d.type !== 'artist' && (d.tracks.length > 0 || !!d.href))); }
+  brOpen(i) {
+    const s = this.state, d = this.shelf(s.mtab)[i];
+    if (!this.canOpen(d) || this.brIn()) return;
+    const go = () => {
+      if (!d.tracks.length) { this.say('No songs found in ' + d.title); return; }
+      clearTimeout(this.brT);
+      this.pending = 'mu-disc';
+      this.setState({ br: { tab: s.mtab, i: i, id: d.id, ph: 'pre' }, di: Object.assign({}, this.state.di, { _br: 0 }), flipped: null });
+      this.brT = setTimeout(() => requestAnimationFrame(() => { const b = this.state.br; if (b && b.ph === 'pre') { this.pending = 'mu-disc'; this.setState({ br: Object.assign({}, b, { ph: 'on' }) }); } }), 30);
+    };
+    if (d.tracks.length || !this.spLive() || !d.href) { go(); return; }
+    this.say('Getting the songs…');
+    this.spApi('GET', d.href).then((r) => {
+      if (r.st === 200 && r.j) { d.tracks = (r.j.items || []).map((x) => this.spTrack(x.item || x.track || x)).filter((t) => t && t[3]); d.loaded = true; }
+      go();
+    });
+  }
+  brClose() {
+    const b = this.state.br;
+    if (!b || b.ph !== 'on') return;
+    const n = this.brItems().length;
+    clearTimeout(this.brT);
+    this.setState({ br: Object.assign({}, b, { ph: 'closing' }), flipped: null });
+    this.brT = setTimeout(() => { this.pending = 'mu-disc'; this.setState({ br: null }); }, 260 + Math.min(8, n - 1) * 20);
+  }
+  curDi() { const s = this.state, k = this.diKey(); return Math.max(0, Math.min(s.di[k] || 0, this.view().length - 1)); }
   shiftDisc(dir) {
-    const s = this.state, n = this.shelf(s.mtab).length, cur = this.curDi();
+    const s = this.state, n = this.view().length, cur = this.curDi();
+    const now = Date.now(); this.navGap = now - (this.navLast || 0); this.navLast = now;
     const nx = Math.max(0, Math.min(n - 1, cur + dir));
     if (nx === cur || s.flight) return false;
     const r = this.getRoot();
     if (r) r.querySelectorAll('.dk-tilt').forEach((el) => { el.style.transform = ''; });
     const a = document.activeElement;
     if (a && a.classList && a.classList.contains('dk')) this.pending = 'mu-disc';
-    const di = Object.assign({}, s.di); di[s.mtab] = nx;
+    const di = Object.assign({}, s.di); di[this.diKey()] = nx;
     this.setState({ di: di, flipped: null });
     return true;
   }
-  goDisc(i) { const s = this.state; if (s.flight) return; const di = Object.assign({}, s.di); di[s.mtab] = i; this.pending = 'mu-disc'; this.setState({ di: di, flipped: null }); }
+  goDisc(i) { const s = this.state; if (s.flight) return; const di = Object.assign({}, s.di); di[this.diKey()] = i; this.pending = 'mu-disc'; this.setState({ di: di, flipped: null }); }
   switchTab(t) {
     const s = this.state;
     if (t === s.mtab || s.flight) { this.pending = 'mt-' + t; this.forceUpdate(); return; }
     this.setState({ flight: 'out', flipped: null });
     setTimeout(() => {
       this.pending = 'mt-' + t;
-      this.setState({ mtab: t, flight: 'pre' });
-      setTimeout(() => this.setState({ flight: null }), 60);
-    }, 420);
+      this.setState({ mtab: t, flight: 'pre', br: null });
+      setTimeout(() => this.setState({ flight: null }), 40);
+    }, 260);
   }
   flipDisc() { const s = this.state, key = s.mtab + ':' + this.curDi(); this.setState({ flipped: s.flipped === key ? null : key }); }
   playFocused() {
     const s = this.state, i = this.curDi();
-    if (s.pd.tab === s.mtab && s.pd.i === i && s.np) { this.setState({ playing: !s.playing }); return; }
+    const fd = this.view()[i];
+    if (fd && fd.trk) { if (fd.isNowT) this.togglePlay(); else fd.run(); return; }
+    if (this.canOpen(fd)) { this.brOpen(i); return; }
+    if (fd && fd.none) { if (s.mtab === 'search') this.focusEl('mu-search'); else if (s.mtab !== 'now' && this.spLive()) this.spLoad(); return; }
+    if (fd && fd.isNow) { this.togglePlay(); return; }
+    if (s.pd.tab === s.mtab && s.pd.i === i && s.np) { this.togglePlay(); return; }
     this.playDiscAt(s.mtab, i, 0);
   }
   onWheel(e) {
@@ -1046,7 +1255,7 @@ class Component extends DCLogic {
   }
   mediaKey(k) {
     const s = this.state;
-    if (k === 'MediaPlayPause' || k === 'MediaPlay' || k === 'MediaPause') { if (s.np) this.setState({ playing: k === 'MediaPlay' ? true : (k === 'MediaPause' ? false : !s.playing) }); return true; }
+    if (k === 'MediaPlayPause' || k === 'MediaPlay' || k === 'MediaPause') { if (s.np) this.togglePlay(k === 'MediaPlay' ? true : (k === 'MediaPause' ? false : undefined)); return true; }
     if (k === 'MediaTrackNext') { this.nextTrack(); return true; }
     if (k === 'MediaTrackPrevious') { this.prevTrack(); return true; }
     if (k === 'AudioVolumeUp') { this.setState({ vol: Math.min(100, s.vol + 5), muted: false }); return true; }
@@ -1064,17 +1273,26 @@ class Component extends DCLogic {
     ];
   }
   grad(c) { return 'linear-gradient(140deg, ' + c[0] + ' 0%, ' + c[1] + ' 55%, ' + c[2] + ' 100%)'; }
+  togglePlay(want) {
+    const s = this.state, p = want === undefined ? !s.playing : want;
+    if (!s.np && !this.spLive()) return;
+    this.setState({ playing: p });
+    if (this.spLive()) this.spCmd('PUT', p ? '/me/player/play' : '/me/player/pause');
+  }
   playTrack(i) {
+    if (this.spLive()) { const s = this.state; this.spPlayDisc(s.pd.tab, s.pd.i, i); return; }
     const t = this.tracks()[i];
     this.pos = 0; this.dur = t.d;
     this.setState({ ti: i, np: { title: t.t, artist: t.a, src: 'spotify' }, playing: true });
   }
   nextTrack() {
+    if (this.spLive()) { this.spCmd('POST', '/me/player/next'); return; }
     const n = this.tracks().length, s = this.state;
     if (s.repeat) { this.pos = 0; this.forceUpdate(); return; }
     this.playTrack(s.shuffle ? (s.ti + 1 + Math.floor(Math.random() * (n - 1))) % n : (s.ti + 1) % n);
   }
   prevTrack() {
+    if (this.spLive()) { this.spCmd('POST', '/me/player/previous'); return; }
     if (this.pos > 3) { this.pos = 0; this.forceUpdate(); return; }
     const n = this.tracks().length;
     this.playTrack((this.state.ti + n - 1) % n);
@@ -1158,9 +1376,648 @@ class Component extends DCLogic {
     const c = el.getBoundingClientRect();
     this.origin = { x: Math.round((c.left + c.width / 2 - rr.left) / sc), y: Math.round((c.top + c.height / 2 - rr.top) / sc) };
   }
-  openFull(id) { this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
+  // ------------------------------------------------------------ TV app host
+  // window.AiwaHost exists only inside the TV app. In the design preview it is
+  // missing and everything below falls back to the design's own screens.
+  host() { return typeof window !== 'undefined' && window.AiwaHost ? window.AiwaHost : null; }
+  // Wi-Fi, sleep timer, weather, USB drives and voice search from the TV.
+  // Java calls the window.* functions below when something changes.
+  hostInit() {
+    const h = this.host();
+    if (!h || !h.wifiState) return;
+    this.updRead();
+    window.updateChanged = () => {
+      const was = this.upd ? this.upd.state : '';
+      this.updRead();
+      const u = this.upd;
+      if (u.state === 'failed' && was !== 'failed') this.say(u.error || 'The update didn’t install');
+      else if ((u.state === 'ready' || u.state === 'needs-permission') && this.lsGet('updSaid') !== u.available) { this.lsSet('updSaid', u.available); this.say('Update ' + u.available + ' ready: Settings → Apps → TV Home to install'); }
+      this.forceUpdate();
+    };
+    this.pinsRead();
+    window.pinsChanged = () => { this.pinsRead(); this.forceUpdate(); };
+    window.wifiChanged = () => { this.wifiRead(); this.forceUpdate(); };
+    window.wifiResult = (code, ssid) => {
+      const m = { ok: 'Connected to ' + ssid, password: 'Couldn’t join ' + ssid + ': check the password', failed: 'Couldn’t join ' + ssid,
+        settings: 'Android didn’t let TV Home join ' + ssid + ', so the TV’s Wi-Fi settings opened' };
+      this.wifiRead(); this.say(m[code] || m.failed);
+    };
+    window.voiceState = (st) => this.say(st === 'listening' ? 'Listening…' : 'Thinking…');
+    window.voiceResult = (text, err) => {
+      if (text) { this.pending = 'search-input'; this.setState({ q: text, scope: 'all', focus: 'search-input', toast: '' }); return; }
+      const m = { none: 'This TV has no voice service that TV Home can use', mic: 'Voice search needs the microphone: allow it for TV Home', nomatch: 'Didn’t catch that. Try again', error: 'Voice search didn’t work. Try again' };
+      if (m[err]) this.say(m[err]); else this.setState({ toast: '' });
+    };
+    window.weatherChanged = () => { this.wxRead(); this.forceUpdate(); };
+    window.usbChanged = () => { const was = this.usb ? this.usb.drives.length : 0; this.usbRead(); const n = this.usb ? this.usb.drives.length : 0; if (n > was) this.say('USB drive ' + this.usb.drives[n - 1] + ' plugged in'); else if (n < was) this.say('USB drive removed'); else this.forceUpdate(); };
+    // Back from another app or the Home button: count it as a press, so the idle screen doesn't greet you.
+    window.launcherHome = () => { this.lastAct = Date.now(); this.wake(); };
+    window.hostResume = () => { this.lastAct = Date.now(); this.wake(); this.wifiRead(); this.usbRead(); this.wxRead(); this.sleepFromHost(); this.forceUpdate(); };
+    this.wifiRead(); this.usbRead(); this.wxRead(); this.sleepFromHost();
+  }
+  wifiIsCur(w, i) { return this.host() && this.wifi ? !!w.cur : i === this.state.quick.wifi; }
+  wxRead() { const h = this.host(); if (!h || !h.weather) return; try { const t = h.weather(); this.wx = t ? JSON.parse(t) : this.wx || null; } catch (e) { /* keep the last reading */ } }
+  usbRead() { const h = this.host(); if (!h || !h.usbInfo) return; try { this.usb = JSON.parse(h.usbInfo()); } catch (e) { this.usb = { drives: [] }; } }
+  usbSub() {
+    if (!this.host() || !this.usb) return '3 files';
+    const d = this.usb.drives;
+    return d.length === 0 ? 'No drive' : d.length === 1 ? d[0] : d.length + ' drives';
+  }
+  // The sleep timer runs on the TV (it keeps going when another app is open).
+  sleepFromHost() {
+    const left = Number(this.host().sleepLeft()) || 0;
+    const v = left > 60 ? 3 : left > 30 ? 2 : left > 0 ? 1 : 0;
+    this.hostSleep = v;
+    if (v !== this.state.quick.sleep) { const q = Object.assign({}, this.state.quick); q.sleep = v; this.setState({ quick: q, mode: v === 0 && this.state.mode === 'm-sleep' ? null : this.state.mode }); }
+  }
+  sleepToHost() {
+    const v = this.state.quick.sleep, min = [0, 30, 60, 90][v] || 0;
+    this.hostSleep = v;
+    const helper = this.host().sleepSet(min);
+    if (min && !helper) setTimeout(() => this.say('Timer set. To turn the TV fully off it needs “TV Home: keep as home screen” on in Accessibility settings'), 0);
+  }
+  quickValue(d, cur) {
+    const h = this.host();
+    if (h && d.key === 'picture') return 'TV menu';
+    if (h && d.key === 'sleep' && cur > 0 && h.sleepLeft) { const left = Number(h.sleepLeft()); if (left > 0) return left + ' min left'; }
+    return d.values[cur];
+  }
+  // ------------------------------------------------------------ Spotify (TV app only)
+  // With the owner's Spotify account connected (AiwaHost.spotifyState() is
+  // 'signed_in'), the music screen shows their real albums, playlists and
+  // recently played, what is playing now, and plays on the TV through the
+  // Spotify Web API. In the design preview none of this runs.
+  spInit() {
+    const h = this.host();
+    if (!h || !h.spotifyState) return;
+    this.sp = { state: h.spotifyState(), n: 0, cbs: {}, shelves: null, failed: false, queue: [], img: null, npDisc: null, polling: false, lastPoll: 0, seen: null, moved: 0, hits: {}, hitT: null, liked: {}, me: null, found: null, findT: null, hist: [], cur: null, played: [], added: {}, ctxDisc: null };
+    window.spotifyResult = (id, st, body) => {
+      const cb = this.sp.cbs[id]; delete this.sp.cbs[id];
+      if (!cb) return; // already given up on (see spWait)
+      let j = null; try { j = body ? JSON.parse(body) : null; } catch (e) { j = null; }
+      if (cb) cb({ st: st, j: j });
+    };
+    this.lyrN = 0; this.lyrCbs = {};
+    window.lyricsResult = (id, st, body) => {
+      const cb = this.lyrCbs[id]; delete this.lyrCbs[id];
+      let j = null; try { j = body ? JSON.parse(body) : null; } catch (e) { j = null; }
+      if (cb) cb(st, j);
+    };
+    window.spotifyChanged = () => {
+      const was = this.sp.state;
+      this.sp.state = h.spotifyState();
+      if (this.sp.state !== 'signed_in') { this.sp.shelves = null; this.forceUpdate(); return; }
+      if (was !== 'signed_in' || !this.sp.shelves || this.sp.failed) this.spLoad();
+      this.spPoll();
+    };
+    if (this.sp.state === 'signed_in') { this.spLoad(); this.spPoll(); }
+  }
+  spLive() { return !!(this.sp && this.sp.state === 'signed_in'); }
+  spApi(method, path, body) {
+    return new Promise((res) => { const id = this.spWait(res, 30000); this.host().spotifyApi(id, method, path, body ? JSON.stringify(body) : ''); });
+  }
+  // A new call id whose answer goes to res. If no answer comes within ms, res
+  // gets status 0 instead, so a lost answer can never leave the music screen
+  // stuck on "Loading…" (spLoad and spPoll wait for every answer).
+  spWait(res, ms) {
+    const id = ++this.sp.n;
+    const t = setTimeout(() => { if (this.sp.cbs[id]) { delete this.sp.cbs[id]; res({ st: 0, j: null }); } }, ms);
+    this.sp.cbs[id] = (r) => { clearTimeout(t); res(r); };
+    return id;
+  }
+  spCmd(method, path) {
+    return this.spApi(method, path).then((r) => { this.spProblem(r); setTimeout(() => this.spPoll(), 500); return r; });
+  }
+  spProblem(r) {
+    if (r.st >= 200 && r.st < 300) return false;
+    const msg = r.j && r.j.error && (r.j.error.message || r.j.error);
+    if (r.st === 0) this.say('Can’t reach Spotify. Check the internet connection');
+    else if (r.st === 403) this.say(/premium/i.test(String(msg)) ? 'Spotify Premium is needed to control playback' : 'Spotify refused that: ' + msg);
+    else if (r.st === 404) this.say('Spotify on the TV isn’t ready. Open it, sign in with the same account, then try again');
+    else if (r.st === 429) this.say('Spotify asked to slow down. Try again in a minute');
+    else this.say('Spotify: ' + (msg || ('error ' + r.st)));
+    return true;
+  }
+  spColors(key) {
+    const P = [['#E7B07A', '#8C4A2F', '#2A1A14', '#F6D6A8'], ['#F2B88C', '#E0607E', '#5E2A4A', '#FFD9A8'], ['#66B77A', '#1F4A3A', '#D9C85A', '#0F2A24'], ['#F25C3C', '#8E1E3C', '#1E1B4B', '#F2B14C'],
+      ['#6EA8FF', '#2B3F8A', '#C8A2E8', '#1A1F3A'], ['#7B6CF6', '#2E1F7A', '#E8A4F0', '#140F33'], ['#2B4C6F', '#0E1B2C', '#E8B97A', '#08111C'], ['#F2A541', '#C2452D', '#2A1A40', '#FFE0A3']];
+    let h = 0; const k = String(key || '');
+    for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0;
+    return P[Math.abs(h) % P.length];
+  }
+  spImg(imgs) {
+    if (!imgs || !imgs.length) return null;
+    const ok = imgs.filter((x) => !x.width || x.width <= 640);
+    return (ok[0] || imgs[0]).url;
+  }
+  spArtists(a) { return (a || []).map((x) => x.name).join(', '); }
+  spTrack(t) { return t ? [t.name, Math.round((t.duration_ms || 0) / 1000), this.spArtists(t.artists), t.uri] : null; }
+  spMins(tr) { const sec = tr.reduce((a, x) => a + x[1], 0); return sec >= 3600 ? Math.floor(sec / 3600) + ' h ' + Math.round((sec % 3600) / 60) + ' min' : Math.round(sec / 60) + ' min'; }
+  spAlbum(al, kind) {
+    const year = String(al.release_date || '').slice(0, 4);
+    const tr = al.tracks && al.tracks.items ? al.tracks.items.map((t) => this.spTrack(t)).filter(Boolean) : [];
+    const artist = this.spArtists(al.artists);
+    return {
+      id: al.id, uri: al.uri, title: al.name, artist: artist, year: year || ' ', img: this.spImg(al.images), c: this.spColors(al.id), ink: '#FFFFFF',
+      kind: kind || ('ALBUM · ' + year), sub: artist.toUpperCase(), tracks: tr, loaded: tr.length > 0 && tr.length >= (al.total_tracks || tr.length), href: '/albums/' + al.id + '/tracks?limit=50',
+      rows: [['Artist', artist], ['Released', year || '—'], ['Tracks', (al.total_tracks || tr.length) + ' songs' + (tr.length ? ' · ' + this.spMins(tr) : '')]]
+    };
+  }
+  spPlaylist(pl) {
+    const n = (pl.items && pl.items.total) || (pl.tracks && pl.tracks.total) || 0;
+    const by = (pl.owner && pl.owner.display_name) || 'Spotify';
+    return {
+      id: pl.id, uri: pl.uri, title: pl.name, artist: by, img: this.spImg(pl.images), c: this.spColors(pl.id), ink: '#FFFFFF',
+      kind: 'PLAYLIST', sub: n + ' SONGS', tracks: [], loaded: false, href: '/playlists/' + pl.id + '/items?limit=50',
+      rows: [['Made by', by], ['Songs', String(n)], ['Length', '…']]
+    };
+  }
+  spNone(title, kind, why) {
+    return { none: true, title: title, artist: 'Spotify', kind: kind, sub: '', c: this.spColors(title), ink: '#FFFFFF', tracks: [], loaded: true, rows: [['Spotify', why]] };
+  }
+  spLoad() {
+    if (!this.spLive() || this.sp.loading) return;
+    this.sp.loading = true; this.sp.failed = false; this.sp.lastLoad = Date.now();
+    if (!this.sp.shelves) this.forceUpdate();
+    Promise.all([
+      this.spApi('GET', '/me/albums?limit=20'),
+      this.spApi('GET', '/me/playlists?limit=20'),
+      this.spApi('GET', '/me/tracks?limit=50'),
+      this.spApi('GET', '/me/player/recently-played?limit=50')
+    ]).then((r) => {
+      this.sp.loading = false;
+      if (r.every((x) => x.st !== 200)) { this.sp.failed = true; this.spProblem(r[0]); this.forceUpdate(); return; }
+      const ok = (x) => x.st === 200 && x.j ? x.j.items || [] : [];
+      const albums = ok(r[0]).map((x) => this.spAlbum(x.album)).filter((d) => d.id);
+      const playlists = ok(r[1]).filter(Boolean).map((x) => this.spPlaylist(x));
+      const liked = ok(r[2]).map((x) => this.spTrack(x.track)).filter(Boolean);
+      if (liked.length) playlists.unshift({ id: 'liked', uri: null, title: 'Liked Songs', artist: 'You', img: null, c: ['#7B6CF6', '#2E1F7A', '#E8A4F0', '#140F33'], ink: '#FFFFFF',
+        kind: 'PLAYLIST', sub: ((r[2].j && r[2].j.total) || liked.length) + ' SONGS', tracks: liked, loaded: true,
+        rows: [['Made by', 'You'], ['Songs', String((r[2].j && r[2].j.total) || liked.length)], ['Latest', liked[0][0]]] });
+      const recent = this.spRecentDiscs(ok(r[3]));
+      const before = this.spPrevList().length;
+      this.sp.played = this.spPlayedTracks(ok(r[3]));
+      const first = !this.sp.shelves;
+      this.sp.shelves = { albums: albums, playlists: playlists, recent: recent };
+      if (!first) this.spKeepNow(before);
+      if (first) this.setState({ di: { albums: 0, playlists: 0, recent: 0, now: this.spPrevList().length }, mtab: this.sp.cur ? 'now' : (albums.length ? 'albums' : (playlists.length ? 'playlists' : 'recent')) });
+      this.spMatch();
+      this.forceUpdate();
+    });
+  }
+  // ---- Lyrics: LRCLIB through the TV app; synced rows follow the song.
+  spLyrics() {
+    const sp = this.sp, h = this.host();
+    if (!this.state.muLyrics || !sp.cur || !h || !h.lyrics) return;
+    if (sp.lyr && sp.lyr.uri === sp.cur.uri) return;
+    const cur = sp.cur, id = ++this.lyrN;
+    sp.lyr = { uri: cur.uri, status: 'loading', lines: [], plain: '' };
+    this.lyrCbs[id] = (st, j) => {
+      if (!sp.lyr || sp.lyr.uri !== cur.uri) return;
+      if (st === 200 && j && (j.syncedLyrics || j.plainLyrics)) {
+        const lines = [];
+        String(j.syncedLyrics || '').split('\n').forEach((row) => {
+          const m = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/.exec(row.trim());
+          if (m) lines.push({ t: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text: m[3] || '♪' });
+        });
+        sp.lyr = { uri: cur.uri, status: lines.length ? 'synced' : (j.instrumental ? 'none' : 'plain'), lines: lines, plain: j.plainLyrics || '' };
+      } else sp.lyr = { uri: cur.uri, status: st === 0 ? 'offline' : 'none', lines: [], plain: '' };
+      this.forceUpdate();
+    };
+    h.lyrics(id, cur.name, String(cur.artist || '').split(', ')[0], cur.album || '', cur.dur || 0);
+    this.forceUpdate();
+  }
+  lyricRows() {
+    const sp = this.sp, L = sp && sp.lyr;
+    if (!L || !sp.cur || L.uri !== sp.cur.uri || L.status === 'loading') return { note: 'Finding the words…', rows: [] };
+    if (L.status === 'offline') return { note: 'Can’t reach the lyrics service', rows: [] };
+    if (L.status === 'none') return { note: 'No lyrics for this song', rows: [] };
+    if (L.status === 'plain') return { note: 'Words only (not timed)', rows: L.plain.split('\n').filter((x) => x.trim()).slice(0, 7).map((x) => ({ text: x, cls: 'lyr' })) };
+    let at = -1;
+    L.lines.forEach((r, i) => { if (r.t <= this.pos + 0.4) at = i; });
+    const rows = [];
+    for (let i = at - 2; i <= at + 4; i++) {
+      if (i < 0 || i >= L.lines.length) { rows.push({ text: ' ', cls: 'lyr' }); continue; }
+      rows.push({ text: L.lines[i].text, cls: 'lyr' + (i === at ? ' lnow' : (i < at ? ' past' : '')) });
+    }
+    return { note: '', rows: rows };
+  }
+  // ---- Play next: a song, or the first 20 songs of an album or playlist.
+  spQueueAdd(d) {
+    if (!this.spLive() || !d || d.none || d.isNow || d.isGroup) return;
+    const go = () => {
+      const uris = d.tracks.map((x) => x[3]).filter(Boolean).slice(0, 20);
+      if (!uris.length) { this.say('Nothing to add from ' + d.title); return; }
+      uris.forEach((u) => { this.sp.added[u] = 1; });
+      let p = Promise.resolve({ st: 204 });
+      uris.forEach((u) => { p = p.then((r) => (r && r.st >= 300 ? r : this.spApi('POST', '/me/player/queue?uri=' + encodeURIComponent(u)))); });
+      p.then((r) => { if (!this.spProblem(r)) { this.say(uris.length === 1 ? 'Playing next: ' + d.tracks[0][0] : 'Added ' + uris.length + ' songs from ' + d.title + ' to the queue'); setTimeout(() => this.spQueue(), 600); } });
+    };
+    if (d.tracks.length || !d.href) { go(); return; }
+    this.say('Getting the songs…');
+    this.spApi('GET', d.href).then((r) => {
+      if (r.st === 200 && r.j) d.tracks = (r.j.items || []).map((x) => this.spTrack(x.item || x.track || x)).filter((t) => t && t[3]);
+      go();
+    });
+  }
+  // ---- Speakers: move the music to another Spotify Connect device.
+  spSpeakers() {
+    if (!this.spLive()) return;
+    if (this.state.pick) { this.spClosePick(); return; }
+    this.setState({ pick: 'loading', pickTitle: 'FINDING SPEAKERS…' });
+    this.spApi('GET', '/me/player/devices').then((r) => {
+      if (this.spProblem(r)) { this.setState({ pick: null }); return; }
+      const ds = ((r.j && r.j.devices) || []).filter((x) => x && x.id && !x.is_restricted);
+      if (!ds.length) { this.say('No speakers found. Open Spotify on the phone or speaker first'); this.setState({ pick: null }); return; }
+      this.pending = 'mu-pick-0';
+      this.setState({ pickTitle: 'PLAY ON', pick: ds.slice(0, 9).map((x) => ({ id: x.id, name: x.name, img: null, sub: (x.is_active ? 'Playing here · ' : '') + String(x.type || '').toLowerCase(),
+        run: () => { this.spClosePick(); this.spApi('PUT', '/me/player', { device_ids: [x.id], play: true }).then((q) => { if (!this.spProblem(q)) { this.say('Playing on ' + x.name); setTimeout(() => this.spPoll(), 1200); } }); } })) });
+    });
+  }
+  muSleepNext() {
+    const o = ['off', 15, 30, 60, 'song'], v = o[(o.indexOf(this.state.muSleep) + 1) % o.length];
+    this.muSleepAt = typeof v === 'number' ? Date.now() + v * 60000 : 0;
+    this.setState({ muSleep: v });
+    this.say(v === 'off' ? 'Music sleep timer off' : v === 'song' ? 'Music stops at the end of this song' : 'Music stops in ' + v + ' min');
+  }
+  // Songs from Spotify's recently played (newest first) as plain tracks.
+  spPlayedTracks(items) {
+    return items.map((x) => x.track).filter((t) => t && t.uri).map((t) => ({ name: t.name, artist: this.spArtists(t.artists), uri: t.uri, dur: Math.round((t.duration_ms || 0) / 1000), img: t.album && this.spImg(t.album.images), album: (t.album && t.album.name) || '' }));
+  }
+  // What the Playing line shows before the current song, oldest first: this
+  // session's songs and Spotify's recently played, each song once.
+  spPrevList() {
+    const sp = this.sp, seen = {}, out = [];
+    if (sp.cur) seen[sp.cur.uri] = 1;
+    sp.hist.slice().reverse().concat(sp.played).forEach((t) => { if (!seen[t.uri] && out.length < 40) { seen[t.uri] = 1; out.push(t); } });
+    return out.reverse();
+  }
+  // The Playing line grew or shrank in front: keep the current song picked if it was.
+  spKeepNow(before) {
+    const s = this.state, n = this.spPrevList().length;
+    if (s.mtab === 'now' && (s.di.now === undefined || s.di.now === before) && n !== before) this.setState({ di: Object.assign({}, s.di, { now: n }) });
+  }
+  spRecentDiscs(items) {
+    const seen = {}, recent = [], today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
+    items.forEach((x) => {
+      const al = x.track && x.track.album;
+      if (!al || seen[al.id] || recent.length >= 15) return;
+      seen[al.id] = 1;
+      const day = new Date(x.played_at).toDateString();
+      recent.push(this.spAlbum(al, 'PLAYED ' + (day === today ? 'TODAY' : day === yest ? 'YESTERDAY' : 'RECENTLY') + ' · ALBUM'));
+    });
+    return recent;
+  }
+  // A new song started: Spotify adds the last one to recently played, so
+  // fetch that shelf again a little later (keeping the owner's place in it).
+  spRecentSoon() {
+    clearTimeout(this.sp.recentT);
+    this.sp.recentT = setTimeout(() => {
+      this.spApi('GET', '/me/player/recently-played?limit=50').then((r) => {
+        if (r.st !== 200 || !r.j || !this.sp.shelves) return;
+        const old = this.sp.shelves.recent, s = this.state, cur = old[(s.di && s.di.recent) || 0];
+        const keep = {}; old.forEach((d) => { if (d && d.id) keep[d.id] = d; });
+        const recent = this.spRecentDiscs(r.j.items || []).map((d) => keep[d.id] || d);
+        const before = this.spPrevList().length;
+        this.sp.played = this.spPlayedTracks(r.j.items || []);
+        this.spKeepNow(before);
+        this.sp.shelves.recent = recent;
+        if (cur) { const k = recent.findIndex((d) => d.id === cur.id); this.setState({ di: Object.assign({}, s.di, { recent: k < 0 ? 0 : k }) }); }
+        this.spMatch();
+        this.forceUpdate();
+      });
+    }, 4000);
+  }
+  // What comes after the current song on the Playing line. Songs the owner
+  // queued stay as single covers; the rest of the album or playlist that is
+  // playing folds into one cover, which OK opens into its songs.
+  spCtxInfo() {
+    const sp = this.sp, c = sp.ctx || '';
+    if (!c) return null;
+    const d = sp.ctxDisc;
+    if (c.indexOf(':album:') > 0) return { kind: 'ALBUM', title: (d && d.title) || (sp.cur && sp.cur.album) || 'This album', img: (d && d.img) || (sp.cur && sp.cur.img) };
+    if (c.indexOf(':playlist:') > 0) return { kind: 'PLAYLIST', title: (d && d.title) || 'This playlist', img: d && d.img };
+    if (c.indexOf(':collection') > 0) return { kind: 'PLAYLIST', title: 'Liked Songs', img: d && d.img };
+    if (c.indexOf(':artist:') > 0) return { kind: 'ARTIST', title: (d && d.title) || (sp.cur && sp.cur.artist) || 'This artist', img: d && d.img };
+    return { kind: 'MIX', title: (d && d.title) || 'This mix', img: d && d.img };
+  }
+  spNextCards(song) {
+    const sp = this.sp, g = this.spCtxInfo(), q = sp.queue.map((t, k) => ({ t: t, k: k }));
+    if (!g) return q.map((x) => song(x.t, 'UP NEXT', { skip: x.k + 1 }));
+    const mine = q.filter((x) => sp.added[x.t.uri]), rest = q.filter((x) => !sp.added[x.t.uri]);
+    const out = mine.map((x) => song(x.t, 'UP NEXT', { skip: x.k + 1 }));
+    if (!rest.length) return out;
+    const n = rest.length;
+    const len = rest.reduce((a, x) => a + (x.t.dur || 0), 0);
+    out.push({ id: 'grp:' + sp.ctx, isGroup: true, grpN: n, uri: null, title: g.title, artist: n + ' more song' + (n === 1 ? '' : 's') + ' · OK opens',
+      img: g.img || rest[0].t.img, c: this.spColors(sp.ctx), ink: '#FFFFFF', kind: 'NEXT FROM ' + g.kind, sub: n + ' SONGS',
+      tracks: rest.map((x) => [x.t.name, x.t.dur || 0, x.t.artist, x.t.uri]), skips: rest.map((x) => x.k + 1), imgs: rest.map((x) => x.t.img), loaded: true,
+      rows: [['Next', 'Next up: ' + rest[0].t.name], ['Songs', n + ' songs'], ['Length', Math.round(len / 60) + ' min']] });
+    return out;
+  }
+  spShelf(tab) {
+    const sp = this.sp;
+    if (tab === 'now') {
+      if (!sp.cur) return [sp.npDisc || this.spNone('Nothing playing', 'SPOTIFY', 'Pick something in Albums, Playlists or Search')];
+      const mmss = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
+      const song = (t, kind, extra) => Object.assign({ id: 'song:' + kind + ':' + t.uri, uri: null, title: t.name, artist: t.artist, img: t.img, c: this.spColors(t.uri), ink: '#FFFFFF',
+        kind: kind, sub: String(t.artist || '').toUpperCase(), tracks: [[t.name, t.dur || 0, t.artist, t.uri]], loaded: true,
+        rows: [['Artist', t.artist || '—'], ['Album', t.album || '—'], ['Length', mmss(t.dur || 0)]] }, extra);
+      return this.spPrevList().map((t) => song(t, 'PLAYED', { playBody: { uris: [t.uri] } }))
+        .concat([song(sp.cur, 'NOW PLAYING', { isNow: true, rows: [['Artist', sp.cur.artist || '—'], ['Album', sp.cur.album || '—'], ['On', (sp.npDisc && sp.npDisc.rows[2][1]) || 'Spotify']] })])
+        .concat(this.spNextCards(song));
+    }
+    if (tab === 'search') {
+      const r = sp.found;
+      if (!r || !r.q) return [this.spNone('Search Spotify', 'SEARCH', 'Type a song, artist, album or playlist')];
+      if (r.busy && !r.list) return [this.spNone('Searching…', 'SEARCH', '“' + r.q + '”')];
+      if (!r.list || !r.list.length) return [this.spNone('Nothing found', 'SEARCH', 'Try other words than “' + r.q + '”')];
+      return r.list;
+    }
+    if (!sp.shelves) return [sp.failed ? this.spNone('Couldn’t load', 'SPOTIFY', 'Press Refresh to try again') : this.spNone('Loading…', 'SPOTIFY', 'Getting your music')];
+    const l = sp.shelves[tab];
+    if (l && l.length) return l;
+    return [this.spNone(tab === 'albums' ? 'No saved albums' : tab === 'playlists' ? 'No playlists' : 'Nothing yet', 'SPOTIFY',
+      tab === 'albums' ? 'Save albums in Spotify to see them here' : tab === 'playlists' ? 'Make or follow playlists in Spotify' : 'Play something to see it here')];
+  }
+  // Fetch a disc's tracks the first time it comes to the front.
+  spNeed(d) {
+    if (!d || d.loaded || d.busy || !d.href) return;
+    d.busy = true;
+    this.spApi('GET', d.href).then((r) => {
+      d.busy = false; d.loaded = true;
+      if (r.st !== 200 || !r.j) return;
+      d.tracks = (r.j.items || []).map((x) => this.spTrack(x.item || x.track || x)).filter((t) => t && t[3]);
+      if (d.kind === 'PLAYLIST') d.rows = [d.rows[0], ['Songs', String(r.j.total || d.tracks.length)], ['Length', this.spMins(d.tracks) + (r.j.total > d.tracks.length ? '+' : '')]];
+      else d.rows[2] = ['Tracks', d.tracks.length + ' songs · ' + this.spMins(d.tracks)];
+      this.spMatch();
+      this.forceUpdate();
+    });
+  }
+  spPlayDisc(tab, i, k) {
+    const d = this.shelf(tab)[i];
+    if (!d || d.none) { this.spLoad(); return; }
+    if (d.isNow) { this.togglePlay(); return; }
+    if (d.skip) { this.spSkip(d.skip); return; }
+    const t = d.tracks[k];
+    let body;
+    if (d.playBody) body = d.playBody;
+    else if (d.type === 'artist') body = { context_uri: d.uri };
+    else if (d.uri) body = { context_uri: d.uri, offset: { position: k } };
+    else if (d.tracks.length) body = { uris: d.tracks.map((x) => x[3]).filter(Boolean), offset: { position: k } };
+    else return;
+    if (t) { this.pos = 0; this.sp.seen = 0; this.dur = Math.max(1, t[1]); }
+    this.setState({ pd: { tab: tab, i: i }, ti: k, np: t ? { title: t[0], artist: t[2] || d.artist, src: 'spotify' } : { title: d.title, artist: d.artist, src: 'spotify' }, playing: true });
+    if (d.img) this.sp.img = d.img;
+    this.spPlay(body);
+  }
+  spPlayUris(uris, t) {
+    if (t) { this.pos = 0; this.sp.seen = 0; this.dur = Math.max(1, Math.round(t.dur || 1)); this.sp.img = t.img || this.sp.img; this.setState({ np: { title: t.name, artist: t.artist, src: 'spotify' }, playing: true, hero: 'spotify' }); }
+    this.spPlay({ uris: uris });
+  }
+  spPlay(body) {
+    const h = this.host();
+    this.say('Starting on Spotify…');
+    new Promise((res) => { const id = this.spWait(res, 90000); h.spotifyPlay(id, JSON.stringify(body)); })
+      .then((r) => { if (r.st === -1) return; // a newer press took over
+        if (this.spProblem(r)) this.setState({ playing: false }); else this.setState({ toast: '' }); setTimeout(() => this.spPoll(), 700); });
+  }
+  spSkip(n) {
+    let p = Promise.resolve();
+    for (let k = 0; k < n; k++) p = p.then(() => this.spApi('POST', '/me/player/next'));
+    p.then((r) => { if (r) this.spProblem(r); setTimeout(() => this.spPoll(), 500); });
+  }
+  spHitsFor(q) {
+    const sp = this.sp, key = q.toLowerCase();
+    if (sp.hits[key]) return sp.hits[key];
+    clearTimeout(sp.hitT);
+    sp.hitT = setTimeout(() => {
+      this.spApi('GET', '/search?type=track&limit=5&q=' + encodeURIComponent(q)).then((r) => {
+        const items = r.st === 200 && r.j && r.j.tracks ? r.j.tracks.items : [];
+        sp.hits[key] = items.filter(Boolean).map((t) => ({ name: t.name, artist: this.spArtists(t.artists), uri: t.uri, dur: (t.duration_ms || 0) / 1000, img: t.album && this.spImg(t.album.images) }));
+        if (this.state.q.trim().toLowerCase() === key) this.forceUpdate();
+      });
+    }, 350);
+    return [];
+  }
+  spPlaySearch(q) {
+    const got = this.sp.hits[q.toLowerCase()];
+    if (got && got.length) { this.spPlayUris([got[0].uri], got[0]); return; }
+    this.spApi('GET', '/search?type=track&limit=5&best_match=true&q=' + encodeURIComponent(q)).then((r) => {
+      if (this.spProblem(r)) return;
+      const b = r.j && r.j.best_match && r.j.best_match.items && r.j.best_match.items[0];
+      const t = (b && b.type === 'track' ? b : null) || (r.j.tracks && r.j.tracks.items[0]);
+      if (!t) { this.say('Spotify found nothing for “' + q + '”'); return; }
+      this.spPlayUris([t.uri], { name: t.name, artist: this.spArtists(t.artists), dur: t.duration_ms / 1000, img: t.album && this.spImg(t.album.images) });
+    });
+  }
+  // Search inside the music screen: songs, artists, albums and playlists as discs.
+  spSearchSoon(q) {
+    clearTimeout(this.sp.findT);
+    this.sp.findT = setTimeout(() => this.spSearch(q), 600);
+  }
+  spSearch(q) {
+    q = String(q || '').trim();
+    const sp = this.sp;
+    clearTimeout(sp.findT);
+    if (sp.found && sp.found.q === q && (sp.found.list || sp.found.busy)) return;
+    const di = Object.assign({}, this.state.di); di.search = 0;
+    if (!q) { sp.found = null; this.setState({ di: di }); return; }
+    const mine = sp.found = { q: q, busy: true, list: null };
+    this.setState({ di: di });
+    this.spApi('GET', '/search?type=track,artist,album,playlist&limit=10&best_match=true&q=' + encodeURIComponent(q)).then((r) => {
+      if (sp.found !== mine) return;
+      mine.busy = false;
+      if (this.spProblem(r)) { mine.list = []; this.forceUpdate(); return; }
+      const j = r.j || {}, out = [], seen = {};
+      const add = (d) => { if (d && d.title && !seen[d.uri || d.id]) { seen[d.uri || d.id] = 1; out.push(d); } };
+      const conv = (x) => !x ? null : x.type === 'track' ? this.spSong(x) : x.type === 'artist' ? this.spArtist(x) : x.type === 'album' ? this.spAlbum(x, 'ALBUM · ' + String(x.release_date || '').slice(0, 4)) : x.type === 'playlist' ? this.spPlaylist(x) : null;
+      ((j.best_match && j.best_match.items) || []).forEach((x) => add(conv(x)));
+      const pick = (k, n) => ((j[k] && j[k].items) || []).filter(Boolean).slice(0, n);
+      pick('tracks', 6).forEach((x) => add(this.spSong(x)));
+      pick('artists', 3).forEach((x) => add(this.spArtist(x)));
+      pick('albums', 4).forEach((x) => add(this.spAlbum(x, 'ALBUM · ' + String(x.release_date || '').slice(0, 4))));
+      pick('playlists', 4).forEach((x) => add(this.spPlaylist(x)));
+      pick('tracks', 10).slice(6).forEach((x) => add(this.spSong(x)));
+      mine.list = out;
+      this.forceUpdate();
+    });
+  }
+  spSong(t) {
+    const al = t.album || {}, artist = this.spArtists(t.artists), len = Math.round((t.duration_ms || 0) / 1000);
+    return {
+      id: t.id, uri: t.uri, title: t.name, artist: artist, img: this.spImg(al.images), c: this.spColors(t.id), ink: '#FFFFFF',
+      kind: 'SONG', sub: artist.toUpperCase(), tracks: [[t.name, len, artist, t.uri]], loaded: true,
+      playBody: al.uri ? { context_uri: al.uri, offset: { uri: t.uri } } : { uris: [t.uri] },
+      rows: [['Artist', artist], ['Album', al.name || '—'], ['Length', Math.floor(len / 60) + ':' + String(len % 60).padStart(2, '0')]]
+    };
+  }
+  spArtist(a) {
+    const g = (a.genres || []).slice(0, 2).join(', ');
+    return {
+      id: a.id, uri: a.uri, type: 'artist', title: a.name, artist: a.name, img: this.spImg(a.images), c: this.spColors(a.id), ink: '#FFFFFF',
+      kind: 'ARTIST', sub: 'ARTIST', tracks: [], loaded: false, href: '/artists/' + a.id + '/albums?include_groups=album,single&limit=10',
+      rows: [['Plays', 'Their music, mixed'], ['Style', g || '—'], ['Albums', 'Flip the disc to see them']]
+    };
+  }
+  // ♥: save the playing song to Liked Songs, or take it out again.
+  spLikeCheck(uri) {
+    if (!uri || this.sp.liked[uri] !== undefined || uri.indexOf('spotify:track:') !== 0) return;
+    this.spApi('GET', '/me/library/contains?uris=' + encodeURIComponent(uri)).then((r) => {
+      if (r.st === 200 && Array.isArray(r.j)) { this.sp.liked[uri] = !!r.j[0]; this.forceUpdate(); }
+    });
+  }
+  spLike() {
+    const uri = this.sp.npUri;
+    if (!uri) return;
+    const on = !this.sp.liked[uri];
+    this.sp.liked[uri] = on; this.forceUpdate();
+    this.spApi(on ? 'PUT' : 'DELETE', '/me/library?uris=' + encodeURIComponent(uri)).then((r) => {
+      if (r.st === 403 && /scope/i.test(JSON.stringify(r.j))) { this.sp.liked[uri] = !on; this.spReauth(); return; }
+      if (this.spProblem(r)) { this.sp.liked[uri] = !on; this.forceUpdate(); return; }
+      this.say(on ? 'Saved to Liked Songs' : 'Removed from Liked Songs');
+      const lk = this.sp.shelves && this.sp.shelves.playlists.find((d) => d.id === 'liked');
+      if (lk && on && this.state.np) lk.tracks.unshift([this.state.np.title, this.dur, this.state.np.artist, uri]);
+      if (lk && !on) lk.tracks = lk.tracks.filter((t) => t[3] !== uri);
+    });
+  }
+  // +: add the playing song to one of the owner's playlists.
+  spOpenPick() {
+    const sp = this.sp;
+    if (!sp.npUri) return;
+    if (this.state.pick) { this.spClosePick(); return; }
+    this.setState({ pick: 'loading', pickTitle: null });
+    const me = sp.me ? Promise.resolve(sp.me) : this.spApi('GET', '/me').then((r) => { sp.me = r.st === 200 && r.j ? r.j.id : null; return sp.me; });
+    me.then((id) => this.spApi('GET', '/me/playlists?limit=50').then((r) => {
+      if (this.spProblem(r)) { this.setState({ pick: null }); return; }
+      const mine = ((r.j && r.j.items) || []).filter((p) => p && (p.collaborative || (p.owner && p.owner.id === id)));
+      if (!mine.length) { this.say('You have no playlists of your own to add to'); this.setState({ pick: null }); return; }
+      this.pending = 'mu-pick-0';
+      this.setState({ pick: mine.slice(0, 9).map((p) => ({ id: p.id, name: p.name, img: this.spImg(p.images), sub: (((p.items || p.tracks || {}).total) || 0) + ' songs' })) });
+    }));
+  }
+  spClosePick() { this.pending = this.state.pickTitle ? 'mu-speaker' : 'mu-add'; this.setState({ pick: null, pickTitle: null }); }
+  spAddTo(p) {
+    const uri = this.sp.npUri, title = this.state.np ? this.state.np.title : 'Song';
+    this.spClosePick();
+    this.spApi('POST', '/playlists/' + p.id + '/items', { uris: [uri] }).then((r) => {
+      if (r.st === 403 && /scope/i.test(JSON.stringify(r.j))) { this.spReauth(); return; }
+      if (!this.spProblem(r)) this.say('Added “' + title + '” to ' + p.name);
+      const d = this.sp.shelves && this.sp.shelves.playlists.find((x) => x.id === p.id);
+      if (d) { d.loaded = false; d.tracks = []; }
+    });
+  }
+  // The account was connected before TV Home asked for this permission.
+  spReauth() { this.say('Sign in to Spotify again to allow this'); this.host().spotifyLogin(); }
+  // Which disc on the shelves is playing now, so it spins and its tracks line up.
+  spMatch() {
+    const sp = this.sp, ctx = sp.ctx, uri = sp.npUri;
+    if (!sp.shelves || !uri) return;
+    let found = null;
+    ['playlists', 'albums', 'recent'].some((tab) => sp.shelves[tab].some((d, i) => {
+      const hit = ctx ? d.uri === ctx : (d.id === 'liked' && d.tracks.some((t) => t[3] === uri));
+      if (hit) found = { tab: tab, i: i, d: d };
+      return hit;
+    }));
+    if (!found && sp.npAlbum) ['albums', 'recent'].some((tab) => sp.shelves[tab].some((d, i) => { if (d.id === sp.npAlbum) found = { tab: tab, i: i, d: d }; return !!found; }));
+    sp.ctxDisc = found && ctx && found.d.uri === ctx ? found.d : null;
+    const s = this.state;
+    if (found) {
+      const ti = Math.max(0, found.d.tracks.findIndex((t) => t[3] === uri));
+      if (s.pd.tab !== found.tab || s.pd.i !== found.i || s.ti !== ti) this.setState({ pd: { tab: found.tab, i: found.i }, ti: ti });
+    } else { const ci = this.spPrevList().length; if (s.pd.tab !== 'now' || s.pd.i !== ci) this.setState({ pd: { tab: 'now', i: ci }, ti: 0 }); }
+  }
+  spPoll() {
+    if (!this.spLive() || this.sp.polling) return;
+    const sp = this.sp;
+    sp.polling = true; sp.lastPoll = Date.now();
+    this.spApi('GET', '/me/player').then((r) => {
+      sp.polling = false;
+      if (r.st === 204 || (r.st === 200 && (!r.j || !r.j.item))) {
+        sp.npUri = null; sp.queue = []; sp.cur = null;
+        if (this.state.np) this.setState({ np: null, playing: false });
+        return;
+      }
+      if (r.st !== 200 || !r.j) return;
+      const it = r.j.item, artist = it.type === 'episode' ? (it.show && it.show.name) || 'Podcast' : this.spArtists(it.artists);
+      const al = it.album || {};
+      const changed = sp.npUri !== it.uri;
+      if (changed && sp.cur) { sp.hist = sp.hist.filter((h) => h.uri !== sp.cur.uri).concat([sp.cur]).slice(-20); }
+      const ctxNow = r.j.context && r.j.context.uri;
+      if (ctxNow !== sp.ctx && this.state.br && this.state.br.tab === 'now') this.setState({ br: null });
+      sp.npUri = it.uri; sp.ctx = ctxNow; sp.npAlbum = al.id;
+      sp.img = this.spImg(al.images || it.images) || sp.img;
+      sp.npDisc = { id: al.id || it.id, uri: sp.ctx || null, title: al.name || it.name, artist: artist, img: sp.img, c: this.spColors(al.id || it.id), ink: '#FFFFFF',
+        kind: 'NOW PLAYING', sub: artist.toUpperCase(), tracks: [[it.name, Math.round(it.duration_ms / 1000), artist, it.uri]], loaded: true,
+        rows: [['Song', it.name], ['Artist', artist], ['On', (r.j.device && r.j.device.name) || 'Spotify']] };
+      this.pos = Math.round((r.j.progress_ms || 0) / 1000); sp.seen = this.pos;
+      this.dur = Math.max(1, Math.round(it.duration_ms / 1000));
+      sp.cur = { name: it.name, artist: artist, uri: it.uri, dur: this.dur, img: this.spImg(al.images || it.images), album: al.name || '' };
+      if (changed && this.state.mtab === 'now') this.setState({ di: Object.assign({}, this.state.di, { now: this.spPrevList().length }), flipped: null });
+      this.setState({ np: { title: it.name, artist: artist, src: 'spotify' }, playing: !!r.j.is_playing, shuffle: !!r.j.shuffle_state, repeat: r.j.repeat_state !== 'off' });
+      this.spMatch();
+      if (changed || this.state.music) this.spQueue();
+      if (changed) this.spRecentSoon();
+      this.spLyrics();
+      this.spLikeCheck(it.uri);
+    });
+  }
+  spQueue() {
+    this.spApi('GET', '/me/player/queue').then((r) => {
+      if (r.st !== 200 || !r.j) return;
+      this.sp.queue = (r.j.queue || []).slice(0, 20).filter((t) => t && t.uri).map((t) => ({ name: t.name, artist: this.spArtists(t.artists) || (t.show && t.show.name) || '', uri: t.uri, dur: Math.round((t.duration_ms || 0) / 1000), img: t.album && this.spImg(t.album.images), album: (t.album && t.album.name) || (t.show && t.show.name) || '' }));
+      if (this.state.music) this.forceUpdate();
+    });
+  }
+  // Once a second: move the song along, send a seek when the owner scrubbed,
+  // and ask Spotify what's playing every few seconds.
+  spTick() {
+    const sp = this.sp, s = this.state;
+    let dirty = false;
+    if (sp.seen !== null && this.pos !== sp.seen) {
+      if (sp.moved === this.pos) { sp.seen = this.pos; sp.moved = -1; this.spCmd('PUT', '/me/player/seek?position_ms=' + this.pos * 1000); }
+      else { sp.moved = this.pos; return false; }
+    }
+    if (s.playing && s.np) {
+      this.pos = Math.min(this.dur, this.pos + 1); sp.seen = this.pos; dirty = true;
+      if (this.pos >= this.dur) sp.lastPoll = 0;
+    }
+    // Music sleep timer: a set time, or the end of this song.
+    if (s.muSleep !== 'off' && s.playing && ((typeof s.muSleep === 'number' && Date.now() >= this.muSleepAt) || (s.muSleep === 'song' && this.pos >= this.dur - 1))) {
+      this.togglePlay(false); this.setState({ muSleep: 'off' }); this.say('Sleep timer: music paused');
+    }
+    // Music screen open but the shelves never came: try again every 20 s.
+    if (s.music && (!sp.shelves || sp.failed) && !sp.loading && Date.now() - (sp.lastLoad || 0) > 20000) this.spLoad();
+    const every = s.music || s.idle ? 4000 : (s.playing ? 8000 : 20000);
+    if (Date.now() - sp.lastPoll > every) this.spPoll();
+    return dirty;
+  }
+  hostOpen(id) {
+    const h = this.host();
+    if (!h) return false;
+    if (id.indexOf('yt:') === 0) { h.youtubeSearch(id.slice(3)); return true; }
+    if (this.allIds().indexOf(id) < 0) return false;
+    const it = this.item(id);
+    if (it.kind === 'app' && id !== 'browser') { if (!h.launch(id)) this.say(it.name + ' isn’t installed on this TV'); return true; }
+    if (it.kind === 'input') { if (!h.showInput(id)) this.say(it.name + ': the TV didn’t find this input'); return true; }
+    if (it.kind === 'media' && h.openMedia) { h.openMedia(id); return true; }
+    return false;
+  }
+  openFull(id) { if (id === 'browser') { this.openWeb(''); return; } const pin = this.pinOf(id); if (pin) { this.openWeb(pin.url); return; } if (this.hostOpen(id)) return; if (id.indexOf('web:') === 0) { this.openWeb(id.slice(4)); return; } this.setOrigin(); this.pending = 'full-back'; this.setState({ full: id, barOpen: false, grab: null, menu: null, closing: null }); }
   closeFull() { this.closeOverlay('full'); }
-  openMusic() { this.setOrigin(); this.pending = 'mu-disc'; this.setState({ music: true, barOpen: false, grab: null, menu: null, closing: null }); }
+  openMusic() {
+    const h = this.host();
+    if (h && this.sp && this.sp.state === 'signed_out') { this.say('Sign in to Spotify once to see your music here'); h.spotifyLogin(); return; }
+    if (h && !this.spLive()) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); return; }
+    let go = {};
+    if (this.spLive()) { this.spPoll(); if (!this.sp.shelves || this.sp.failed) this.spLoad(); if (this.sp.cur) go = { mtab: 'now', di: Object.assign({}, this.state.di, { now: this.spPrevList().length }), flipped: null }; }
+    this.setOrigin(); this.pending = 'mu-disc'; this.setState(Object.assign(go, { music: true, barOpen: false, grab: null, menu: null, closing: null })); }
+  // For the TV app's frame-rate test: the music screen with the design's own sample shelf, playing.
+  openMusicDemo() {
+    this.pos = 40; this.dur = 288;
+    this.setOrigin(); this.pending = 'mu-disc';
+    this.setState({ music: true, np: { title: 'Hypnotized', artist: 'Fleetwood Mac', src: 'spotify' }, playing: true, pd: { tab: 'albums', i: 3 }, ti: 2, barOpen: false, grab: null, menu: null, closing: null });
+  }
   closeOverlay(kind) {
     if (this.state.closing) return;
     this.setState({ closing: kind });
@@ -1176,24 +2033,147 @@ class Component extends DCLogic {
   wake() { if (!this.state.idle || this.state.closing) return; this.lastAct = Date.now(); this.closeOverlay('idle'); }
   onAct(e) {
     this.lastAct = Date.now();
+    if (this.state.muSaver) this.setState({ muSaver: false });
     if (e.type === 'pointerdown' && e.button === 3 && !this.state.idle) { e.preventDefault(); this.goBack(); return; }
     if (!this.state.idle) return;
     if (e.type === 'pointerdown' || (e.pointerType === 'mouse' && Date.now() - this.idleSince > 1500)) this.lkWake();
   }
-  openMenu(key) { this.pending = 'opt-' + key + '-' + this.state.quick[key]; this.setState({ menu: key, barOpen: false, grab: null, wifiAsk: null, wifiPw: '' }); }
+  openMenu(key) {
+    const h = this.host();
+    if (key === 'picture' && h) { this.setState({ menu: null }); h.openSettings('Picture'); return; }
+    if (key === 'wifi' && h && h.wifiState) { this.wifiRead(); h.wifiScan(); this.wifiScanAt = Date.now(); setTimeout(() => this.forceUpdate(), 6500); }
+    this.pending = 'opt-' + key + '-' + this.state.quick[key]; this.setState({ menu: key, barOpen: false, grab: null, wifiAsk: null, wifiPw: '' }); }
   closeMenu() { const key = this.state.menu; if (!key) return; this.pending = 'q-' + key; this.setState({ menu: null }); }
   lkVolSet(e) { const r = e.currentTarget.getBoundingClientRect(); const f = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)); const v = Math.round(f * 100); if (v !== this.state.vol || this.state.muted) this.setState({ vol: v, muted: false }); }
   closeSettings() { this.pending = 'b-settings'; this.setState({ settings: false, focus: 'b-settings' }); }
   openAllSet() { this.pending = 'as-cat-' + (this.state.asCat || 0); this.setState({ settings: false, allset: true, barOpen: false }); }
-  tvSetting(name) { this.say(name + ': opens the TV’s own setting screen'); }
+  // ------------------------------------------------------------ browser
+  webNorm(q) {
+    let t = (q || '').trim();
+    if (!t) return 'start';
+    if (/^https?:\/\//i.test(t) || /^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(t)) { t = t.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, ''); return 'site:' + t; }
+    return 'q:' + t;
+  }
+  webCur() { const w = this.state.wb; return w.h[w.i]; }
+  webFirst(p) { if (p === 'start') return 'wb-t-0'; if (p.indexOf('q:') === 0) return 'wb-r-0'; return 'wb-k-0'; }
+  webSeen(p) { if (p === 'start') return this.state.wbRecent; const r = this.state.wbRecent.filter((x) => x !== p); r.unshift(p); return r.slice(0, 5); }
+  webLoad() { clearTimeout(this.wbLoadT); this.wbLoadT = setTimeout(() => this.setState({ wbLoading: false }), 720); return true; }
+  openWeb(q) {
+    if (this.host()) { this.host().openBrowser(q || ''); this.setState({ settings: false, allset: false, barOpen: false, menu: null }); return; }
+    this.setOrigin();
+    const p = this.webNorm(q);
+    this.pending = this.webFirst(p);
+    this.setState({ web: true, wb: { h: [p], i: 0 }, wbEditing: false, wbPtr: false, wbZoom: 100, wbCur: { x: 960, y: 560 }, wbLoading: this.webLoad(), wbRecent: this.webSeen(p), barOpen: false, grab: null, menu: null, settings: false, allset: false, full: null, closing: null });
+  }
+  webGo(p) {
+    const w = this.state.wb;
+    const h = w.h.slice(0, w.i + 1).concat(p);
+    this.pending = this.state.wbPtr ? 'wb-ptr' : this.webFirst(p);
+    this.setState({ wb: { h: h, i: h.length - 1 }, wbEditing: false, wbLoading: this.webLoad(), wbRecent: this.webSeen(p) });
+  }
+  webStep(d) {
+    const w = this.state.wb, i = w.i + d;
+    if (i < 0 || i >= w.h.length) return false;
+    this.pending = this.state.wbPtr ? 'wb-ptr' : this.webFirst(w.h[i]);
+    this.setState({ wb: { h: w.h, i: i }, wbEditing: false, wbLoading: this.webLoad() });
+    return true;
+  }
+  webBack() { if (this.state.wbEditing) { this.pending = 'wb-addr'; this.setState({ wbEditing: false }); return; } if (!this.webStep(-1)) this.closeOverlay('web'); }
+  webAddrText(p) { if (p === 'start') return ''; if (p.indexOf('q:') === 0) return p.slice(2); return p.slice(5); }
+  webClick() {
+    const root = this.getRoot();
+    if (!root) return;
+    const rr = root.getBoundingClientRect(), sc = rr.width / 1920 || 1, c = this.state.wbCur;
+    const el = document.elementFromPoint(rr.left + (c.x + 6) * sc, rr.top + (c.y + 6) * sc);
+    const hit = el && el.closest && el.closest('[data-bnav="1"]');
+    if (hit) { hit.focus({ preventScroll: true }); if (hit.tagName === 'BUTTON') hit.click(); }
+    setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || !root.contains(a)) this.focusEl('wb-ptr'); }, 0);
+  }
+  webSite(p) {
+    const path = p.slice(5), dom = path.split('/')[0], rest = path.split('/').slice(1).filter(Boolean);
+    const known = {
+      'youtube.com': ['YouTube', 'Y', '#E0342A', 'The YouTube app is easier with the remote: Home > YouTube.'],
+      'wikipedia.org': ['Wikipedia', 'W', '#3A3A44', ''], 'en.wikipedia.org': ['Wikipedia', 'W', '#3A3A44', ''],
+      'bbc.com': ['BBC', 'B', '#B3122A', ''], 'weather.com': ['Weather', 'W', '#1F6FC2', ''],
+      'openstreetmap.org': ['OpenStreetMap', 'M', '#3C8A4E', ''], 'reddit.com': ['Reddit', 'R', '#E8501E', '']
+    };
+    const k = known[dom] || [this.cap(dom.split('.')[0]), dom.charAt(0).toUpperCase(), '#34466A', ''];
+    const last = rest.length ? decodeURIComponent(rest[rest.length - 1]).replace(/[_\-+]/g, ' ').replace(/^.*=/, '') : '';
+    const title = last ? this.cap(last) : k[0];
+    const sub = ['Latest', 'Popular', 'About', 'Contact'];
+    return {
+      name: k[0], mark: k[1], bar: k[2], title: title,
+      hero: 'linear-gradient(135deg, ' + k[2] + ' 0%, #1A1A22 100%)',
+      lines: [{ w: '100%' }, { w: '96%' }, { w: '88%' }, { w: '92%' }, { w: '64%' }],
+      note: (k[3] ? k[3] + ' ' : '') + 'Design preview: the real page from ' + dom + ' loads here on the TV.',
+      links: sub.map((x, i) => ({ id: 'wb-k-' + i, label: x, onClick: () => this.webGo('site:' + dom + '/' + x.toLowerCase()) }))
+    };
+  }
+  webResults(q) {
+    const e = encodeURIComponent(q), u = q.replace(/\s+/g, '_');
+    return [
+      ['wikipedia.org/wiki/' + u, this.cap(q) + ' – Wikipedia', 'The free encyclopedia: history, facts and pictures about ' + q + '.'],
+      ['youtube.com/results?q=' + e, 'Videos of ' + q, 'Watch videos about ' + q + ' on YouTube.'],
+      ['bbc.com/news/' + u.toLowerCase(), this.cap(q) + ': latest news', 'The newest stories and updates on ' + q + '.'],
+      ['reddit.com/search/' + u.toLowerCase(), this.cap(q) + ' discussions', 'What people are saying about ' + q + '.'],
+      ['openstreetmap.org/search/' + u.toLowerCase(), this.cap(q) + ' on the map', 'Places and directions for ' + q + '.']
+    ].map((r, i) => ({ id: 'wb-r-' + i, url: r[0].split('/')[0], title: r[1], snippet: r[2], onClick: () => this.webGo('site:' + r[0]) }));
+  }
+  webTiles() {
+    const base = [['youtube.com', 'YouTube', 'Y', '#E0342A'], ['wikipedia.org', 'Wikipedia', 'W', '#3A3A44'], ['bbc.com/news', 'BBC News', 'B', '#B3122A'], ['weather.com', 'Weather', 'W', '#1F6FC2'], ['openstreetmap.org', 'Maps', 'M', '#3C8A4E'], ['reddit.com', 'Reddit', 'R', '#E8501E']];
+    const marks = this.state.wbMarks.filter((m) => !base.some((b) => b[0] === m)).map((m) => [m, this.cap(m.split('.')[0]), m.charAt(0).toUpperCase(), '#5E4A96']);
+    return base.concat(marks).slice(0, 8).map((t, i) => {
+      const starred = this.state.wbMarks.indexOf(t[0]) >= 0;
+      return { id: 'wb-t-' + i, name: t[1], sub: (starred ? '★ ' : '') + t[0], mark: t[2], bg: t[3], aria: t[1] + (starred ? ', bookmarked' : ''), onClick: () => this.webGo('site:' + t[0]) };
+    });
+  }
+  webData() {
+    const s = this.state, p = this.webCur(), w = s.wb;
+    const isStart = p === 'start', isSearch = p.indexOf('q:') === 0, isSite = p.indexOf('site:') === 0;
+    const site = isSite ? p.slice(5) : '', starred = isSite && s.wbMarks.indexOf(site) >= 0;
+    const z = s.wbZoom / 100;
+    const nav = [
+      ['wb-back', 'Back', 'M15 5l-7 7 7 7', true, () => this.webBack()],
+      ['wb-fwd', 'Forward', 'M9 5l7 7-7 7', w.i < w.h.length - 1, () => this.webStep(1)],
+      ['wb-reload', 'Reload', 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7', true, () => this.setState({ wbLoading: this.webLoad() })]
+    ].map((b) => ({ id: b[0], label: b[1], icon: b[2], off: b[3] ? 'false' : 'true', op: b[3] ? 1 : 0.35, onClick: b[4] }));
+    const txt = this.webAddrText(p);
+    return {
+      isWeb: s.web, webCls: 'sheet' + (s.closing === 'web' ? ' out' : ''),
+      wbHome: () => this.closeOverlay('web'), wbNavBtns: nav,
+      wbEditing: s.wbEditing, wbNotEditing: !s.wbEditing, wbAddr: s.wbAddr,
+      wbOnAddr: (e) => this.setState({ wbAddr: e.target.value }),
+      wbEdit: () => { this.pending = 'wb-input'; this.setState({ wbEditing: true, wbAddr: txt }); },
+      wbAddrText: txt || 'Search or type a website', wbAddrColor: txt ? '#F2F2F5' : 'rgba(242,242,245,0.5)',
+      wbAddrIcon: isSite ? 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z' : 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+      wbAddrAria: 'Address: ' + (txt || 'empty') + '. OK to type a website or search',
+      wbZoomText: s.wbZoom + '%', wbZoomOut: () => this.setState({ wbZoom: Math.max(50, s.wbZoom - 25) }), wbZoomIn: () => this.setState({ wbZoom: Math.min(200, s.wbZoom + 25) }),
+      wbScale: z, wbInnerW: (100 / z) + '%',
+      wbPtrOn: s.wbPtr, wbPtrCls: 'wbb' + (s.wbPtr ? ' on' : ''),
+      wbTogglePtr: () => { const on = !this.state.wbPtr; this.setState({ wbPtr: on }); this.say(on ? 'Pointer on: arrows move the cursor, OK clicks' : 'Pointer off: arrows jump between links'); },
+      wbCurX: s.wbCur.x, wbCurY: s.wbCur.y,
+      wbStarOn: starred ? 'true' : 'false', wbStarCls: 'wbb' + (starred ? ' on' : ''), wbStarFill: starred ? 'currentColor' : 'none', wbStarOp: isSite ? 1 : 0.35,
+      wbStarAria: isSite ? (starred ? 'Remove bookmark' : 'Bookmark this site') : 'Bookmark (open a site first)',
+      wbToggleStar: () => { if (!isSite) return; const dom = site.split('/')[0]; const m = this.state.wbMarks.filter((x) => x !== dom && x !== site); if (!starred) m.unshift(site); this.setState({ wbMarks: m }); this.say(starred ? 'Bookmark removed' : 'Bookmarked: on the New tab page'); },
+      wbLoading: s.wbLoading, wbPageAria: isStart ? 'New tab' : (isSearch ? 'Search results' : 'Web page'),
+      wbIsStart: isStart, wbIsSearch: isSearch, wbIsSite: isSite,
+      wbTiles: isStart ? this.webTiles() : [],
+      wbHasRecent: isStart && s.wbRecent.length > 0,
+      wbRecent: s.wbRecent.slice(0, 5).map((r, i) => ({ id: 'wb-h-' + i, label: r.indexOf('q:') === 0 ? 'Search: ' + r.slice(2) : r.slice(5), onClick: () => this.webGo(r) })),
+      wbQuery: isSearch ? p.slice(2) : '', wbResults: isSearch ? this.webResults(p.slice(2)) : [],
+      wbSite: isSite ? this.webSite(p) : { name: '', mark: '', bar: '#000', title: '', hero: '#000', lines: [], note: '', links: [] },
+      wbHint: s.wbPtr ? 'Pointer on · arrows move the cursor · OK clicks · Back goes back a page' : 'Arrows move between links · OK opens · Back goes back a page · Pointer for sites that need a mouse'
+    };
+  }
+  tvSetting(name) { if (this.host()) { this.host().openSettings(name); return; } this.say(name + ': opens the TV’s own setting screen'); }
   setCats() {
     const s = this.state, Q = this.quickDefs();
-    const cyc = (key) => () => { const q = Object.assign({}, this.state.quick); const d = Q.find((x) => x.key === key); q[key] = (q[key] + 1) % d.values.length; if (key === 'sound' && q[key] === 3) q[key] = 0; this.setState({ quick: q }); };
+    const cyc = (key) => () => { if (key === 'picture' && this.host()) { this.host().openSettings('Picture'); return; } const q = Object.assign({}, this.state.quick); const d = Q.find((x) => x.key === key); q[key] = (q[key] + 1) % d.values.length; if (key === 'sound' && q[key] === 3) q[key] = 0; this.setState({ quick: q }); };
     const L = (name, desc, value, fn) => ({ name: name, desc: desc, value: value, here: true, fn: fn });
     const T = (name, desc) => ({ name: name, desc: desc, value: '', here: false });
     return [
       { name: 'Picture', icon: 'M3 5h18v12H3zM8 21h8M12 17v4', items: [
-        L('Picture mode', 'Standard, Cinema, Vivid, Game', Q[2].values[s.quick.picture], cyc('picture')),
+        L('Picture mode', 'Standard, Cinema, Vivid, Game', this.host() ? 'TV menu' : Q[2].values[s.quick.picture], cyc('picture')),
         T('Backlight', 'How bright the screen glows'), T('Brightness, contrast, colour', 'Fine picture adjustments'),
         T('Colour temperature', 'Cool, standard, warm'), T('Motion smoothing', 'MEMC / film judder'),
         T('Aspect ratio', '16:9, 4:3, zoom, auto'), T('HDR', 'HDR10 / HLG / Dolby Vision if supported'),
@@ -1223,6 +2203,8 @@ class Component extends DCLogic {
       { name: 'Apps', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', items: [
         L('Your apps', 'Order and favourites', '8 apps', () => this.say('Hold OK on an app on Home to move it')),
         L('Home screen app', 'Which launcher Home opens', 'This launcher', () => this.say('Set from the TV settings once, when you install it')),
+        L('Web browser', 'Built into the launcher', 'Open', () => { this.setState({ allset: false }); this.openWeb(''); }),
+        L('TV Home', this.upd ? 'Version ' + this.upd.current + (this.upd.available ? ' · Update ' + this.upd.available + ' ready' : '') : 'Updates itself from GitHub', this.updRow().value, () => this.updRow().fn()),
         T('Whale app store', 'Install new apps'), T('Manage apps', 'Storage, clear cache, uninstall'),
         T('App permissions', 'What each app may use') ] },
       { name: 'System', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z', items: [
@@ -1256,6 +2238,7 @@ class Component extends DCLogic {
     else if (this.state.focus === 'w-music') { this.pos = Math.round(f * (this.dur - 1)); this.forceUpdate(); }
   }
   wifiList() {
+    if (this.host() && this.wifi) return this.wifiHostList(this.wifi);
     return [
       { name: 'Home-5G', bars: 3, lock: true, band: '5 GHz' },
       { name: 'Home-2.4G', bars: 3, lock: true, band: '2.4 GHz' },
@@ -1264,13 +2247,50 @@ class Component extends DCLogic {
       { name: 'Neighbour-WiFi', bars: 1, lock: true, band: '2.4 GHz' }
     ];
   }
+  // ------------------------------------------------------------ Wi-Fi (TV app)
+  // The first row is always what the TV is on now (or "Not connected"), then
+  // the networks around, then the TV's own Wi-Fi screen for anything else.
+  wifiHostList(w) {
+    const word = ['Weak', 'Weak', 'Good', 'Strong'];
+    const out = [];
+    if (w.ethernet) out.push({ name: 'Ethernet', bars: 3, lock: false, band: '', cur: true, sub: w.online ? 'Connected by cable' : 'Cable plugged in, no internet' });
+    else if (w.connected) out.push({ name: w.ssid || 'Wi-Fi', bars: w.bars || 1, lock: true, band: w.band, cur: true, sub: (w.online ? 'Connected' : 'Connected, no internet') + (w.band ? ' · ' + w.band : '') + ' · ' + word[w.bars || 0] });
+    else out.push({ name: w.on === false ? 'Wi-Fi is off' : 'Not connected', bars: 0, lock: false, band: '', info: true, sub: w.on === false ? 'Pick a network below to turn it on' : 'Pick a network below' });
+    (w.nets || []).forEach((n) => out.push({ name: n.ssid, bars: Math.max(1, n.bars), lock: n.lock, band: n.band, saved: n.saved, sub: (n.saved ? 'Saved' : (n.lock ? 'Secured' : 'Open')) + (n.band ? ' · ' + n.band : '') + ' · ' + word[n.bars] }));
+    if (!w.names) out.push({ name: 'Show network names', bars: 2, lock: false, special: 'perm', sub: 'Allow Location so Android shows them' });
+    out.push({ name: 'More Wi-Fi settings', bars: 3, lock: false, special: 'settings', sub: 'The TV’s own Wi-Fi screen' });
+    return out;
+  }
+  wifiRead() { const h = this.host(); if (!h || !h.wifiState) return; try { this.wifi = JSON.parse(h.wifiState()); } catch (e) { /* keep the last reading */ } }
+  wifiHostPick(i) {
+    const h = this.host(), w = this.wifiList()[i];
+    if (!w) return;
+    if (w.special === 'settings') { this.closeMenu(); h.openSettings('Wi-Fi'); return; }
+    if (w.special === 'perm') { h.wifiAllow(); return; }
+    if (w.info) { h.wifiScan(); this.wifiScanAt = Date.now(); this.forceUpdate(); setTimeout(() => this.forceUpdate(), 6500); return; }
+    if (w.cur) { this.closeMenu(); this.say('Connected to ' + w.name); return; }
+    if (w.lock && !w.saved) { this.pending = 'wifi-pw'; this.setState({ wifiAsk: i, wifiPw: '' }); return; }
+    this.joinWifi(i);
+  }
   pickWifi(i) {
+    if (this.host() && this.wifi) { this.wifiHostPick(i); return; }
     const s = this.state, w = this.wifiList()[i];
     if (i === s.quick.wifi) { this.closeMenu(); this.say('Already connected to ' + w.name); return; }
     if (w.lock) { this.pending = 'wifi-pw'; this.setState({ wifiAsk: i, wifiPw: '' }); return; }
     this.joinWifi(i);
   }
   joinWifi(i) {
+    const h = this.host();
+    if (h && this.wifi) {
+      const w = this.wifiList()[i], pw = this.state.wifiPw || '';
+      if (!w) return;
+      if (w.lock && !w.saved && !pw) { this.say('Type the password first'); return; }
+      h.wifiJoin(w.name, pw, !!w.lock);
+      this.pending = 'q-wifi';
+      this.setState({ menu: null, wifiAsk: null, wifiPw: '' });
+      this.say('Connecting to ' + w.name + '…');
+      return;
+    }
     const q = Object.assign({}, this.state.quick); q.wifi = i;
     this.pending = 'q-wifi';
     this.setState({ quick: q, menu: null, wifiAsk: null, wifiPw: '' });
@@ -1294,8 +2314,15 @@ class Component extends DCLogic {
   }
   runMode(id) {
     const s = this.state;
-    if (s.mode === id) { this.setState({ mode: null, forceNight: false }); this.say('Mode off'); return; }
+    if (s.mode === id) { const q0 = Object.assign({}, s.quick); if (id === 'm-sleep') q0.sleep = 0; this.setState({ mode: null, forceNight: false, quick: q0 }); this.say(id === 'm-sleep' ? 'Sleep timer off' : 'Mode off'); return; }
     const q = Object.assign({}, s.quick);
+    if (this.host()) {
+      // On the TV: what an app can really do. Android doesn't let apps change the
+      // picture mode, so Movie night is the dark look with no sleep timer.
+      if (id === 'm-movie') { q.sleep = 0; this.setState({ mode: id, quick: q, forceNight: true }); this.say('Movie night: dark look on, sleep timer off. Picture mode is in the Picture button'); return; }
+      if (id === 'm-music') { this.setState({ mode: id, forceNight: false }); this.openMusic(); if (this.spLive() && !s.playing) this.spPlay({}); return; }
+      if (id === 'm-sleep') { q.sleep = 1; this.setState({ mode: id, quick: q }); this.say('Sleep: the TV turns off in 30 min'); return; }
+    }
     if (id === 'm-movie') { q.picture = 1; this.setState({ mode: id, quick: q, forceNight: true }); this.say('Movie night: Cinema picture, screen dimmed'); }
     else if (id === 'm-stb') { q.input = 0; this.setState({ mode: id, quick: q, hero: 'hdmi1', forceNight: false }); this.openFull('hdmi1'); }
     else if (id === 'm-music') { this.playTrack(0); this.setState({ mode: id, hero: 'spotify', forceNight: false }); this.openMusic(); }
@@ -1308,6 +2335,7 @@ class Component extends DCLogic {
     if (id === 'q-wifi') { if (this.state.menu === 'wifi') this.closeMenu(); else this.openMenu('wifi'); return; }
     if (id.indexOf('q-') === 0) { if (s.menu === id.slice(2)) this.closeMenu(); else this.openMenu(id.slice(2)); return; }
     if (id === 'np') { this.openMusic(); return; }
+    if (id === 'np-pp') { this.togglePlay(); return; }
     if (id === 'stage' || id === 'c-full') { this.openFull(s.hero); return; }
     if (id === 'c-controls') { this.openBar('b-home'); return; }
     if (id === 'c-sound') { this.openBar('w-vol'); return; }
@@ -1317,7 +2345,7 @@ class Component extends DCLogic {
     if (id === 'next') { this.openFull('livetv'); return; }
     if (id === 'col-all') { this.say('All ' + this.colTitle().toLowerCase() + ' open here in the real launcher'); return; }
     if (id.indexOf('sc-') === 0) { const sc = id.slice(3); this.pending = 'search-input'; this.setState({ scope: s.scope === sc ? 'all' : sc, focus: 'search-input' }); return; }
-    if (id === 'mic') { this.say('Voice search comes with the real launcher'); return; }
+    if (id === 'mic') { const h = this.host(); if (h && h.voiceSearch) { this.say('Listening…'); h.voiceSearch(); } else this.say('Voice search comes with the real launcher'); return; }
     if (id === 'go') { const r = this.results(); if (r[0]) r[0].run(); return; }
     if (id.indexOf('m-') === 0) { this.runMode(id); return; }
     if (id === 'usb') { this.openFull('usb'); return; }
@@ -1383,7 +2411,11 @@ class Component extends DCLogic {
       this.modeList().forEach((m) => { if (m.name.toLowerCase().indexOf(ql) >= 0) add('M', m.bg, m.fg, 'Start ' + m.name, 'Mode', () => this.done(() => this.runMode(m.id))); });
     }
     if (s.scope === 'all' || s.scope === 'apps') {
-      add('S', '#1ED760', '#0B0B0E', 'Play “' + q + '”', 'Spotify', () => this.done(() => { this.pos = 0; this.setState({ np: { title: this.cap(q), artist: 'Spotify', src: 'spotify' }, playing: true, hero: 'spotify' }); this.openMusic(); }));
+      if (this.spLive()) {
+        this.spHitsFor(q).slice(0, 2).forEach((t) => add('♪', '#1ED760', '#0B0B0E', t.name + ' · ' + t.artist, 'Spotify', () => this.done(() => this.spPlayUris([t.uri], t))));
+        add('S', '#1ED760', '#0B0B0E', 'Play “' + q + '”', 'Spotify', () => this.done(() => this.spPlaySearch(q)));
+      } else
+      add('S', '#1ED760', '#0B0B0E', 'Play “' + q + '”', 'Spotify', () => this.done(() => { const h = this.host(); if (h) { h.spotifySearch(q); return; } this.pos = 0; this.setState({ np: { title: this.cap(q), artist: 'Spotify', src: 'spotify' }, playing: true, hero: 'spotify' }); this.openMusic(); }));
       add('Y', '#FF3B30', '#FFFFFF', 'Search “' + q + '” on YouTube', 'YouTube', () => this.done(() => this.openFull('yt:' + q)));
     }
     if (!urlish && s.scope !== 'apps' && s.scope !== 'inputs') add('W', '#3B82C4', '#FFFFFF', 'Search the web for “' + q + '”', 'Browser', () => this.done(() => this.openFull('web:' + q)));
@@ -1401,6 +2433,8 @@ class Component extends DCLogic {
     const inRes = tgt && tgt.hasAttribute && tgt.hasAttribute('data-res');
     const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
     this.lastAct = Date.now();
+    // Music screensaver: the first key only brings the controls back.
+    if (s.muSaver) { e.preventDefault(); this.setState({ muSaver: false }); return; }
     if (s.idle) {
       if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack' || k === 'Home' || k === 'BrowserHome') { e.preventDefault(); this.wake(); return; }
       if (this.mediaKey(k)) { e.preventDefault(); this.lkWake(); return; }
@@ -1422,21 +2456,51 @@ class Component extends DCLogic {
     if (this.mediaKey(k)) { e.preventDefault(); return; }
     if (k === 'GoBack' || k === 'BrowserBack') { e.preventDefault(); this.handleKey({ key: 'Escape', target: tgt, preventDefault() {} }); return; }
     if (s.music && !s.full) {
+      if (s.pick && (k === 'Escape' || k === 'Backspace')) { e.preventDefault(); this.spClosePick(); return; }
+      if (inInput && tgt.getAttribute('data-id') === 'mu-search') {
+        if (k === 'Enter') { e.preventDefault(); this.spSearch(tgt.value); this.focusEl('mu-disc'); return; }
+        if (k === 'Escape') { e.preventDefault(); this.focusEl('mt-search'); return; }
+        if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
+      }
       if (k === 'Escape' || k === 'Backspace') {
         e.preventDefault();
         if (s.flipped) { this.setState({ flipped: null }); return; }
+        if (this.brIn()) { this.brClose(); return; }
         this.closeOverlay('music'); return;
+      }
+      // The song's progress bar: left and right jump 10 s back or forward.
+      // The jump is sent to Spotify once the presses stop (see spTick).
+      if (tgt && tgt.getAttribute && tgt.getAttribute('data-id') === 'mu-seek' && (k === 'ArrowLeft' || k === 'ArrowRight') && s.np) {
+        e.preventDefault();
+        this.pos = Math.max(0, Math.min(this.dur - 1, this.pos + (k === 'ArrowRight' ? 10 : -10)));
+        this.forceUpdate();
+        return;
       }
       const onDisc = tgt && tgt.classList && tgt.classList.contains('dk');
       if (onDisc) {
         if (k === 'ArrowLeft' || k === 'ArrowRight') {
           e.preventDefault();
-          if (!this.shiftDisc(k === 'ArrowRight' ? 1 : -1)) { const n = this.nearest(dirs[k], '[data-mnav="1"]', tgt); if (n) n.focus({ preventScroll: true }); }
+          this.shiftDisc(k === 'ArrowRight' ? 1 : -1);
           return;
         }
-        if (k === 'Enter') { e.preventDefault(); this.playFocused(); return; }
+        if (k === 'Enter') {
+          // Short press plays; holding OK adds it to the queue (play next).
+          e.preventDefault();
+          if (e.repeat || this.okT) return;
+          const d = this.view()[this.curDi()];
+          if (!this.spLive() || !d || d.isNow || d.none || d.skip || d.trk) { this.playFocused(); return; }
+          this.okT = setTimeout(() => { this.okT = null; this.okLong = true; this.spQueueAdd(d); }, 650);
+          return;
+        }
         if (k === ' ') { e.preventDefault(); this.flipDisc(); return; }
-        if (k === 'Home' || k === 'End') { e.preventDefault(); this.goDisc(k === 'Home' ? 0 : this.shelf(s.mtab).length - 1); return; }
+        if (k === 'Home' || k === 'End') { e.preventDefault(); this.goDisc(k === 'Home' ? 0 : this.view().length - 1); return; }
+      }
+      if (dirs[k] && s.pick) {
+        e.preventDefault();
+        if (!tgt || !tgt.hasAttribute || !tgt.hasAttribute('data-pick')) { this.focusEl('mu-pick-0'); return; }
+        const n = this.nearest(dirs[k], '[data-pick]', tgt);
+        if (n) n.focus({ preventScroll: true });
+        return;
       }
       if (dirs[k]) {
         e.preventDefault();
@@ -1445,7 +2509,7 @@ class Component extends DCLogic {
         if (n) n.focus({ preventScroll: true });
         return;
       }
-      if (k === ' ' && !(tgt && tgt.tagName === 'BUTTON')) { e.preventDefault(); this.setState({ playing: !s.playing }); }
+      if (k === ' ' && !(tgt && tgt.tagName === 'BUTTON')) { e.preventDefault(); this.togglePlay(); }
       return;
     }
     if (s.menu) {
@@ -1459,6 +2523,34 @@ class Component extends DCLogic {
         if (n) n.focus({ preventScroll: true });
         else if (k === 'ArrowUp') this.closeMenu();
         return;
+      }
+      return;
+    }
+    if (s.web) {
+      if (inInput) {
+        if (k === 'Enter') { e.preventDefault(); this.webGo(this.webNorm(s.wbAddr)); return; }
+        if (k === 'Escape') { e.preventDefault(); this.pending = 'wb-addr'; this.setState({ wbEditing: false }); return; }
+        if (k === 'ArrowDown') { e.preventDefault(); this.pending = 'wb-addr'; this.setState({ wbEditing: false }); return; }
+        return;
+      }
+      if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); this.webBack(); return; }
+      if (s.wbPtr) {
+        if (dirs[k]) {
+          e.preventDefault();
+          const st = e.shiftKey ? 12 : 44, c = Object.assign({}, s.wbCur);
+          if (k === 'ArrowLeft') c.x -= st; if (k === 'ArrowRight') c.x += st; if (k === 'ArrowUp') c.y -= st; if (k === 'ArrowDown') c.y += st;
+          c.x = Math.max(10, Math.min(1880, c.x)); c.y = Math.max(10, Math.min(1040, c.y));
+          this.setState({ wbCur: c });
+          return;
+        }
+        if (k === 'Enter' || k === ' ') { e.preventDefault(); this.webClick(); return; }
+        return;
+      }
+      if (dirs[k]) {
+        e.preventDefault();
+        if (!tgt || !tgt.getAttribute || tgt.getAttribute('data-bnav') !== '1') { this.focusEl(this.webFirst(this.webCur())); return; }
+        const n = this.nearest(dirs[k], '[data-bnav="1"]', tgt);
+        if (n) n.focus({ preventScroll: true });
       }
       return;
     }
@@ -1524,6 +2616,8 @@ class Component extends DCLogic {
     const hour = new Date().getHours();
     const ts = this.themeSetting();
     const night = s.forceNight || ts === 'night' || (ts === 'auto' && (hour >= 19 || hour < 7));
+    // The music screen's own look: auto follows the home screen's day/night.
+    const muDark = s.muLook === 'dark' || ((s.muLook || 'auto') === 'auto' && night);
     const blur = s.blur === null ? !!this.props.realBlur : s.blur;
     const pad = (n) => (n < 10 ? '0' : '') + n;
     const now = new Date();
@@ -1533,7 +2627,7 @@ class Component extends DCLogic {
     const quick = this.quickDefs().map((d) => {
       const h = H(d.id), open = s.menu === d.key, cur = s.quick[d.key];
       return {
-        id: d.id, label: d.label, head: d.head, value: d.values[cur], aria: d.label + ': ' + d.values[cur] + '. Select to choose',
+        id: d.id, label: d.label, head: d.head, value: this.quickValue(d, cur), aria: d.label + ': ' + this.quickValue(d, cur) + '. Select to choose',
         cls: f(d.id, 'ink mv'), open: open, expanded: open ? 'true' : 'false', rot: open ? 180 : 0,
         opts: d.values.map((v, i) => ({ id: 'opt-' + d.key + '-' + i, name: v, sub: d.subs[i], icon: d.icons[i], sel: i === cur ? 'true' : 'false', isSel: i === cur, delay: 30 + i * 40, onClick: () => this.pickOption(d.key, i), onEnter: panelEnter })),
         onClick: h.onClick, onFocus: h.onFocus, onEnter: h.onEnter
@@ -1574,7 +2668,7 @@ class Component extends DCLogic {
     const np = s.np;
     const isYt = np && np.src === 'youtube';
     const npColor = isYt ? '#FF3B30' : '#1ED760';
-    const npOpen = s.focus === 'np';
+    const npOpen = s.focus === 'np' || s.focus === 'np-pp';
     const npW = npOpen ? 620 : 520;
 
     let bub = { title: '', value: '', hasBar: false, pct: 0, color: '#FFFFFF', sub: '', hint: '' };
@@ -1586,7 +2680,7 @@ class Component extends DCLogic {
       else {
         const sec = s.focus.slice(2);
         const names = { home: 'Home', apps: 'Apps', inputs: 'Inputs', media: 'Media', settings: 'Settings' };
-        const subs = { home: 'Your stage, apps and modes', apps: 'Netflix, YouTube, Spotify, Disney+', inputs: 'HDMI 1 connected · Live TV · AV', media: 'USB drive · 3 files', settings: 'Day and night look · glass effect' };
+        const subs = { home: 'Your stage, apps and modes', apps: 'Netflix, YouTube, Browser, Spotify', inputs: 'HDMI 1 connected · Live TV · AV', media: 'USB drive · ' + this.usbSub(), settings: 'Day and night look · glass effect' };
         bub = { title: names[sec], value: '', hasBar: false, pct: 0, color: '#FFFFFF', sub: subs[sec], hint: 'OK open · ↑ ↓ move · ← tucks the bar' };
       }
     }
@@ -1594,7 +2688,7 @@ class Component extends DCLogic {
     const hero = this.item(s.hero);
     let full = { tone: '#000', kicker: '', title: '', note: '' };
     if (s.full) {
-      if (s.full.indexOf('web:') === 0) { const t = s.full.slice(4); full = { kicker: 'BROWSER', title: t, note: 'Design preview: the browser opens this here. In the real launcher it opens your installed Chrome or Firefox, signed in to your Google account.', tone: 'radial-gradient(130% 120% at 16% 0%, #3B82C4 0%, #121218 74%)' }; }
+      if (s.full.indexOf('web:') === 0) { const t = s.full.slice(4); full = { kicker: 'BROWSER', title: t, note: 'Opens in the built-in browser.', tone: 'radial-gradient(130% 120% at 16% 0%, #3B82C4 0%, #121218 74%)' }; }
       else if (s.full.indexOf('yt:') === 0) { const t = s.full.slice(3); full = { kicker: 'YOUTUBE', title: 'Searching “' + t + '”', note: 'Design preview: on the TV this opens YouTube with the search filled in.', tone: 'radial-gradient(130% 120% at 16% 0%, #C8322A 0%, #121218 74%)' }; }
       else {
         const it = this.item(s.full);
@@ -1613,49 +2707,94 @@ class Component extends DCLogic {
     ];
 
     const bh = H('back'), wh = H('q-wifi'), nh = H('np'), sh = H('stage'), c1 = H('c-full'), c2 = H('c-controls'), c3 = H('c-sound'), ca = H('col-all'), nx = H('next'), mi = H('mic'), go = H('go'), us = H('usb'), vo = H('w-vol'), mu = H('w-music');
-    const tr = this.tracks()[s.ti];
+    const tr = this.tracks()[s.ti] || this.tracks()[0];
     const nT = this.tracks().length;
     const upNext = [1, 2, 3, 4].map((k) => {
       const i = (s.ti + k) % nT, t = this.tracks()[i];
       return { id: 'mu-q-' + i, title: t.t, artist: t.a, dur: mmss(t.d), grad: this.grad(t.c), aria: 'Play ' + t.t + ' by ' + t.a, onClick: () => this.playTrack(i), onEnter: panelEnter };
     });
-    const shelfL = this.shelf(s.mtab), cdi = Math.min(this.curDi(), shelfL.length - 1), fdisc = shelfL[cdi];
-    const ikey = s.mtab + ':' + cdi;
+    if (this.spLive() && this.sp.queue.length) {
+      upNext.length = 0;
+      this.sp.queue.slice(0, 4).forEach((t, k) => upNext.push({ id: 'mu-q-' + k, title: t.name, artist: t.artist, dur: mmss(t.dur), grad: t.img ? 'center / cover url("' + t.img + '")' : this.grad(tr.c), aria: 'Skip to ' + t.name + ' by ' + t.artist, onClick: () => this.spSkip(k + 1), onEnter: panelEnter }));
+    }
+    const shelfL = this.view(), cdi = Math.min(this.curDi(), shelfL.length - 1), fdisc = shelfL[cdi];
+    const br = this.brIn() ? s.br : null, main = br ? this.shelf(s.mtab) : shelfL;
+    const mdi = br ? Math.max(0, Math.min(br.i, main.length - 1)) : cdi;
+    if (this.spLive() && s.music) this.spNeed(fdisc);
+    const ikey = this.diKey() + ':' + cdi;
     if (ikey !== this.infoKey) { this.infoKey = ikey; this.infoPar = !this.infoPar; }
-    const discs = shelfL.map((d, i) => {
-      const off = i - cdi, ad = Math.abs(off), act = off === 0;
-      let tf = 'translate3d(' + (off * 410) + 'px, ' + (off * -26) + 'px, ' + (-ad * 300) + 'px) scale(' + (act ? 1 : 0.8) + ')';
-      let op = off < 0 ? Math.max(0, 0.5 - (ad - 1) * 0.35) : Math.max(0, 1 - off * 0.2);
-      let delay = 0, dur = '0.95s, 0.6s';
-      if (s.flight === 'out') { tf += ' translate3d(-180px, 260px, -700px) rotateZ(-20deg)'; op = 0; delay = Math.max(0, off + 2) * 45; dur = '0.5s, 0.4s'; }
-      else if (s.flight === 'pre') { tf = 'translate3d(' + (off * 410 + 900) + 'px, -160px, ' + (-ad * 300 - 500) + 'px) scale(0.72) rotateZ(30deg)'; op = 0; dur = '0s, 0s'; }
-      else if (this.lastFlight === 'pre') { delay = Math.max(0, off + 1) * 70; dur = '1.25s, 0.7s'; }
-      const playingThis = s.pd.tab === s.mtab && s.pd.i === i && !!s.np;
+    // Seen from above, with no perspective: one straight line of covers,
+    // every one the same size, running from the bottom left (already
+    // played, in front) to the top right (coming next, behind). The picked
+    // cover lifts out of the line. Flat 2D moves only. Only covers that can
+    // be on screen are drawn.
+    const discs = [], keys = {};
+    const at = (k, lift, dx, dy) => 'translate(' + Math.round(k * 118 - lift * 0.5 + (dx || 0)) + 'px, ' + Math.round(-k * 92 - lift + (dy || 0)) + 'px) skewY(10deg) scaleX(0.8)';
+    // Moving along the line happens many times a minute, so it is quick.
+    // While a key is held (presses under ~260 ms apart) each step runs
+    // linearly for just over the gap, so the line glides instead of starting
+    // and stopping on every press.
+    const rapid = this.navGap < 260 && Date.now() - this.navLast < 60 ? Math.max(0.12, this.navGap * 1.25 / 1000).toFixed(2) : 0;
+    const EASE = 'cubic-bezier(.23,1,.32,1), ease';
+    const card = (d, i, o) => {
       const names = d.tracks.map((x) => x[0]);
-      return {
-        id: act ? 'mu-disc' : 'mu-dk-' + i, nav: act ? '1' : '0', tab: act ? '0' : '-1',
-        aria: d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : 'playlist') + (act ? '. Enter plays, Space flips' : ''),
-        tf: tf, op: op.toFixed(2), vis: op > 0.01 || s.flight ? 'visible' : 'hidden', z: 100 - ad * 10, delay: delay, dur: dur,
-        art: this.discArt(d),
-        artCls: 'dk-art' + (playingThis ? ' spin' + (s.playing ? '' : ' paused') : ''),
-        flipCls: 'dk-flip' + (act && s.flipped === s.mtab + ':' + i ? ' flipped' : ''),
+      discs.push(Object.assign({
+        cls: d.isGroup ? 'dk grp' : 'dk',
+        id: o.act ? 'mu-disc' : 'mu-dk-' + o.idk, nav: o.act ? '1' : '0', tab: o.act ? '0' : '-1',
+        aria: d.isGroup ? d.title + ', ' + d.grpN + ' more songs. OK shows them, Back folds them away' : d.trk ? d.title + ', ' + d.kind.toLowerCase() + '. Enter plays it, Back folds the songs away' : d.title + ', ' + (d.year ? 'album by ' + d.artist + ', ' + d.year : (d.kind || 'playlist').toLowerCase()) + (o.act ? (this.canOpen(d) ? '. Enter shows the songs' : '. Enter plays') : ''),
+        delay: 0, dur: '0.3s, 0.2s', ease: EASE,
+        capA: d.isNow ? 'Now playing' : d.title, capB: d.isNow ? d.title : (d.artist || ''),
+        art: this.discArt(d), noImg: !d.img, eqCls: 'eq' + (s.playing ? '' : ' paused'),
+        flipCls: 'dk-flip' + (o.act && s.flipped === s.mtab + ':' + i ? ' flipped' : ''),
         ink: d.ink, title: d.title, sub: d.sub,
-        listA: names.slice(0, 4), listB: names.slice(4, 8),
-        s0: this.scribble(1), s1: this.scribble(2), s2: this.scribble(3),
-        onClick: () => { if (act) this.playFocused(); else this.goDisc(i); },
-        onEnter: (e) => { if (act && e && e.pointerType === 'mouse') e.currentTarget.focus({ preventScroll: true }); },
-        onMove: (e) => {
-          if (!act || !e || e.pointerType !== 'mouse') return;
-          const el = e.currentTarget, r = el.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-          const t = el.querySelector('.dk-tilt'); if (t) t.style.transform = 'rotateY(' + (x * 24).toFixed(1) + 'deg) rotateX(' + (-y * 24).toFixed(1) + 'deg)';
-        },
-        onLeave: (e) => { const t = e && e.currentTarget && e.currentTarget.querySelector('.dk-tilt'); if (t) t.style.transform = ''; }
-      };
+        backHead: d.kind === 'NOW PLAYING' || d.kind === 'UP NEXT' || d.kind === 'PLAYED' ? d.kind : 'SONGS',
+        listA: d.tracks.length > 1 ? names.slice(0, 12) : (d.rows || []).map((r) => r[0] + ': ' + r[1]),
+        onClick: () => { if (o.act) this.playFocused(); else if (o.go) o.go(); },
+        onEnter: (e) => { if (o.act && e && e.pointerType === 'mouse') e.currentTarget.focus({ preventScroll: true }); }
+      }, o, { op: o.op.toFixed(2) }));
+    };
+    main.forEach((d, i) => {
+      const off = i - mdi, act = !br && i === cdi;
+      if (off < -7 || off > 11) return;
+      let key = s.mtab + ':' + (d.id || i);
+      if (keys[key]) key += ':' + i;
+      keys[key] = 1;
+      // With an album open, it stays lifted in the line and the covers
+      // behind it step back so its songs read as their own row.
+      let tf = at(off, i === mdi && (act || br) ? 48 : 0);
+      let op = off < -6 || off > 10 ? 0 : (br && off > 0 ? 0.22 : 1);
+      let delay = 0, dur = '0.3s, 0.2s', ease = EASE;
+      if (rapid && !br) { dur = rapid + 's, 0.15s'; ease = 'linear, ease'; }
+      if (s.flight === 'out') { tf = at(off - 9, 0); op = 0; delay = Math.min(8, Math.max(0, off + 5)) * 20; dur = '0.22s, 0.18s'; }
+      else if (s.flight === 'pre') { tf = at(off + 9, 0); op = 0; dur = '0s, 0s'; }
+      else if (this.lastFlight === 'pre') { delay = Math.min(8, Math.max(0, off + 5)) * 40; dur = '0.4s, 0.25s'; }
+      const isNow = !!d.isNow || (s.pd.tab === s.mtab && s.pd.i === i && !!s.np);
+      card(d, i, { _key: key, idk: i, act: act, tf: tf, op: op, z: 100 - off, delay: delay, dur: dur, ease: ease, isNow: isNow, go: () => this.goDisc(i) });
     });
+    if (br) {
+      // The songs fan out from the open cover to the right, in a row of
+      // their own that runs alongside the main line.
+      const n = shelfL.length, half = br.ph === 'pre' || br.ph === 'closing';
+      shelfL.forEach((d, m) => {
+        const off = m - cdi, act = m === cdi && !half;
+        if (off < -4 || off > 7) return;
+        let tf = half ? at(0, 48) : at(off, act ? 36 : 0, 500, 70);
+        let op = half ? 0 : (off < -3 || off > 6 ? 0 : 1);
+        let delay = 0, dur = '0.3s, 0.2s', ease = EASE;
+        if (br.ph === 'pre') dur = '0s, 0s';
+        else if (br.ph === 'closing') { delay = Math.min(8, Math.max(0, n - 1 - m)) * 20; dur = '0.25s, 0.2s'; }
+        else if (this.lastBr === 'pre') { delay = Math.min(10, m) * 40; dur = '0.45s, 0.25s'; }
+        else if (rapid) { dur = rapid + 's, 0.15s'; ease = 'linear, ease'; }
+        card(d, m, { _key: 'br:' + d.id, idk: 'b' + m, act: act, tf: tf, op: op, z: 200 - off, delay: delay, dur: dur, ease: ease, isNow: d.isNowT, go: () => this.goDisc(m) });
+      });
+    }
     this.lastFlight = s.flight;
-    const fdPlaying = s.pd.tab === s.mtab && s.pd.i === cdi && !!s.np && s.playing;
+    this.lastBr = br ? br.ph : null;
+    const fdPlaying = (fdisc && fdisc.trk) ? (fdisc.isNowT && s.playing) : (fdisc && fdisc.isNow) ? s.playing : (s.pd.tab === s.mtab && s.pd.i === cdi && !!s.np && s.playing);
     const tabsDef = [['albums', 'Albums'], ['playlists', 'Playlists'], ['recent', 'Recently played']];
+    if (this.spLive()) tabsDef.unshift(['now', 'Playing']);
+    if (this.spLive()) tabsDef.push(['search', 'Search']);
+    const npUri = this.spLive() ? this.sp.npUri : null, liked = !!(npUri && this.sp.liked[npUri]);
     const idleNight = hour >= 19 || hour < 7;
     const ic = s.playing && np ? { c0: tr.c[0], c1: tr.c[1], c2: tr.c[2] } : (idleNight ? { c0: '#1E1B4B', c1: '#3A1E5C', c2: '#0F2A3A' } : { c0: '#F2B88C', c1: '#6EA8FF', c2: '#E0607E' });
     const mnt = now.getMinutes();
@@ -1667,9 +2806,10 @@ class Component extends DCLogic {
     const nextIt = this.item(nextList[0]);
     const nextSub = nextP === 0 ? 'Back to the start' : (nextList.length > 1 ? '+' + (nextList.length - 1) + ' more' : 'More');
     const greet = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
-    return {
+    return Object.assign({
       rootCls: 'st ' + (night ? 'night' : 'day') + (blur ? ' blur' : '') + (this.props.motion === 'Calm' ? ' calm' : ''),
       onKey: (e) => this.handleKey(e),
+      onKeyUp: (e) => { if (e.key === 'Enter' && this.okT) { clearTimeout(this.okT); this.okT = null; this.playFocused(); } this.okLong = false; },
       onAct: (e) => this.onAct(e),
       onWheel: (e) => this.onWheel(e),
       closeSettings: () => this.closeSettings(), openAllSet: () => this.openAllSet(),
@@ -1696,7 +2836,7 @@ class Component extends DCLogic {
       lkVolUp: () => { this.lkDrag = false; },
       lkQuick: (() => {
         const q = (id, label, icon, on, fn) => ({ id: 'lkq-' + id, aria: label + (on ? ', on' : ', off'), icon: icon, on: on ? 'true' : 'false', cls: 'lkb lkq' + (on ? ' on' : ''), onClick: () => { this.lkWake(); fn(); } });
-        const cyc = (key, n) => () => { const qq = Object.assign({}, this.state.quick); qq[key] = (qq[key] + 1) % n; this.setState({ quick: qq }); this.say(this.quickDefs().find((d) => d.key === key).label + ': ' + this.quickDefs().find((d) => d.key === key).values[qq[key]]); };
+        const cyc = (key, n) => () => { if (key === 'picture' && this.host()) { this.host().openSettings('Picture'); return; } const qq = Object.assign({}, this.state.quick); qq[key] = (qq[key] + 1) % n; this.setState({ quick: qq }); this.say(this.quickDefs().find((d) => d.key === key).label + ': ' + this.quickDefs().find((d) => d.key === key).values[qq[key]]); };
         return [
           q('wifi', 'Wi-Fi ' + this.wifiList()[s.quick.wifi].name, 'M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01', true, () => this.say('Wi-Fi: ' + this.wifiList()[this.state.quick.wifi].name + ' · change it from the home screen')),
           q('bt', 'Marshall speaker', 'M7 7l10 10-5 4V3l5 4L7 17', s.quick.sound === 2, () => this.toggleSpeaker()),
@@ -1704,40 +2844,68 @@ class Component extends DCLogic {
           q('sleep', 'Sleep timer ' + this.quickDefs()[3].values[s.quick.sleep], 'M12 9v4l3 2M9 2h6M12 22a8 8 0 1 0 0-16a8 8 0 1 0 0 16z', s.quick.sleep > 0, cyc('sleep', 4)),
           q('movie', 'Movie night', 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4', s.mode === 'm-movie', () => this.runMode('m-movie')),
           q('theme', 'Night look', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', !!s.forceNight || s.theme === 'night', () => this.setState({ theme: this.state.theme === 'night' ? 'day' : 'night', forceNight: false })),
-          q('pic', 'Picture ' + this.quickDefs()[2].values[s.quick.picture], 'M3 5h18v12H3zM8 21h8M12 17v4', s.quick.picture > 0, cyc('picture', 4)),
+          q('pic', this.host() ? 'Picture settings' : 'Picture ' + this.quickDefs()[2].values[s.quick.picture], 'M3 5h18v12H3zM8 21h8M12 17v4', s.quick.picture > 0, cyc('picture', 4)),
           q('off', 'Screen off', 'M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0', false, () => this.say('The screen turns off; the music keeps playing'))
         ];
       })(),
-      pdisc: (() => { const d = this.disc(); return { art: this.discArt(d), ink: d.ink, title: d.title, sub: d.sub }; })(),
+      pdisc: (() => { const d = this.disc(), im = this.spLive() && this.sp.img; return { art: im ? this.discArt({ img: im, c: d.c }) : this.discArt(d), ink: d.ink, title: d.title, sub: d.sub }; })(),
       idleDiscCls: 'dk-art spin' + (s.playing ? '' : ' paused'),
       discs: discs,
       fd: { kind: fdisc.kind, title: fdisc.title, rows: fdisc.rows.map((r) => ({ label: r[0], value: r[1] })) },
       infoA: this.infoPar, infoB: !this.infoPar,
       infoCls: s.flight === 'out' ? 'leaving' : '',
       infoBtnCls: 'mv' + (s.flight ? ' leaving' : ''),
-      mtabs: tabsDef.map((t) => ({ id: 'mt-' + t[0], label: t[1], sel: s.mtab === t[0] ? 'true' : 'false', cls: 'mtab' + (s.mtab === t[0] ? ' on2' : ''), onClick: () => this.switchTab(t[0]) })),
-      mCount: shelfL.length + ' ' + (s.mtab === 'albums' ? 'albums' : (s.mtab === 'playlists' ? 'playlists' : 'recent')),
+      mtabs: tabsDef.map((t) => ({ id: 'mt-' + t[0], label: t[1], n: t[0] === 'search' ? '' : this.shelf(t[0]).filter((d) => !d.none).length, sel: s.mtab === t[0] ? 'true' : 'false', cls: 'plt' + (s.mtab === t[0] ? ' on2' : ''), onClick: () => this.switchTab(t[0]) })),
+      seekLabel: s.focus === 'mu-seek' || (document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-id') === 'mu-seek') ? '← → move 10 s · OK pauses' : (np ? np.title + ' · ' + np.artist : ''),
+      muLookLabel: { auto: 'Look: auto', light: 'Look: light', dark: 'Look: dark' }[s.muLook || 'auto'],
+      muLookAria: 'Music screen look: ' + (s.muLook || 'auto') + '. Auto follows the home screen, dark from 7 pm',
+      muLook: () => { const o = ['auto', 'light', 'dark'], v = o[(o.indexOf(s.muLook || 'auto') + 1) % 3]; this.setState({ muLook: v }); try { localStorage.setItem('muLook', v); } catch (e) { /* no storage */ } },
+      muLyrOn: !!s.muLyrics && this.spLive() && !!this.sp.cur,
+      lyr: (s.muLyrics && this.spLive() && this.sp.cur) ? this.lyricRows() : { note: '', rows: [] },
+      muLyrLabel: s.muLyrics ? 'Lyrics: on' : 'Lyrics: off',
+      muLyr: () => { const v = !this.state.muLyrics; this.setState({ muLyrics: v }); try { localStorage.setItem('muLyrics', v ? '1' : '0'); } catch (e) { /* no storage */ } if (v) setTimeout(() => this.spLyrics(), 0); },
+      muSpeaker: () => this.spSpeakers(),
+      muSleepLabel: s.muSleep === 'off' ? 'Sleep: off' : s.muSleep === 'song' ? 'Sleep: end of song' : 'Sleep: ' + Math.max(1, Math.ceil((this.muSleepAt - Date.now()) / 60000)) + ' min',
+      muSleep: () => this.muSleepNext(),
+      muQueue: () => this.spQueueAdd(fdisc),
+      seekFocus: () => setTimeout(() => this.forceUpdate(), 0),
+      seekAria: 'Position in the song, ' + mmss(this.pos) + ' of ' + mmss(this.dur) + '. Left and right move 10 seconds',
+      fdLine: (fdisc.rows || []).map((r) => r[1]).filter((v) => v && v !== '—' && v !== ' ').join(' · '),
+      muShufC: s.shuffle ? '#1DB954' : 'currentColor', muRepC: s.repeat ? '#1DB954' : 'currentColor',
+      mCount: s.mtab === 'now' ? (this.spLive() && this.sp.queue.length ? this.sp.queue.length + ' up next' : '') : s.mtab === 'search' ? (shelfL[0] && shelfL[0].none ? '' : shelfL.length + ' results') : shelfL.length + ' ' + (s.mtab === 'albums' ? 'albums' : (s.mtab === 'playlists' ? 'playlists' : 'recent')),
+      spCtl: !!npUri && npUri.indexOf('spotify:track:') === 0,
+      likeAria: liked ? 'Remove from Liked Songs' : 'Save to Liked Songs', likePressed: liked ? 'true' : 'false',
+      likeColor: liked ? '#1ED760' : 'currentColor', likeFill: liked ? '#1ED760' : 'none',
+      muLike: () => this.spLike(), muAdd: () => this.spOpenPick(),
+      muSearchOn: this.spLive() && s.mtab === 'search', muQ: s.muQ || '',
+      muQInput: (e) => { this.setState({ muQ: e.target.value }); this.spSearchSoon(e.target.value); },
+      muPickOn: !!s.pick, pickHead: s.pickTitle ? s.pickTitle : s.pick === 'loading' ? 'LOADING YOUR PLAYLISTS…' : 'ADD “' + ((s.np && s.np.title) || '').toUpperCase() + '” TO',
+      pickList: Array.isArray(s.pick) ? s.pick.map((p, i) => ({ id: 'mu-pick-' + i, name: p.name, sub: p.sub, art: p.img ? 'center / cover url("' + p.img + '")' : this.grad(this.spColors(p.id)), onClick: () => (p.run ? p.run() : this.spAddTo(p)) })) : [],
       muBack: () => this.closeOverlay('music'),
-      playDisc: () => this.playFocused(), flipDisc: () => this.flipDisc(),
-      playDiscLabel: fdPlaying ? 'Pause' : (fdisc.year ? 'Play album' : 'Play playlist'),
+      muPlayerTest: () => { const h = this.host(); if (h && h.playerTest) h.playerTest(); else this.say('Opens the in-app player test on the TV'); },
+      muOpenSpotify: () => { const h = this.host(); if (h) { if (!h.launch('spotify')) this.say('Spotify isn’t installed on this TV'); } else this.say('Opens the Spotify app on the TV'); },
+      playDisc: () => { const st = this.state, i = this.curDi(), fd = this.view()[i]; if (fd && fd.isGroup) { this.spSkip(fd.skips[0]); return; } if (this.canOpen(fd)) { if (st.pd.tab === st.mtab && st.pd.i === i && st.np) this.togglePlay(); else this.playDiscAt(st.mtab, i, 0); } else this.playFocused(); }, flipDisc: () => this.flipDisc(),
+      muHint: br ? '← → move · OK plays · Back folds the album' : this.canOpen(fdisc) ? '← → move · OK opens · Back goes home' : (fdisc && fdisc.isGroup ? '← → move · OK opens the album · Back goes home' : '← → move · OK plays · Back goes home'),
+      playDiscLabel: fdPlaying ? 'Pause' : (fdisc.isNow ? 'Play' : fdisc.trk ? 'Play song' : fdisc.isGroup ? 'Skip ahead' : fdisc.skip ? 'Skip to this' : fdisc.kind === 'PLAYED' ? 'Play again' : fdisc.none ? (s.mtab === 'now' ? 'Nothing yet' : 'Refresh') : fdisc.type === 'artist' ? 'Play artist' : fdisc.kind === 'SONG' ? 'Play song' : (fdisc.year ? 'Play album' : 'Play playlist')),
       playDiscAria: (fdPlaying ? 'Pause ' : 'Play ') + fdisc.title,
       playDiscIcon: fdPlaying ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z',
-      flipLabel: s.flipped ? 'Front' : 'Tracks', flipAria: s.flipped ? 'Show the front of the disc' : 'Flip the disc to see its tracks',
-      miniCls: 'dk-art spin' + (s.playing ? '' : ' paused'),
+      flipLabel: s.flipped ? 'Front' : (fdisc.type === 'artist' ? 'Albums' : 'Tracks'), flipAria: s.flipped ? 'Show the cover' : 'Turn the cover to see its songs',
+      miniCls: '',
       idleBtnCls: f('q-idle', 'ink mv'), idleBtnClick: ih.onClick, idleBtnFocus: ih.onFocus, idleBtnEnter: ih.onEnter,
       menuOpen: !!s.menu, closeMenu: () => this.closeMenu(),
       ox: this.origin.x, oy: this.origin.y,
       fullCls: 'sheet' + (s.closing === 'full' ? ' out' : ''),
-      isMusic: s.music, musicCls: 'sheet msh' + (s.closing === 'music' ? ' out' : ''),
+      isMusic: s.music, musicCls: 'sheet msh2' + (muDark ? ' mdark' : '') + (s.muSaver ? ' msaver' : '') + (s.closing === 'music' ? ' out' : ''),
       mc: { c0: tr.c[0], c1: tr.c[1], c2: tr.c[2], c3: tr.c[3], grad: this.grad(tr.c) },
       artCls: 'breathe' + (s.playing ? '' : ' paused'),
       mTitle: np ? np.title : tr.t, mArtist: np ? np.artist : tr.a, mDur: mmss(this.dur),
       mState: s.playing ? 'Now playing' : 'Paused',
       playLabel: s.playing ? 'Pause' : 'Play',
       hoverFocus: panelEnter,
-      muPlay: () => this.setState({ playing: !this.state.playing }),
+      muPlay: () => this.togglePlay(),
       muPrev: () => this.prevTrack(), muNext: () => this.nextTrack(),
-      muShuffle: () => this.setState({ shuffle: !this.state.shuffle }), muRepeat: () => this.setState({ repeat: !this.state.repeat }),
+      muShuffle: () => { const v = !this.state.shuffle; this.setState({ shuffle: v }); if (this.spLive()) this.spCmd('PUT', '/me/player/shuffle?state=' + v); },
+      muRepeat: () => { const v = !this.state.repeat; this.setState({ repeat: v }); if (this.spLive()) this.spCmd('PUT', '/me/player/repeat?state=' + (v ? 'context' : 'off')); },
       shufPressed: s.shuffle ? 'true' : 'false', repPressed: s.repeat ? 'true' : 'false',
       shufColor: s.shuffle ? '#1ED760' : 'rgba(255,255,255,0.75)', repColor: s.repeat ? '#1ED760' : 'rgba(255,255,255,0.75)',
       muVDown: () => this.setState({ vol: Math.max(0, this.state.vol - 5), muted: false }),
@@ -1748,7 +2916,7 @@ class Component extends DCLogic {
       idleDate: now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }),
       idleLine: idleNight ? 'Good night' : 'Have a good day',
       lastUsed: this.item(this.quickDefs()[0].heroes[s.quick.input]).name,
-      sleepVal: this.quickDefs()[3].values[s.quick.sleep],
+      sleepVal: this.quickValue(this.quickDefs()[3], s.quick.sleep),
       greeting: greet, sectionName: s.section === 'apps' ? 'Home' : this.colTitle(),
       backCls: f('back', 'mv'), backClick: bh.onClick, backFocus: bh.onFocus, backEnter: bh.onEnter,
       quick: quick,
@@ -1756,8 +2924,8 @@ class Component extends DCLogic {
       wifiIsOpen: s.menu === 'wifi', wifiOpen: s.menu === 'wifi' ? 'true' : 'false',
       wifiNow: (() => { const b = this.wifiList()[s.quick.wifi].bars; return { a1: b >= 1 ? 1 : 0.25, a2: b >= 2 ? 1 : 0.25, a3: b >= 3 ? 1 : 0.25 }; })(),
       wifiNets: this.wifiList().map((w, i) => ({
-        id: 'opt-wifi-' + i, name: w.name, lock: w.lock, isSel: i === s.quick.wifi, sel: i === s.quick.wifi ? 'true' : 'false',
-        sub: (i === s.quick.wifi ? 'Connected' : (w.lock ? 'Secured' : 'Open')) + ' · ' + w.band + ' · ' + ['', 'Weak', 'Good', 'Strong'][w.bars],
+        id: 'opt-wifi-' + i, name: w.name, lock: w.lock, isSel: this.wifiIsCur(w, i), sel: this.wifiIsCur(w, i) ? 'true' : 'false',
+        sub: w.sub || ((i === s.quick.wifi ? 'Connected' : (w.lock ? 'Secured' : 'Open')) + ' · ' + w.band + ' · ' + ['', 'Weak', 'Good', 'Strong'][w.bars]),
         aria: w.name + ', ' + ['', 'weak', 'good', 'strong'][w.bars] + ' signal' + (w.lock ? ', secured' : ', open') + (i === s.quick.wifi ? ', connected' : ''),
         a1: w.bars >= 1 ? 1 : 0.25, a2: w.bars >= 2 ? 1 : 0.25, a3: w.bars >= 3 ? 1 : 0.25,
         delay: 30 + i * 40, onClick: () => this.pickWifi(i), onEnter: panelEnter
@@ -1768,14 +2936,21 @@ class Component extends DCLogic {
       wifiJoin: () => this.joinWifi(this.state.wifiAsk), menuEnter: panelEnter,
       wifiCls: f('q-wifi', 'ink mv'), wifiClick: wh.onClick, wifiFocus: wh.onFocus, wifiEnter: wh.onEnter,
       clock: pad(now.getHours()) + ':' + pad(now.getMinutes()),
-      dateLine: now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }).replace(/,/g, '') + ' · --°',
+      dateLine: now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }).replace(/,/g, '') + ' · ' + (this.wx ? this.wx.temp + '°' : '--°'),
+      wxTemp: this.wx ? this.wx.temp + '°' : '--°',
+      wxSub: this.wx ? [this.wx.text, 'H ' + this.wx.hi + '° L ' + this.wx.lo + '°', this.wx.place].filter(Boolean).join(' · ') : '',
+      usbSub: this.usbSub(),
+      wifiScanTxt: !this.host() || Date.now() - (this.wifiScanAt || 0) < 6000 ? 'Scanning' : '',
       hasNp: !!np, npCls: f('np', 'mv'), npClick: nh.onClick, npFocus: nh.onFocus, npEnter: nh.onEnter,
+      ppCls: f('np-pp', 'mv np-pp'), ppAria: s.playing ? 'Pause' : 'Play', ppClick: H('np-pp').onClick, ppFocus: H('np-pp').onFocus, ppEnter: H('np-pp').onEnter,
+      // The pill grows 6% and lifts 3 px when focused (.f), so the button follows it.
+      ppX: Math.round(960 + (npW / 2 - 29) * (s.focus === 'np' ? 1.06 : 1) - 19), ppY: s.focus === 'np' ? 174 : (npOpen ? 178 : 173),
       npW: npW, npHalf: npW / 2, npH: npOpen ? 90 : 56, npOpen: npOpen,
       npTitle: np ? np.title : '', npArtist: np ? np.artist : '', npTime: mmss(this.pos), npColor: npColor, npBadgeFg: isYt ? '#FFFFFF' : '#0B0B0E',
       npPlaying: s.playing, npPaused: !s.playing, npPct: ((this.pos / this.dur) * 100).toFixed(1),
-      npHint: 'OK opens the player', eqCls: 'eq' + (s.playing ? '' : ' paused'),
+      npHint: s.focus === 'np-pp' ? (s.playing ? 'OK pauses' : 'OK plays') : 'OK opens the player · → ' + (s.playing ? 'pause' : 'play'), eqCls: 'eq' + (s.playing ? '' : ' paused'),
       npAria: np ? 'Now playing: ' + np.title + ' by ' + np.artist + ', ' + (s.playing ? 'playing' : 'paused') : '',
-      npArt: 'linear-gradient(140deg, #F25C3C 0%, #8E1E3C 55%, #1E1B4B 100%)',
+      npArt: this.spLive() && this.sp.img ? 'center / cover no-repeat url("' + this.sp.img + '"), #2A1A40' : (np && np.src === 'spotify' && this.disc() ? this.discArt(this.disc()) : 'linear-gradient(140deg, #F25C3C 0%, #8E1E3C 55%, #1E1B4B 100%)'),
       hero: { tone: this.toneOf(hero), kicker: hero.kicker, label: hero.label, title: hero.title, live: hero.live, b1: hero.b[0], b2: hero.b[1], b3: hero.b[2], b4: hero.b[3] },
       stageCls: 'mv' + (s.focus === 'stage' ? ' fs' : ''), stageClick: sh.onClick, stageFocus: sh.onFocus, stageEnter: sh.onEnter,
       stageAria: hero.name + ': ' + hero.title + '. Select for full screen',
@@ -1829,7 +3004,7 @@ class Component extends DCLogic {
       isSettings: s.settings, setGroups: setGroups,
       isFull: !!s.full, full: full, closeFull: () => this.closeFull(),
       hasToast: !!s.toast, toast: s.toast
-    };
+    }, this.webData());
   }
 }
 </script>
